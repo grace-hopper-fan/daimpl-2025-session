@@ -1,0 +1,10 @@
+name = "lean-session-types"
+version = "0.1.0"
+defaultTargets = ["lean-session-types"]
+
+[[lean_lib]]
+name = "LeanSessionTypes"
+
+[[lean_exe]]
+name = "lean-session-types"
+root = "Main"
