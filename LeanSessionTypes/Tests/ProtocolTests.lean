@@ -6,13 +6,13 @@ import LeanSessionTypes.Examples
 
 
 --Server bietet an, zu beenden oder eine Nachricht zu empfangen und dann weiterzumachen
-def printServerType : Type :=
-  Rec (Offer Eps (Recv String (Var Z)))
+def printServerType : SessionType :=
+  SessionType.Rec (SessionType.Offer SessionType.Eps (SessionType.Recv String (SessionType.Var 0)))
 
 
 -- Client kann entweder beenden oder eine Nachricht schicken und dann weitermachen
-def printClientType : Type :=
-  Rec (Choice Eps (Send String (Var Z)))
+def printClientType : SessionType :=
+  SessionType.Rec (SessionType.Choice SessionType.Eps (SessionType.Send String (SessionType.Var 0)))
 
 
 -- Beweis, dass die Typen dual sind
@@ -21,4 +21,4 @@ example : Dual printServerType printClientType := by
   infer_instance
 
 
-example : Dual (Rec (Offer Eps (Recv String (Var Z)))) (Rec (Choice Eps (Send String (Var Z)))) := by infer_instance
+example : Dual (SessionType.Rec (SessionType.Offer SessionType.Eps (SessionType.Recv String (SessionType.Var Z)))) (SessionType.Rec (SessionType.Choice SessionType.Eps (SessionType.Send String (SessionType.Var Z)))) := by infer_instance
