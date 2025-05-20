@@ -2,23 +2,14 @@ import Lean
 import Lean.Elab.Tactic
 
 /-!
-  Hier werden die grundlegenden Typen und die Dualitätsrelation definiert
-  TODO: Rekursion hinzufügen
+  Hier werden die grundlegenden Typen festgelegt, mit denen die Session Types modelliert werden können
 -/
 
--- Definition der Session Types mit expliziten Konstruktoren
-inductive Send (a : Type) (r : Type) : Type
-
-inductive Recv (a : Type) (r : Type) : Type
-
-inductive Eps : Type
-
-inductive Choice (r s : Type) : Type
-
-inductive Offer (r s : Type) : Type
-
-inductive Rec (r : Type) : Type
-
-inductive Var (v : Type) : Type
-
-inductive Z : Type
+inductive SessionType
+| Send   : Type → SessionType → SessionType -- TODO: genauer einschränken, welche Typen versendet werden dürfen
+| Recv   : Type → SessionType → SessionType
+| Eps    : SessionType
+| Choice : SessionType → SessionType → SessionType
+| Offer  : SessionType → SessionType → SessionType
+| Rec    : SessionType → SessionType
+| Var    : Nat → SessionType

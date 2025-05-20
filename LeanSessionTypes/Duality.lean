@@ -1,14 +1,18 @@
 import LeanSessionTypes.BasicTypes
 
+open SessionType
+
 
 /-!
   Dualitätsrelation: Zwei Endpunkte eines Kanals müssen duale Protokolle sprechen
 -/
 
-class Dual (r : Type) (s : Type) : Prop
+
+
+class Dual (r : SessionType) (s : SessionType) : Prop
 
 -- Senden und Empfangen sind dual
-instance dual_send {a r s} [Dual r s] : Dual (Send a r) (Recv a s) := ⟨⟩ -- in [] steht, was im Kontext als vorausgesetzt angneommen wird; wenn r und s schon Dual sind, dann ist der Beweis trivial, was durch ⟨⟩ impliziert wird
+instance dual_send {a r s} [Dual r s] : Dual (SessionType.Send a r) (SessionType.Recv a s) := ⟨⟩ -- in [] steht, was im Kontext als vorausgesetzt angneommen wird; wenn r und s schon Dual sind, dann ist der Beweis trivial, was durch ⟨⟩ impliziert wird
 instance dual_recv {a r s} [Dual r s] : Dual (Recv a r) (Send a s) := ⟨⟩
 
 -- Das leere Protokoll ist dual zu sich selbst
