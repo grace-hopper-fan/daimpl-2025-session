@@ -1,7 +1,11 @@
 name = "lean-session-types"
 version = "0.1.0"
 defaultTargets = ["LeanSessionTypes"]
+testDriver = "LeanSessionTypesTest"
 
 [[lean_lib]]
 name = "LeanSessionTypes"
 
+[[lean_lib]]
+name = "LeanSessionTypesTest"
+globs = ["LeanSessionTypesTest.+"]
