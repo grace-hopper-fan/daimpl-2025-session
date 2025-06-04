@@ -1,17 +1,40 @@
 import LeanSessionTypes.BasicTypes
 
 open SessionType
+open MsgType
 
 
 /-!
   Dualitätsrelation: Zwei Endpunkte eines Kanals müssen duale Protokolle sprechen
 -/
 
+-- Funktion, die prüft, ob zwei Session Types dual sind
 def isDual : SessionType → SessionType → Bool
 | Send a r,   Recv b s   => (a == b) && isDual r s
 | Recv a r,   Send b s   => (a == b) && isDual r s
 | Eps,        Eps        => true
+| Choice r1 r2, Offer s1 s2 => isDual r1 s1 && isDual r2 s2
+| Offer r1 r2, Choice s1 s2 => isDual r1 s1 && isDual r2 s2
 | _,          _          => false
+
+-- Tests
+#eval isDual (Send Int Eps) (Recv Int Eps)
+#eval isDual (Send Int Eps) (Recv Bool Eps)
+
+-- Funktion, die den dualen Session Type zu einem gegebenen Session Type generiert
+def generateDual : SessionType → SessionType
+| Send a r   => Recv a (generateDual r)
+| Recv a r   => Send a (generateDual r)
+| Eps        => Eps
+| Choice r s => Offer (generateDual r) (generateDual s)
+| Offer r s  => Choice (generateDual r) (generateDual s)
+
+-- Tests
+def sessType1 : SessionType := Send Int (Recv Bool Eps)
+def sessType2 := generateDual sessType1
+def dualityCheck := isDual sessType1 sessType2
+#eval sessType2
+#eval dualityCheck -- sollte true sein, wenn die Dualität korrekt implementiert ist
 
 
 /-!

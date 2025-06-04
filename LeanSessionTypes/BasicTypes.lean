@@ -5,10 +5,15 @@ import Lean.Elab.Tactic
   Hier werden die grundlegenden Typen festgelegt, mit denen die Session Types modelliert werden können
 -/
 
+-- Nachrichtentypen, die in den Session Types verwendet werden können
 inductive MsgType -- TODO: genauer einschränken, welche Typen versendet werden dürfen
-| A
-| B
-deriving BEq
+| Int
+| Bool
+| String
+| Unit
+| Nat
+| SessionType
+deriving BEq, Repr
 
 inductive SessionType
 | Send   : MsgType → SessionType → SessionType
@@ -16,6 +21,4 @@ inductive SessionType
 | Eps    : SessionType
 | Choice : SessionType → SessionType → SessionType
 | Offer  : SessionType → SessionType → SessionType
-| Rec    : SessionType → SessionType
-| Var    : Nat → SessionType
-deriving BEq
+deriving BEq, Repr -- Repr ist nötig, damit man das richtig ausgeben kann
