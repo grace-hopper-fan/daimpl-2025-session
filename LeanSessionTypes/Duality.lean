@@ -7,8 +7,14 @@ open SessionType
   Dualitätsrelation: Zwei Endpunkte eines Kanals müssen duale Protokolle sprechen
 -/
 
+def isDual : SessionType → SessionType → Bool
+| Send a r,   Recv b s   => (a == b) && isDual r s
+| Recv a r,   Send b s   => (a == b) && isDual r s
+| Eps,        Eps        => true
+| _,          _          => false
 
 
+/-!
 class Dual (r : SessionType) (s : SessionType) : Prop
 
 -- Senden und Empfangen sind dual
@@ -27,3 +33,4 @@ instance dual_rec {r s} [Dual r s] : Dual (Rec r) (Rec s) := ⟨⟩
 
 -- asserts that for any variable v, the session type variable Var v is self-dual (Dual (Var v) (Var v)
 instance dual_var {v} : Dual (Var v) (Var v) := ⟨⟩
+-/
