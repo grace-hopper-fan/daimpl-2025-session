@@ -20,31 +20,33 @@ def sendOtherChannel (c : Std.Channel Nat) :=
     c.send 42
 
 def openChannelOfType (α : Type) : IO (Std.Channel α) :=
-  Std.Channel.new α
+  Std.Channel.new
 
 -- Meeting Help: --
 
-def dual:Session -> Session -> Prop
+def dual : Session → Session → Prop := sorry -- sorry is an incomplete placeholder
 
-let ch : Channel String ← Channel.new
+-- can be used in a function: let ch : Channel String ← Channel.new
 
 
 -- Experiment --
 
-def sender (ch : Channel String) : IO Unit := do
+def sender (ch : Std.Channel String) : IO Unit := do
   _ ← ch.send "Hello, World!"
   pure ()
 
+/--
 def receiver (ch : Std.Channel String) : IO Unit := do
-  let task ← Channel.recv ch
+  let task ← SessionType.Recv ch
   let msg ← task.get
   match msg with
   | some s => IO.println s
   | none   => IO.println "Channel closed"
+-/
 
 def main : IO Unit := do
-  let ch : Channel String ← Channel.new
+  let ch : Std.Channel String ← Std.Channel.new
   -- Starte beide Teilnehmer als parallele Tasks
   let _ ← IO.asTask (sender ch)
-  let _ ← IO.asTask (receiver ch)
+  --let _ ← IO.asTask (receiver ch)
   pure ()
