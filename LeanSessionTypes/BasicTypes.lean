@@ -12,7 +12,6 @@ inductive MsgType -- TODO: genauer einschränken, welche Typen versendet werden 
 | String
 | Unit
 | Nat
-| SessionType
 deriving BEq, Repr
 
 inductive SessionType

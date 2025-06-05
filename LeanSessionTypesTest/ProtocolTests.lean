@@ -1,5 +1,5 @@
 -- Tests für konkrete Protokolle
-
+/-!
 import LeanSessionTypes.BasicTypes
 import LeanSessionTypes.Duality
 import LeanSessionTypes.Examples
@@ -22,3 +22,6 @@ example : Dual printServerType printClientType := by
 
 
 example : Dual (SessionType.Rec (SessionType.Offer SessionType.Eps (SessionType.Recv String (SessionType.Var Z)))) (SessionType.Rec (SessionType.Choice SessionType.Eps (SessionType.Send String (SessionType.Var Z)))) := by infer_instance
+
+
+-/

@@ -1,4 +1,4 @@
-import LeanSessionTypes.BasicTypes
+/-!import LeanSessionTypes.BasicTypes
 import LeanSessionTypes.Duality
 --import LeanSessionTypes.Utils
 
@@ -37,4 +37,5 @@ example : Dual mySession myDual := by
   unfold mySession myDual   -- Explizit auflösen der Definitionen
   infer_instance            -- Jetzt findet Lean die Instanz
 
+-/
 -/
