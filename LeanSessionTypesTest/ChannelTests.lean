@@ -27,28 +27,24 @@ def sender (ch : Std.Channel String) : IO Unit := do
   IO.println "Sent message"
   pure ()
 
+/-- Send message via channel without side effects -/
 def sender2 (ch : Std.Channel String) : BaseIO (Task Unit) :=
-  ch.send "hello tset 2"
+  ch.send "hello test 2"
 
+/-- Receive message from channel -/
 def receiver (ch : Std.Channel String) : IO Unit := do
   let task ← ch.recv
-  IO.println "Received message"
-  let task2 ← IO.wait task
-  let msg ← task2.get.String
-  -- IO.println s!"Received: {msg}"
-  /-- match msg with
-  | some s => IO.println s
-  | none   => IO.println "Channel closed"
-  --/
+  let msg ← IO.wait task
+  IO.println s!"Received message: {msg}"
+
 
 def main : IO Unit := do
-
-  IO.println "Starte main!"
+  IO.println "Starting channel test"
+  -- Buffer size = 0, so it will block until the receiver is ready
   let ch  ← Std.Channel.new (some 0)
   -- Starte beide Teilnehmer als parallele Tasks
-  let _ ← IO.asTask (sender2 ch)
   let _ ← IO.asTask (receiver ch)
-  --let _ ← IO.asTask (ch.send "Hello, World!")
+  let _ ← IO.asTask (sender2 ch)
 
   --pure ()
 
