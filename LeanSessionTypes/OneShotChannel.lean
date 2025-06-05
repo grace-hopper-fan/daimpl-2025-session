@@ -27,7 +27,7 @@ structure OneShotChannel (S : SessionType) where
   Hinweis:
   Nach dem Aufruf darf der alte Channel (`os`) nicht mehr verwendet werden, sondern nur noch der neue Channel im Folgezustand.
 -/
-def send_via_one_shot (T : MsgType) (S : SessionType) (os : OneShotChannel (SessionType.Send T S)) (msg : Nat) : IO (OneShotChannel S) := do
+def sendViaOneShot (T : MsgType) (S : SessionType) (os : OneShotChannel (SessionType.Send T S)) (msg : Nat) : IO (OneShotChannel S) := do
   let _ ← os.ch.send msg
   -- erstelle neuen oneShotChannel mit dem verbleibenden SessionType S
   pure { ch := os.ch } -- erstellt eine neue Instanz von OneShotChannel mit dem verbleibenden SessionType S

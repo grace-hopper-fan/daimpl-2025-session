@@ -1,9 +1,10 @@
 -- Tests für Kommunikationskanäle
 
 import Std.Sync.Channel
+
 import LeanSessionTypes.BasicTypes
 import LeanSessionTypes.Duality
-import Lean.Elab.Command
+import LeanSessionTypes.OneShotChannel
 
 -- def openChannel : IO Unit := do
 --   let c: Std.Channel Nat ← Std.Channel.new
@@ -38,7 +39,7 @@ def receiver (ch : Std.Channel String) : IO Unit := do
   IO.println s!"Received message: {msg}"
 
 
-def main : IO Unit := do
+def channelTest : IO Unit := do
   IO.println "Starting channel test"
   -- Buffer size = 0, so it will block until the receiver is ready
   let ch  ← Std.Channel.new (some 0)
@@ -48,5 +49,32 @@ def main : IO Unit := do
 
   --pure ()
 
+def oneShotChannelTest : IO Unit := do
+  IO.println "Starting OneShotChannel test"
+  let ch  ← Std.Channel.new (some 0)
+  let osCh : OneShotChannel (SessionType.Send MsgType.Int SessionType.Eps) := { ch := ch }
 
-#eval main
+  -- Sende eine Nachricht über den OneShotChannel
+  let newOsCh ← sendViaOneShot MsgType.Int SessionType.Eps osCh 42
+
+  let secondTry := sendViaOneShot MsgType.Int SessionType.Eps osCh 43
+
+  -- Empfange die Nachricht
+  let task ← newOsCh.ch.recv
+  let msg ← IO.wait task
+  IO.println s!"Received message from OneShotChannel: {msg}"
+
+  -- Try to send another message with the old channel (should not work)
+  -- This fails currently, but I am not sure if I am using this correctly or if it even should work
+
+
+  -- Try to send another message with the old channel (should not work)
+  -- This fails currently, but I am not sure if I am using this correctly or if it even should work
+
+
+  -- let task2 ← sendViaOneShot MsgType.Int SessionType.Eps osCh 43
+  -- let msg2 ← IO.wait task2
+  -- IO.println s!"Received message from old OneShotChannel: {msg2}"
+
+#eval channelTest
+#eval oneShotChannelTest
