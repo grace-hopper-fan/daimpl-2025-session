@@ -6,6 +6,9 @@ import LeanSessionTypes.BasicTypes
 import LeanSessionTypes.Duality
 import LeanSessionTypes.OneShotChannel
 
+open SessionType
+open MsgType
+
 -- def openChannel : IO Unit := do
 --   let c: Std.Channel Nat ← Std.Channel.new
 --   let kk <- c.send 33
@@ -51,36 +54,26 @@ def channelTest : IO Unit := do
 
 def oneShotChannelTest : IO Unit := do
   IO.println "X"
-  IO.println "Starting OneShotChannel test"
+  IO.println "Starting  test"
   let ch  ← Std.CloseableChannel.new (some 0)
-  let first_OsCh_sender : OneShotChannel (SessionType.Send MsgType.Int SessionType.Eps) := { ch := ch }
-  let first_OsCh_receiver : OneShotChannel (SessionType.Recv MsgType.Int SessionType.Eps) := { ch := ch }
+  let first_OsCh_sender : OneShotChannel ChanMsg (Send Int (Send Int Eps)) := { ch := ch }
+  let first_OsCh_receiver : OneShotChannel ChanMsg (Recv Int (Recv Int Eps)) := { ch := ch }
+
 
   -- Sende eine Nachricht über den OneShotChannel
-  let second_OsCh_sender ← sendViaOneShot MsgType.Int SessionType.Eps first_OsCh_sender 42
+  let second_OsCh_sender ← sendViaOneShot Int (Send Int Eps) first_OsCh_sender 42
   IO.println s!"Sent message via OneShotChannel: 42"
+
+  let third_OsCh_sender ← sendViaOneShot Int Eps second_OsCh_sender 43
+  IO.println s!"Sent another message via OneShotChannel: 43"
+
   --let third_OsCh_sender ← sendViaOneShot MsgType.Int SessionType.Eps first_OsCh_sender 43
   --IO.println s!"Sent another message via OneShotChannel: 43"
-  let (firstMessage, second_OsCh_receiver) ← recvViaOneShot MsgType.Int SessionType.Eps first_OsCh_receiver
+
+  let (firstMessage, second_OsCh_receiver) ← recvViaOneShot Int (Recv Int Eps) first_OsCh_receiver
   IO.println s!"Received message via OneShotChannel: {firstMessage}"
 
-  --let secondTry ← sendViaOneShot MsgType.Int SessionType.Eps osCh 43
+  let (secondMessage, third_OsCh_receiver) ← recvViaOneShot Int Eps second_OsCh_receiver
+  IO.println s!"Received another message via OneShotChannel: {secondMessage}"
 
-  -- Empfange die Nachricht
-  --let (firstMessage, recvCh) ← recvViaOneShot MsgType.Int SessionType.Eps newOsCh
-  --let task ← newOsCh.ch.recv
-  --let msg ← IO.wait task
-  --let task2 ← newOsCh.ch.recv
-  --let msg2 ← IO.wait task2
-  --IO.println s!"Received message from OneShotChannel: {msg}"
-  --IO.println s!"Received message from second OneShotChannel: {msg2}"
-
-  -- Try to send another message with the old channel (should not work)
-  -- This fails currently, but I am not sure if I am using this correctly or if it even should work
-
-  -- let task2 ← sendViaOneShot MsgType.Int SessionType.Eps osCh 43
-  -- let msg2 ← IO.wait task2
-  -- IO.println s!"Received message from old OneShotChannel: {msg2}"
-
---#eval channelTest
 #eval oneShotChannelTest

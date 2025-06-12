@@ -1,14 +1,25 @@
 import Std.Sync.Channel
 import LeanSessionTypes.BasicTypes
 
--- Parametrisierter Channel-Typ
-structure OneShotChannel (S : SessionType) where
-  ch : Std.CloseableChannel Nat -- Platzhalter, passe den Typ ggf. an
+open SessionType
+open MsgType
 
-def mkOneShotChannel (S : SessionType) : IO (OneShotChannel S × Std.CloseableChannel Nat) := do
-  let ch ← Std.CloseableChannel.new (some 0)
-  let oneShotCh : OneShotChannel S := { ch := ch }
-  pure (oneShotCh, ch)
+-- Parametrisierter Channel-Typ
+structure OneShotChannel (PayloadType: Type) (S : SessionType) where -- (MsgType : Type) ist wichtig
+  ch : Std.CloseableChannel PayloadType
+
+-- TODO: Wird die Funktion überhaupt aufgerufen??
+-- erzeugt einen neuen OneShotChannel für einen gegebenen SessionType S
+-- die Funktion nimmt einen Session Type S als Parameter und gibt ein Tupel bestehend aus einem OneShotChannel und einem Std.CloseableChannel zurück
+--def mkOneShotChannel (S : SessionType) : IO (OneShotChannel S × Std.CloseableChannel Nat) := do
+  --let ch ← Std.CloseableChannel.new (some 0)
+  --let oneShotCh : OneShotChannel S := { ch := ch }
+  --pure (oneShotCh, ch)
+
+structure ChanMsg where --(MsgType: Type) where
+  value: Nat
+  --next: Std.CloseableChannel ChanMsg -- der nächste Kanal, der für die Kommunikation verwendet wird
+
 
 /--
   Sendet eine Nachricht über einen OneShotChannel mit SessionType.Send.
@@ -31,18 +42,22 @@ def mkOneShotChannel (S : SessionType) : IO (OneShotChannel S × Std.CloseableCh
   Hinweis:
   Nach dem Aufruf kann im Folgezustand nur noch der neue Channel verwendet werden, da der alte Channel (`os`) geschlossen wurde.
 -/
-def sendViaOneShot (T : MsgType) (S : SessionType) (os : OneShotChannel (SessionType.Send T S)) (msg : Nat) : IO (OneShotChannel S) := do
-  let _ ← os.ch.send msg
-  os.ch.close
+def sendViaOneShot (T : MsgType) (S : SessionType) (os : OneShotChannel ChanMsg (Send T S)) (msg : Nat) : IO (OneShotChannel ChanMsg S) := do
+  -- Erzeuge neuen Channel für das Restprotokoll S
+  let newInternalChannel : Std.CloseableChannel ChanMsg ← Std.CloseableChannel.new (some 0)
+  -- Sende die Nachricht und den neuen Channel zusammen
+  let chanMsg := ChanMsg.mk msg
+  let _ ← os.ch.send chanMsg
+  --let _ ← os.ch.close
   -- erstelle neuen oneShotChannel mit dem verbleibenden SessionType S
   pure { ch := os.ch } -- erstellt eine neue Instanz von OneShotChannel mit dem verbleibenden SessionType S
 
-def recvViaOneShot (T : MsgType) (S : SessionType) (os : OneShotChannel (SessionType.Recv T S)) : IO (Nat × OneShotChannel S) := do
+def recvViaOneShot (T : MsgType) (S : SessionType) (os : OneShotChannel ChanMsg (Recv T S)) : IO (Nat × OneShotChannel ChanMsg S) := do
   let task ← os.ch.recv
   let optMsg ← IO.wait task
   match optMsg with
   | some msg =>
       -- erstelle neuen oneShotChannel mit dem verbleibenden SessionType S
-      pure (msg, { ch := os.ch }) -- gibt die empfangene Nachricht und den neuen OneShotChannel zurück
+      pure (msg.value, { ch := os.ch }) -- gibt die empfangene Nachricht und den neuen OneShotChannel zurück
   | none =>
       throw (IO.userError "No message received on channel, channel may have been closed")
