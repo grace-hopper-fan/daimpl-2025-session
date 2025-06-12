@@ -20,7 +20,6 @@ structure ChanMsg where --(MsgType: Type) where
   value: Nat
   --next: Std.CloseableChannel ChanMsg -- der nächste Kanal, der für die Kommunikation verwendet wird
 
-
 /--
   Sendet eine Nachricht über einen OneShotChannel mit SessionType.Send.
 
@@ -48,8 +47,9 @@ def sendViaOneShot (T : MsgType) (S : SessionType) (os : OneShotChannel ChanMsg 
   -- Sende die Nachricht und den neuen Channel zusammen
   let chanMsg := ChanMsg.mk msg
   let _ ← os.ch.send chanMsg
-  --let _ ← os.ch.close
-  -- erstelle neuen oneShotChannel mit dem verbleibenden SessionType S
+  let _ ← os.ch.close
+  let _ ← os.ch.send chanMsg
+  --erstelle neuen oneShotChannel mit dem verbleibenden SessionType S
   pure { ch := os.ch } -- erstellt eine neue Instanz von OneShotChannel mit dem verbleibenden SessionType S
 
 def recvViaOneShot (T : MsgType) (S : SessionType) (os : OneShotChannel ChanMsg (Recv T S)) : IO (Nat × OneShotChannel ChanMsg S) := do

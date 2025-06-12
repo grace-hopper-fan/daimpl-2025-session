@@ -6,8 +6,17 @@ open SessionType
 open MsgType
 open OneShotChannel
 
-structure SessionM (S : SessionType) (α : Type) where
-  run : StateT (Std.CloseableChannel ChanMsg) IO α
+abbrev x := ReaderM Nat
+def test: x Nat := do
+  let s <- read
+  return 2
+
+def SessionM := ReaderT (Std.CloseableChannel ChanMsg) IO
+
+def temp (o1 o2: Option Nat) := do
+  let a <- o1
+  let b <- o2
+  pure (a + b)
 
 instance : Monad (SessionM S) where
   pure a := ⟨pure a⟩

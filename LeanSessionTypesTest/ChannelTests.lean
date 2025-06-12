@@ -62,6 +62,7 @@ def oneShotChannelTest : IO Unit := do
 
   -- Sende eine Nachricht über den OneShotChannel
   let second_OsCh_sender ← sendViaOneShot Int (Send Int Eps) first_OsCh_sender 42
+  let second_OsCh_sender ← sendViaOneShot Int (Send Int Eps) first_OsCh_sender 42
   IO.println s!"Sent message via OneShotChannel: 42"
 
   let third_OsCh_sender ← sendViaOneShot Int Eps second_OsCh_sender 43
