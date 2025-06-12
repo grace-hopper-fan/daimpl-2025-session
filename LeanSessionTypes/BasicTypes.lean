@@ -21,3 +21,17 @@ inductive SessionType
 | Choice : SessionType → SessionType → SessionType
 | Offer  : SessionType → SessionType → SessionType
 deriving BEq, Repr -- Repr ist nötig, damit man das richtig ausgeben kann
+
+-- Mapping von MsgType zu Lean-Typ
+def MsgTypeDenote : MsgType → Type
+| MsgType.Int    => Int
+| MsgType.Bool   => Bool
+| MsgType.String => String
+| MsgType.Unit   => Unit
+| MsgType.Nat    => Nat
+
+-- Cmd beschreib ein Programm für ein Session-Protokoll, das mit einem lokalen Zustand A arbeitet.
+inductive Cmd (A : Type) : SessionType → Type where
+| CLOSE : Cmd A SessionType.Eps
+| SEND {T : MsgType} {S : SessionType} : (A → (A × MsgTypeDenote T)) → Cmd A S → Cmd A (SessionType.Send T S)
+| RECV {T : MsgType} {S : SessionType} : ((MsgTypeDenote T) → A → A) → Cmd A S → Cmd A (SessionType.Recv T S)
