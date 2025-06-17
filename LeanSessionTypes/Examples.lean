@@ -1,8 +1,53 @@
-/-!import LeanSessionTypes.BasicTypes
-import LeanSessionTypes.Duality
---import LeanSessionTypes.Utils
+import LeanSessionTypes.BasicTypes
+import LeanSessionTypes.ChannelAPI
+import LeanSessionTypes.Interpreter
+
+open SessionType
+open MsgType
+open Cmd
 
 
+def runServer {A : Type} {S : SessionType} (cmd : Cmd A S) (initialState : A) : IO A := do
+  let channel ← primAccept
+  exec cmd initialState channel
+
+-- Negation-Client: sende Int, empfange -x, schließe
+def negationClient (inputValue : Int) : Cmd Int (Send INT (Recv INT Eps)) :=
+  SEND (fun state => (state, toMsgType inputValue))
+       (RECV (fun msg state => MsgTypeDenote msg) CLOSE)
+
+
+-- Negation-Server: empfange Int, sende -x, schließe
+def negationServer : Cmd Int (Recv INT (Send INT Eps)) :=
+  RECV  (fun msg applicationState => (MsgTypeDenote msg))
+        (SEND (fun x =>
+          let negated := -x
+          (42, toMsgType negated)
+        ) CLOSE)  -- Empfange ein Int, sende -x, dann schließe die Session
+
+-- Beispiel für das Starten eines Servers:
+def testNegServer : IO Int :=
+  runServer negationServer 23  -- starte mit Zustand 23
+
+def runBoth : IO (Int × Int) := do
+  let channel ← primAccept
+
+  -- Simuliere parallele Ausführung
+  -- (In der Realität würden sie in separaten Threads laufen)
+  let serverTask := exec negationServer 0 channel
+  let clientTask := exec (negationClient 42) 0 channel
+
+  let serverResult ← serverTask
+  let clientResult ← clientTask
+
+  IO.println s!"Server result: {serverResult}"
+  IO.println s!"Client result: {clientResult}"
+
+  pure (serverResult, clientResult)
+
+#eval runBoth -- sollte den Server starten und 23 als Anfangswert verwenden
+
+/-!
 /-!
   Wir definieren ein Protokoll, bei dem zuerst ein `Int` gesendet und dann ein `Bool` empfangen wird.
 -/

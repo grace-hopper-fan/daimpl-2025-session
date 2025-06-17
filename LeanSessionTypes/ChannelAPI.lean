@@ -13,6 +13,8 @@ def primAccept : IO (Channel MsgType) := do
 def primClose (ch : Channel MsgType) : IO Unit := do
   ch.ch.close
 
+
+-- ich glaube, hier fehlt noch der Application State bei primSend und primRecv
 def primSend (ch : Channel MsgType) (msg : MsgType) : IO Unit := do
   -- Hier wird angenommen, dass msg ein MsgType ist, in der Realität würdest du serialisieren
   let _ ← ch.ch.send msg

@@ -7,13 +7,21 @@ open SessionType
 open MsgType
 open Cmd
 
-
 def exec {A : Type} {S : SessionType} (cmd : Cmd A S) (applicationState : A) (channel : Channel MsgType) : IO (A) := do
   match cmd with
-  | CLOSE => do
+    | CLOSE => do
       primClose channel
       pure applicationState
-  | SEND f next => do -- das next will er hier irgendwie nicht, das müsste das Cmd A S aus der Definition von SEND sein; das braucht man aber, um den Rekursionsschritt zu machen
-      let (newApplicationState, message) := f applicationState -- das f ist das, was A auf A x T mappt
-      primSend channel message -- der message Typ stimmt irgendwie nicht, aber in der Definition geht es nicht ohne MsgTypeDenote T und im Paper machen die das ja auch so mit dem [[ T ]]
-      exec next newApplicationState channel
+    | (SEND getMsgFromState nextCommand) => do
+        let (newApplicationState, message) := getMsgFromState applicationState -- Funktion mapt A -> A x MsgType
+        primSend channel message
+        exec nextCommand newApplicationState channel
+    | (RECV putMsgToState nextCommand) => do
+        let message ← primRecv channel
+        let newApplicationState := putMsgToState message applicationState -- Funktion mapt MsgType x A -> A
+        exec nextCommand newApplicationState channel
+
+
+--def runServer {A : Type} {S : SessionType} (cmd : Cmd A S) (initialState : A) : IO A := do
+  --let channel ← primAccept
+  --exec cmd initialState channel

@@ -11,12 +11,12 @@ def test: x Nat := do
   let s <- read
   return 2
 
-def SessionM := ReaderT (Std.CloseableChannel ChanMsg) IO
+--def SessionM := ReaderT (Std.CloseableChannel ChanMsg) IO -- Composition of ReaderT Monad and IO Monad
 
-def temp (o1 o2: Option Nat) := do
-  let a <- o1
-  let b <- o2
-  pure (a + b)
+--def temp (o1 o2: Option Nat) := do
+  --let a <- o1
+  --let b <- o2
+  --pure (a + b)
 
 instance : Monad (SessionM S) where
   pure a := ⟨pure a⟩
