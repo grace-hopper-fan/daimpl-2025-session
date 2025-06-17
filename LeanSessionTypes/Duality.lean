@@ -1,4 +1,4 @@
-import LeanSessionTypes.BasicTypes
+/-!import LeanSessionTypes.BasicTypes
 
 open SessionType
 open MsgType
@@ -46,4 +46,5 @@ instance dual_rec {r s} [Dual r s] : Dual (Rec r) (Rec s) := ⟨⟩
 
 -- asserts that for any variable v, the session type variable Var v is self-dual (Dual (Var v) (Var v)
 instance dual_var {v} : Dual (Var v) (Var v) := ⟨⟩
+-/
 -/

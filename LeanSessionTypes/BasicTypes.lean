@@ -6,8 +6,7 @@ import Lean.Elab.Tactic
 -/
 
 -- Nachrichtentypen, die in den Session Types verwendet werden können
-
-inductive MsgType -- TODO: genauer einschränken, welche Typen versendet werden dürfen
+inductive MsgType
 | INT : Int -> MsgType
 | BOOL : Bool → MsgType
 deriving BEq, Repr
@@ -20,18 +19,8 @@ def MsgTypeDenote : MsgType → Int
 def toMsgType : Int → MsgType
 | x => MsgType.INT x
 
-
-/-!
-inductive MsgType
-| intval    : Int    → MsgType
-| boolval   : Bool   → MsgType
-| stringval : String → MsgType
-| unitval   : Unit   → MsgType
-| natval    : Nat    → MsgType
-deriving BEq, Repr-/
-
 inductive SessionType
-| Send   : (Int → MsgType) → SessionType → SessionType
+| Send   : (Int → MsgType) → SessionType → SessionType -- das mussten wir von MsgType ... auf (Int → MsgType) ändern wegen dem Fehler, den ich auf Discord erklärt hab
 | Recv   : (Int → MsgType) → SessionType → SessionType
 | Eps    : SessionType
 | Choice : SessionType → SessionType → SessionType
@@ -41,7 +30,10 @@ inductive SessionType
 -- Cmd beschreib ein Programm für ein Session-Protokoll, das mit einem lokalen Zustand A arbeitet.
 inductive Cmd (A : Type) : SessionType → Type where
 | CLOSE : Cmd A SessionType.Eps
---| SEND {T : MsgType} {S : SessionType} : (A → (A × MsgTypeDenote T)) → Cmd A S → Cmd A (SessionType.Send T S)
+
 | SEND {S : SessionType} : (A → (A × MsgType)) → Cmd A S → Cmd A (SessionType.Send M S)
---| RECV {T : MsgType} {S : SessionType} : (MsgTypeDenote T → A → A) → Cmd A S → Cmd A (SessionType.Recv T S)
 | RECV {S : SessionType} : (MsgType → A → A) → Cmd A S → Cmd A (SessionType.Recv T S)
+
+-- so würde es theoretisch 1:1 dem Paper entsprechen, damit hat aber der Aufruf von primSend beispielsweise im exec in Interpreter.lean nicht funktioniert
+--| SEND {T : MsgType} {S : SessionType} : (A → (A × MsgTypeDenote T)) → Cmd A S → Cmd A (SessionType.Send T S)
+--| RECV {T : MsgType} {S : SessionType} : (MsgTypeDenote T → A → A) → Cmd A S → Cmd A (SessionType.Recv T S)

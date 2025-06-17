@@ -11,11 +11,14 @@ def runServer {A : Type} {S : SessionType} (cmd : Cmd A S) (initialState : A) : 
   let channel ← primAccept
   exec cmd initialState channel
 
--- Negation-Client: sende Int, empfange -x, schließe
-def negationClient (inputValue : Int) : Cmd Int (Send INT (Recv INT Eps)) :=
-  SEND (fun state => (state, toMsgType inputValue))
-       (RECV (fun msg state => MsgTypeDenote msg) CLOSE)
 
+-- Negation-Client: sende Int, empfange -x, schließe
+def negationClient : Cmd Int (Send INT (Recv INT Eps)) :=
+  SEND (fun x => (x, toMsgType x))
+       (RECV (fun msg applicationState =>
+         let negated := MsgTypeDenote msg
+         (applicationState)
+       ) CLOSE)  -- Empfange die Antwort und gebe sie aus
 
 -- Negation-Server: empfange Int, sende -x, schließe
 def negationServer : Cmd Int (Recv INT (Send INT Eps)) :=
@@ -25,27 +28,15 @@ def negationServer : Cmd Int (Recv INT (Send INT Eps)) :=
           (42, toMsgType negated)
         ) CLOSE)  -- Empfange ein Int, sende -x, dann schließe die Session
 
--- Beispiel für das Starten eines Servers:
-def testNegServer : IO Int :=
-  runServer negationServer 23  -- starte mit Zustand 23
+#eval runServer negationServer 23 -- 23 sollte der Application State sein
 
-def runBoth : IO (Int × Int) := do
+def runBoth {A : Type} {S : SessionType} (cmd1 : Cmd A S) (cmd2 : Cmd A S) (initialState : A) : IO A := do
   let channel ← primAccept
+  let state1 ← exec cmd1 initialState channel
+  let state2 ← exec cmd2 state1 channel
+  return ()
 
-  -- Simuliere parallele Ausführung
-  -- (In der Realität würden sie in separaten Threads laufen)
-  let serverTask := exec negationServer 0 channel
-  let clientTask := exec (negationClient 42) 0 channel
-
-  let serverResult ← serverTask
-  let clientResult ← clientTask
-
-  IO.println s!"Server result: {serverResult}"
-  IO.println s!"Client result: {clientResult}"
-
-  pure (serverResult, clientResult)
-
-#eval runBoth -- sollte den Server starten und 23 als Anfangswert verwenden
+#eval runBoth negationServer negationClient 23 -- sollte -23 senden und dann die Session schließen
 
 /-!
 /-!
