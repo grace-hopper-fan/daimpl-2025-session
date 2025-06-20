@@ -16,8 +16,9 @@ def MsgTypeDenote : MsgType → Int
 | MsgType.INT x    => x
 | MsgType.BOOL b   => if b then 1 else 0
 
-def toMsgType : Int → MsgType
-| x => MsgType.INT x
+-- Konvertierungsfunktionen für MsgType
+def toMsgTypeInt (x : Int) : MsgType := MsgType.INT x
+def toMsgTypeBool (b : Bool) : MsgType := MsgType.BOOL b
 
 inductive SessionType
 | Send   : (Int → MsgType) → SessionType → SessionType -- das mussten wir von MsgType ... auf (Int → MsgType) ändern wegen dem Fehler, den ich auf Discord erklärt hab
