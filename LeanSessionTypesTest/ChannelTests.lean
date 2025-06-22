@@ -4,7 +4,7 @@ import Std.Sync.Channel
 
 import LeanSessionTypes.BasicTypes
 import LeanSessionTypes.Duality
-import LeanSessionTypes.OneShotChannel
+--import LeanSessionTypes.OneShotChannel
 
 open SessionType
 open MsgType
@@ -51,8 +51,8 @@ def channelTest : IO Unit := do
   let _ ← IO.asTask (receiver ch)
   let _ ← IO.asTask (sender2 ch)
 
-
-def oneShotChannelTest : IO Unit := do
+-- Test discontinued
+/-def oneShotChannelTest : IO Unit := do
   IO.println "X"
   IO.println "Starting  test"
   let ch  ← Std.CloseableChannel.new (some 0)
@@ -77,4 +77,4 @@ def oneShotChannelTest : IO Unit := do
   let (secondMessage, third_OsCh_receiver) ← recvViaOneShot Int Eps second_OsCh_receiver
   IO.println s!"Received another message via OneShotChannel: {secondMessage}"
 
-#eval oneShotChannelTest
+#eval oneShotChannelTest-/

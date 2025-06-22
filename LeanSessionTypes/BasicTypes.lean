@@ -5,6 +5,11 @@ import Lean.Elab.Tactic
   Hier werden die grundlegenden Typen festgelegt, mit denen die Session Types modelliert werden können
 -/
 
+-- Wrapper für den aktuellen Zustand (Belegung) der Variablen
+structure ApplicationState where
+  valueX : Int  -- Erstmal nur eine Variable möglich, hier muss man schauen wir man variable Anzahl speichern kann
+
+
 -- Nachrichtentypen, die in den Session Types verwendet werden können
 inductive MsgType
 | INT : Int -> MsgType
@@ -29,11 +34,10 @@ inductive SessionType
 --deriving BEq, Repr -- Repr ist nötig, damit man das richtig ausgeben kann
 
 -- Cmd beschreib ein Programm für ein Session-Protokoll, das mit einem lokalen Zustand A arbeitet.
-inductive Cmd (A : Type) : SessionType → Type where
+inductive Cmd (A: ApplicationState): SessionType → Type where -- A muss ein ApplicationState sein
 | CLOSE : Cmd A SessionType.Eps
-
-| SEND {S : SessionType} : (A → (A × MsgType)) → Cmd A S → Cmd A (SessionType.Send M S)
-| RECV {S : SessionType} : (MsgType → A → A) → Cmd A S → Cmd A (SessionType.Recv T S)
+| SEND {S : SessionType} : (ApplicationState → (ApplicationState × MsgType)) → Cmd A S → Cmd A (SessionType.Send M S)  -- nimmt den application state, extrahiert den  Nachrichtenwert (modifiziert ggf) und schickt das über einen Channel
+| RECV {S : SessionType} : (MsgType → ApplicationState → ApplicationState) → Cmd A S → Cmd A (SessionType.Recv T S) -- empfängt Nachricht, speichert Wert in ApplicationState und gibt den neuen ApplicationState zurück
 
 -- so würde es theoretisch 1:1 dem Paper entsprechen, damit hat aber der Aufruf von primSend beispielsweise im exec in Interpreter.lean nicht funktioniert
 --| SEND {T : MsgType} {S : SessionType} : (A → (A × MsgTypeDenote T)) → Cmd A S → Cmd A (SessionType.Send T S)
