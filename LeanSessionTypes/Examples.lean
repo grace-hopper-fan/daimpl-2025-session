@@ -16,13 +16,13 @@ def runServer {A : Type} {S : SessionType} (cmd : Cmd A S) (initialState : A) : 
 def negationClient : Cmd Int (Send INT (Recv INT Eps)) :=
   SEND (fun x => (x, toMsgTypeInt x))
        (RECV (fun msg applicationState =>
-         let negated := MsgTypeDenote msg
+         let negated := denoteMsgType msg
          (applicationState)
        ) CLOSE)  -- Empfange die Antwort und gebe sie aus
 
 -- Negation-Server: empfange Int, sende -x, schließe
 def negationServer : Cmd Int (Recv INT (Send INT Eps)) :=
-  RECV  (fun msg applicationState => (MsgTypeDenote msg))
+  RECV  (fun msg applicationState => (denoteMsgType msg))
         (SEND (fun x =>
           let negated := -x
           (42, toMsgTypeInt negated)

@@ -12,7 +12,7 @@ inductive MsgType
 deriving BEq, Repr
 
 -- Mapping von MsgType zu Lean-Typ
-def MsgTypeDenote : MsgType → Int
+def denoteMsgType : MsgType → Int
 | MsgType.INT x    => x
 | MsgType.BOOL b   => if b then 1 else 0
 
