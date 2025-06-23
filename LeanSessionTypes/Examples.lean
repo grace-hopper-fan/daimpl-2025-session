@@ -32,17 +32,24 @@ def negationServer {A: ApplicationState} : Cmd A (Recv INT (Send INT Eps)) :=
 
 def appState : ApplicationState := {valueX := 23}
 
---#eval runServer (negationServer (A := appState)) appState -- 23 sollte der Application State sein
 
-def runBoth {A : ApplicationState} {S1 : SessionType} {S2 : SessionType} (cmd1 : Cmd A S1) (cmd2 : Cmd A S2) (initialState : ApplicationState) : IO Unit := do
+def runBothParallel {A : ApplicationState} {S1 : SessionType} {S2 : SessionType} (cmd1 : Cmd A S1) (cmd2 : Cmd A S2) (initialState : ApplicationState) : IO Unit := do
+  IO.println "X" -- to enforce nicer output, \n does not work
   IO.println "Creating channel"
   let channel ← primAccept
-  IO.println "Starting cmd1"
-  let state1 ← exec cmd1 initialState channel
-  IO.println "Starting cmd2"
-  let state2 ← exec cmd2 state1 channel
 
-#eval runBoth (negationServer (A := appState)) (negationClient (A := appState)) appState -- sollte -23 senden und dann die Session schließen
+  -- Starte beide Kommandos parallel
+  let task1 ← IO.asTask (exec cmd1 initialState channel)
+  let task2 ← IO.asTask (exec cmd2 initialState channel)
+
+  -- Warte auf beide Tasks
+  let state1 ← IO.wait task1
+  let state2 ← IO.wait task2
+
+  IO.println s!"Finished"
+
+#eval runBothParallel (negationServer (A := appState)) (negationClient (A := appState)) appState -- sollte -23 senden und dann die Session schließen
+
 
 /-!
 /-!
