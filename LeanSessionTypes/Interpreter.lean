@@ -20,8 +20,13 @@ def exec {A: ApplicationState} {S : SessionType} (cmd : Cmd A S) (applicationSta
         let message ← primRecv channel
         let applicationState := putMsgToState message applicationState -- Funktion mapt MsgType x A -> A
         exec nextCommand applicationState channel
-
-
---def runServer {A : Type} {S : SessionType} (cmd : Cmd A S) (initialState : A) : IO A := do
-  --let channel ← primAccept
-  --exec cmd initialState channel
+    | (SELECT i nextCommand) => do -- i ist das Label und nextCommmand ist der zugehörige Cmd
+        primSend channel (MsgType.INT i.val) -- sendet die Branch-Nummer
+        exec nextCommand applicationState channel -- führt den Branch i aus
+    | (@CHOICE _ k _ continuation) => do -- continuation ist eine Funktion, die ein Label auf den zugehörigen Cmd mapt
+      let labelNat := (denoteMsgType (← primRecv channel)).natAbs
+      if h : labelNat < k then
+        let label : Fin k := ⟨labelNat, h⟩
+        exec (continuation label) applicationState channel
+      else
+        throw (IO.userError s!"Invalid branch index: {labelNat} >= {k}")

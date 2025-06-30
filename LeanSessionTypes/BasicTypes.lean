@@ -26,19 +26,18 @@ def toMsgTypeInt (x : Int) : MsgType := MsgType.INT x
 def toMsgTypeBool (b : Bool) : MsgType := MsgType.BOOL b
 
 inductive SessionType
-| Send   : (Int → MsgType) → SessionType → SessionType -- das mussten wir von MsgType ... auf (Int → MsgType) ändern wegen dem Fehler, den ich auf Discord erklärt hab
+| Send   : (Int → MsgType) → SessionType → SessionType
 | Recv   : (Int → MsgType) → SessionType → SessionType
 | Eps    : SessionType
-| Choice : SessionType → SessionType → SessionType
-| Offer  : SessionType → SessionType → SessionType
---deriving BEq, Repr -- Repr ist nötig, damit man das richtig ausgeben kann
+| Select  : {k : Nat} → (Fin k → SessionType) → SessionType -- es gibt k Alternativen, die gewählt werden können
+| Choice  : {k : Nat} → (Fin k → SessionType) → SessionType
+
 
 -- Cmd beschreib ein Programm für ein Session-Protokoll, das mit einem lokalen Zustand A arbeitet.
 inductive Cmd (A: ApplicationState): SessionType → Type where -- A muss ein ApplicationState sein
 | CLOSE : Cmd A SessionType.Eps
 | SEND {S : SessionType} : (ApplicationState → (ApplicationState × MsgType)) → Cmd A S → Cmd A (SessionType.Send M S)  -- nimmt den application state, extrahiert den  Nachrichtenwert (modifiziert ggf) und schickt das über einen Channel
 | RECV {S : SessionType} : (MsgType → ApplicationState → ApplicationState) → Cmd A S → Cmd A (SessionType.Recv T S) -- empfängt Nachricht, speichert Wert in ApplicationState und gibt den neuen ApplicationState zurück
-
--- so würde es theoretisch 1:1 dem Paper entsprechen, damit hat aber der Aufruf von primSend beispielsweise im exec in Interpreter.lean nicht funktioniert
---| SEND {T : MsgType} {S : SessionType} : (A → (A × MsgTypeDenote T)) → Cmd A S → Cmd A (SessionType.Send T S)
---| RECV {T : MsgType} {S : SessionType} : (MsgTypeDenote T → A → A) → Cmd A S → Cmd A (SessionType.Recv T S)
+-- Branching constructs
+| SELECT {k : Nat} {Si : Fin k → SessionType} : (i : Fin k) → Cmd A (Si i) → Cmd A (SessionType.Select Si) -- wählt Branch i und führt entsprechendes Kommando aus
+| CHOICE {k : Nat} {Si : Fin k → SessionType} : ((i : Fin k) → Cmd A (Si i)) → Cmd A (SessionType.Choice Si) -- bietet alle Branches an, andere Seite wählt
