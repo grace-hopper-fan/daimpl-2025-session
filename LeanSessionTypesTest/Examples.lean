@@ -30,7 +30,7 @@ def negationServer {A: ApplicationState} : Cmd A (Recv INT (Send INT Eps)) :=
             (applicationState, toMsgTypeInt negated))
       CLOSE)  -- Empfange ein Int, sende negierten Wert, dann schließe die Session
 
-def appState : ApplicationState := {valueX := 23}
+def appState : ApplicationState := {valueX := 23, valueY := 42, sum := 0}
 
 
 def runBothParallel {A : ApplicationState} {S1 : SessionType} {S2 : SessionType} (cmd1 : Cmd A S1) (cmd2 : Cmd A S2) (initialState : ApplicationState) : IO Unit := do
@@ -43,8 +43,8 @@ def runBothParallel {A : ApplicationState} {S1 : SessionType} {S2 : SessionType}
   let task2 ← IO.asTask (exec cmd2 initialState channel)
 
   -- Warte auf beide Tasks
-  let state1 ← IO.wait task1
-  let state2 ← IO.wait task2
+  _ ← IO.wait task1
+  _ ← IO.wait task2
 
   IO.println s!"Finished"
 
