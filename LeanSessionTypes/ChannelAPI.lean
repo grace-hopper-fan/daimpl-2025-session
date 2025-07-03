@@ -18,8 +18,8 @@ def primClose (ch : Channel MsgType) : IO Unit := do
 -- ich glaube, hier fehlt noch der Application State bei primSend und primRecv
 def primSend (ch : Channel MsgType) (msg : MsgType) : IO Unit := do
   -- Hier wird angenommen, dass msg ein MsgType ist, in der Realität würdest du serialisieren
-  IO.println s!"Sending message: {denoteMsgType msg}"
   let _ ← ch.ch.send msg
+  IO.println s!"Sent message: {denoteMsgType msg}"
   pure ()
 
 def primRecv (ch : Channel MsgType) : IO MsgType := do
@@ -27,6 +27,6 @@ def primRecv (ch : Channel MsgType) : IO MsgType := do
   let optMsg ← IO.wait task
   match optMsg with
   | some msg =>
-      IO.println s!"Receiving message: {denoteMsgType msg}"
+      IO.println s!"Received message: {denoteMsgType msg}"
       pure msg
   | none => throw $ IO.userError "Received no message"
