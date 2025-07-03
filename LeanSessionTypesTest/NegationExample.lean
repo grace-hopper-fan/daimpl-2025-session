@@ -36,8 +36,8 @@ def runBothParallel {A : ApplicationState} {S1 : SessionType} {S2 : SessionType}
   let task2 ← IO.asTask (exec cmd2 initialState channel)
 
   -- Warte auf beide Tasks
-  let state1 ← IO.wait task1
-  let state2 ← IO.wait task2
+  _ ← IO.wait task1
+  _ ← IO.wait task2
 
   IO.println s!"Finished"
 
