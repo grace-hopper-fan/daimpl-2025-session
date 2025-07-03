@@ -42,7 +42,7 @@ def runBothParallel {A : ApplicationState} {S1 : SessionType} {S2 : SessionType}
   IO.println s!"Finished"
 
 
-def appState : ApplicationState := {valueX := 23}
+def appState : ApplicationState := {valueX := 23, valueY := 0, sum := 0}
 
 #eval runBothParallel (negationServer (A := appState)) (negationClient (A := appState)) appState -- sollte -23 senden und dann die Session schließen
 
