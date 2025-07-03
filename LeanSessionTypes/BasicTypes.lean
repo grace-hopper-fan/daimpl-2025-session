@@ -8,6 +8,8 @@ import Lean.Elab.Tactic
 -- Wrapper für den aktuellen Zustand (Belegung) der Variablen
 structure ApplicationState where
   valueX : Int  -- Erstmal nur eine Variable möglich, hier muss man schauen wir man variable Anzahl speichern kann
+  valueY : Int
+  sum : Int
 
 
 -- Nachrichtentypen, die in den Session Types verwendet werden können
