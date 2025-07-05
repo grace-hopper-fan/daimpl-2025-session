@@ -7,26 +7,26 @@ open MsgType
 open Cmd
 
 -- Negation-Client: sende Int, empfange -x, schließe
-def negationClient {A: ApplicationState} : Cmd A (Send INT (Recv INT Eps)) :=
-  SEND (fun applicationState => (applicationState, toMsgTypeInt applicationState.valueX))
+def negationClient {A: ApplicationState Int} : Cmd A (Send INT (Recv INT Eps)) :=
+  SEND (fun applicationState => (applicationState, toMsgTypeInt applicationState.values["valueX"]!))
     (RECV (fun msg applicationState =>
-            let applicationState := { applicationState with valueX := denoteMsgType msg }
+            let applicationState := { applicationState with values := applicationState.values.insert "valueX" (denoteMsgType msg) }
             (applicationState))
       CLOSE)  -- Empfange die Antwort und gebe sie aus
 
 -- Negation-Server: empfange Int, sende -x, schließe
-def negationServer {A: ApplicationState} : Cmd A (Recv INT (Send INT Eps)) :=
+def negationServer {A: ApplicationState Int} : Cmd A (Recv INT (Send INT Eps)) :=
   RECV (fun msg applicationState =>
-          let applicationState := { applicationState with valueX := denoteMsgType msg }
+          let applicationState := { applicationState with values := applicationState.values.insert "valueX" (denoteMsgType msg) }
           (applicationState))
     (SEND (fun applicationState =>
-            let x := applicationState.valueX
+            let x := applicationState.values["valueX"]!
             let negated := -x
             (applicationState, toMsgTypeInt negated))
       CLOSE)  -- Empfange ein Int, sende negierten Wert, dann schließe die Session
 
 
-def runBothParallel {A : ApplicationState} {S1 : SessionType} {S2 : SessionType} (cmd1 : Cmd A S1) (cmd2 : Cmd A S2) (initialState : ApplicationState) : IO Unit := do
+def runBothParallel {A : ApplicationState Int} {S1 : SessionType} {S2 : SessionType} (cmd1 : Cmd A S1) (cmd2 : Cmd A S2) (initialState : ApplicationState Int) : IO Unit := do
   IO.println "X" -- to enforce nicer output, \n does not work
   IO.println "Creating channel"
   let channel ← primAccept
@@ -42,7 +42,11 @@ def runBothParallel {A : ApplicationState} {S1 : SessionType} {S2 : SessionType}
   IO.println s!"Finished"
 
 
-def appState : ApplicationState := {valueX := 23, valueY := 0, sum := 0}
+def appState : ApplicationState Int :=  mkApplicationState Int [
+  ("valueX", 5),
+  ("valueY", 10),
+  ("sum", 0)
+]
 
 #eval runBothParallel (negationServer (A := appState)) (negationClient (A := appState)) appState -- sollte -23 senden und dann die Session schließen
 

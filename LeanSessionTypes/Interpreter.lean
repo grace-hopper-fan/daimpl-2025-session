@@ -7,7 +7,7 @@ open SessionType
 open MsgType
 open Cmd
 
-def exec {A: ApplicationState} {S : SessionType} (cmd : Cmd A S) (applicationState : ApplicationState) (channel : Channel MsgType) : IO (ApplicationState) := do
+def exec {A: ApplicationState α} {S : SessionType} (cmd : Cmd A S) (applicationState : ApplicationState α) (channel : Channel MsgType) : IO (ApplicationState α) := do
   match cmd with
     | CLOSE => do
       primClose channel
@@ -23,7 +23,7 @@ def exec {A: ApplicationState} {S : SessionType} (cmd : Cmd A S) (applicationSta
     | (SELECT i nextCommand) => do -- i ist das Label und nextCommmand ist der zugehörige Cmd
         primSend channel (MsgType.INT i.val) -- sendet die Branch-Nummer
         exec nextCommand applicationState channel -- führt den Branch i aus
-    | (@CHOICE _ k _ continuation) => do -- continuation ist eine Funktion, die ein Label auf den zugehörigen Cmd mapt
+    | (@CHOICE _ _ k _ continuation) => do -- continuation ist eine Funktion, die ein Label auf den zugehörigen Cmd mapt
       let labelNat := (denoteMsgType (← primRecv channel)).natAbs
       if h : labelNat < k then
         let label : Fin k := ⟨labelNat, h⟩
