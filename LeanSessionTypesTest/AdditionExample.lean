@@ -32,14 +32,17 @@ def additionServer {A: ApplicationState} : Cmd A (Recv INT (Recv INT (Send INT E
         CLOSE))
 
 
-def runBothParallel {A : ApplicationState} {S1 : SessionType} {S2 : SessionType} (cmd1 : Cmd A S1) (cmd2 : Cmd A S2) (initialState : ApplicationState) : IO Unit := do
+def appStateClient : ApplicationState := {valueX := 23, valueY := 42, sum := 0}
+def appStateServer : ApplicationState := {valueX := 0, valueY := 0, sum := 0}
+
+def runBothParallel {A1 : ApplicationState} {A2 : ApplicationState} {S1 : SessionType} {S2 : SessionType} (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) : IO Unit := do
   IO.println "X" -- to enforce nicer output, \n does not work
   IO.println "Creating channel"
   let channel ← primAccept
 
   -- Starte beide Kommandos parallel
-  let task1 ← IO.asTask (exec cmd1 initialState channel)
-  let task2 ← IO.asTask (exec cmd2 initialState channel)
+  let task1 ← IO.asTask (exec cmd1 appStateServer channel)
+  let task2 ← IO.asTask (exec cmd2 appStateClient channel)
 
   -- Warte auf beide Tasks
   _ ← IO.wait task1
@@ -47,6 +50,5 @@ def runBothParallel {A : ApplicationState} {S1 : SessionType} {S2 : SessionType}
 
   IO.println s!"Finished"
 
-def appState : ApplicationState := {valueX := 23, valueY := 42, sum := 0}
 
-#eval runBothParallel (additionServer (A := appState)) (additionClient (A := appState)) appState
+#eval runBothParallel (additionServer (A := appStateServer)) (additionClient (A := appStateClient))
