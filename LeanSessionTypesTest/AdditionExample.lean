@@ -1,10 +1,13 @@
 import LeanSessionTypes.BasicTypes
 import LeanSessionTypes.ChannelAPI
 import LeanSessionTypes.Interpreter
+import LeanSessionTypesTest.Utils
 
 open SessionType
 open MsgType
 open Cmd
+
+namespace AdditionExample
 
 
 -- Addition-Client: sende Int1, sende Int2, empfange Summe, schließe
@@ -32,32 +35,12 @@ def additionServer {A: ApplicationState Int} : Cmd A (Recv INT (Recv INT (Send I
         CLOSE))
 
 
-def appStateClient : ApplicationState Int := mkApplicationState Int [
+private def appStateClient : ApplicationState Int := mkApplicationState Int [
   ("valueX", 5),
   ("valueY", 10),
-  ("sum", 0)
 ]
 
-def appStateServer : ApplicationState Int := mkApplicationState Int [
-  ("valueX", 0),
-  ("valueY", 0),
-  ("sum", 0)
-]
 
-def runBothParallel {A1 : ApplicationState Int} {A2 : ApplicationState Int} {S1 : SessionType} {S2 : SessionType} (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) : IO Unit := do
-  IO.println "X" -- to enforce nicer output, \n does not work
-  IO.println "Creating channel"
-  let channel ← primAccept
+#eval Utils.runBothParallel (additionServer (A := Utils.appStateDefault)) (additionClient (A := appStateClient))
 
-  -- Starte beide Kommandos parallel
-  let task1 ← IO.asTask (exec cmd1 appStateServer channel)
-  let task2 ← IO.asTask (exec cmd2 appStateClient channel)
-
-  -- Warte auf beide Tasks
-  _ ← IO.wait task1
-  _ ← IO.wait task2
-
-  IO.println s!"Finished"
-
-
-#eval runBothParallel (additionServer (A := appStateServer)) (additionClient (A := appStateClient))
+end AdditionExample

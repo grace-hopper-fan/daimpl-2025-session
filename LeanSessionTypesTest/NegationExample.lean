@@ -1,10 +1,12 @@
 import LeanSessionTypes.BasicTypes
 import LeanSessionTypes.ChannelAPI
 import LeanSessionTypes.Interpreter
+import LeanSessionTypesTest.Utils
 
 open SessionType
 open MsgType
 open Cmd
+namespace NegationExample
 
 -- Negation-Client: sende Int, empfange -x, schließe
 def negationClient {A: ApplicationState Int} : Cmd A (Send INT (Recv INT Eps)) :=
@@ -13,6 +15,9 @@ def negationClient {A: ApplicationState Int} : Cmd A (Send INT (Recv INT Eps)) :
             let applicationState := { applicationState with values := applicationState.values.insert "valueX" (denoteMsgType msg) }
             (applicationState))
       CLOSE)  -- Empfange die Antwort und gebe sie aus
+
+
+
 
 -- Negation-Server: empfange Int, sende -x, schließe
 def negationServer {A: ApplicationState Int} : Cmd A (Recv INT (Send INT Eps)) :=
@@ -26,31 +31,16 @@ def negationServer {A: ApplicationState Int} : Cmd A (Recv INT (Send INT Eps)) :
       CLOSE)  -- Empfange ein Int, sende negierten Wert, dann schließe die Session
 
 
-def runBothParallel {A : ApplicationState Int} {S1 : SessionType} {S2 : SessionType} (cmd1 : Cmd A S1) (cmd2 : Cmd A S2) (initialState : ApplicationState Int) : IO Unit := do
-  IO.println "X" -- to enforce nicer output, \n does not work
-  IO.println "Creating channel"
-  let channel ← primAccept
-
-  -- Starte beide Kommandos parallel
-  let task1 ← IO.asTask (exec cmd1 initialState channel)
-  let task2 ← IO.asTask (exec cmd2 initialState channel)
-
-  -- Warte auf beide Tasks
-  _ ← IO.wait task1
-  _ ← IO.wait task2
-
-  IO.println s!"Finished"
 
 
-def appState : ApplicationState Int :=  mkApplicationState Int [
+private def appStateClient : ApplicationState Int :=  mkApplicationState Int [
   ("valueX", 5),
-  ("valueY", 10),
-  ("sum", 0)
 ]
 
-#eval runBothParallel (negationServer (A := appState)) (negationClient (A := appState)) appState -- sollte -23 senden und dann die Session schließen
 
+#eval Utils.runBothParallel (negationServer (A := Utils.appStateDefault)) (negationClient (A := appStateClient)) -- sollte -5 senden und dann die Session schließen
 
+end NegationExample
 /-!
 /-!
   Wir definieren ein Protokoll, bei dem zuerst ein `Int` gesendet und dann ein `Bool` empfangen wird.
