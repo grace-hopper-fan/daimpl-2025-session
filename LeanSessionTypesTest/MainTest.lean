@@ -42,21 +42,25 @@ Demonstrates different session type protocols:
 - Dynamic Branching (protocol chosen at runtime)
 -/
 def main (args: List String) : IO Unit := do
-  IO.println " ----- Starting NegationExample. -----"
-  Utils.runBothParallel (NegationExample.negationServer (A := Utils.appStateDefault)) (NegationExample.negationClient (A := appStateNegationClient))
-  IO.println " ----- NegationExample completed. ----- \n"
+  if args.contains "negation" then
+    IO.println " ----- Starting NegationExample. -----"
+    Utils.runBothParallel (NegationExample.negationServer (A := Utils.appStateDefault)) (NegationExample.negationClient (A := appStateNegationClient))
+    IO.println " ----- NegationExample completed. ----- \n"
 
-  IO.println " ----- Starting AdditionExample. -----"
-  Utils.runBothParallel (AdditionExample.additionServer (A := Utils.appStateDefault)) (AdditionExample.additionClient (A := appStateAdditionClient))
-  IO.println " ----- AdditionExample completed. ----- \n"
+  else if args.contains "addition" then
+    IO.println " ----- Starting AdditionExample. -----"
+    Utils.runBothParallel (AdditionExample.additionServer (A := Utils.appStateDefault)) (AdditionExample.additionClient (A := appStateAdditionClient))
+    IO.println " ----- AdditionExample completed. ----- \n"
 
-  IO.println " ----- Starting StaticBranchingExample. -----"
-  Utils.runBothParallel (StaticBranchingExample.staticArithmeticServer (A := Utils.appStateDefault)) (StaticBranchingExample.arithmeticClientOpt0 (A := appStateStaticBranchingClient))
-  Utils.runBothParallel (StaticBranchingExample.staticArithmeticServer (A := Utils.appStateDefault)) (StaticBranchingExample.arithmeticClientOpt1 (A := appStateNegationClient))
-  IO.println " ----- StaticBranchingExample completed. ----- \n"
+  else if args.contains "static" then
+    IO.println " ----- Starting StaticBranchingExample. -----"
+    Utils.runBothParallel (StaticBranchingExample.staticArithmeticServer (A := Utils.appStateDefault)) (StaticBranchingExample.arithmeticClientOpt0 (A := appStateStaticBranchingClient))
+    Utils.runBothParallel (StaticBranchingExample.staticArithmeticServer (A := Utils.appStateDefault)) (StaticBranchingExample.arithmeticClientOpt1 (A := appStateNegationClient))
+    IO.println " ----- StaticBranchingExample completed. ----- \n"
 
-  IO.println " ----- Starting DynamicBranchingExample. -----"
-  Utils.runBothParallel (DynamicBranchingExample.dynamicArithmeticServer (A := Utils.appStateDefault)) (DynamicBranchingExample.arithmeticClient (A := appStateDynamicBranchingClient))
-  IO.println " ----- DynamicArithmeticServer completed. -----\n"
+  else
+    IO.println " ----- Starting DynamicBranchingExample. -----"
+    Utils.runBothParallel (DynamicBranchingExample.dynamicArithmeticServer (A := Utils.appStateDefault)) (DynamicBranchingExample.arithmeticClient (A := appStateDynamicBranchingClient))
+    IO.println " ----- DynamicArithmeticServer completed. -----\n"
 
---#eval main []
+  IO.println " ----- All tests completed. -----"

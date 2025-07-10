@@ -6,6 +6,10 @@ testDriver = "LeanSessionTypesTest"
 [[lean_lib]]
 name = "LeanSessionTypes"
 
+[[lean_lib]]
+name = "LeanSessionTypesTest"
+globs = ["LeanSessionTypesTest.+"]
+
 [[lean_exe]]
-name = "main"
+name = "test"
 root = "LeanSessionTypesTest.MainTest"
