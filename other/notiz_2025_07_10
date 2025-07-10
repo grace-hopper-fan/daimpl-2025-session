@@ -1,0 +1,5 @@
+- check für duality der beiden session types, damit nicht beide auf ein recv warten können und stecken bleiben
+    - runBoth mit prepsition 
+
+- Tests: in der lake file targets aufschreiben und dann die ausführen
+- main Methode schreiben und mit Testdrivern ausführen (lake exe)
