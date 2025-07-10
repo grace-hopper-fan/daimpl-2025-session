@@ -4,6 +4,15 @@ import LeanSessionTypesTest.AdditionExample
 import LeanSessionTypesTest.StaticBranchingExample
 import LeanSessionTypesTest.DynamicBranchingExample
 
+/--
+# Test
+Can be used to define new test cases
+`name`: The name of the test
+`action`: The function that is called for a test
+-/
+structure Test where
+  name : String
+  action : IO Unit
 
 /--
 -- Appplication states for the tests
@@ -33,6 +42,29 @@ private def appStateDynamicBranchingClient : ApplicationState Int :=
     ("selectOption", 1)
   ]
 
+/--
+All test cases that can be executed
+-/
+def allTests : List Test :=
+  [ {
+      name := "negation",
+      action := Utils.runBothParallel (NegationExample.negationServer (A := Utils.appStateDefault)) (NegationExample.negationClient (A := appStateNegationClient))
+    },
+    {
+      name := "addition",
+      action := Utils.runBothParallel (AdditionExample.additionServer (A := Utils.appStateDefault)) (AdditionExample.additionClient (A := appStateAdditionClient))
+    },
+    {
+      name := "static_branching",
+      action := do
+        Utils.runBothParallel (StaticBranchingExample.staticArithmeticServer (A := Utils.appStateDefault)) (StaticBranchingExample.arithmeticClientOpt0 (A := appStateStaticBranchingClient))
+        Utils.runBothParallel (StaticBranchingExample.staticArithmeticServer (A := Utils.appStateDefault)) (StaticBranchingExample.arithmeticClientOpt1 (A := appStateNegationClient))
+    },
+    {
+      name := "dynamic_branching",
+      action := Utils.runBothParallel (DynamicBranchingExample.dynamicArithmeticServer (A := Utils.appStateDefault)) (DynamicBranchingExample.arithmeticClient (A := appStateDynamicBranchingClient))
+    }
+  ]
 
 /--
 Demonstrates different session type protocols:
@@ -42,25 +74,16 @@ Demonstrates different session type protocols:
 - Dynamic Branching (protocol chosen at runtime)
 -/
 def main (args: List String) : IO Unit := do
-  if args.contains "negation" then
-    IO.println " ----- Starting NegationExample. -----"
-    Utils.runBothParallel (NegationExample.negationServer (A := Utils.appStateDefault)) (NegationExample.negationClient (A := appStateNegationClient))
-    IO.println " ----- NegationExample completed. ----- \n"
+  let testCases :=
+    if args.isEmpty then
+      allTests
+    else
+      allTests.filter (fun t => args.contains t.name)
 
-  else if args.contains "addition" then
-    IO.println " ----- Starting AdditionExample. -----"
-    Utils.runBothParallel (AdditionExample.additionServer (A := Utils.appStateDefault)) (AdditionExample.additionClient (A := appStateAdditionClient))
-    IO.println " ----- AdditionExample completed. ----- \n"
+  for t in testCases do
+    IO.println "—————————————————————"
+    IO.println s!"Running {t.name}"
+    t.action
 
-  else if args.contains "static" then
-    IO.println " ----- Starting StaticBranchingExample. -----"
-    Utils.runBothParallel (StaticBranchingExample.staticArithmeticServer (A := Utils.appStateDefault)) (StaticBranchingExample.arithmeticClientOpt0 (A := appStateStaticBranchingClient))
-    Utils.runBothParallel (StaticBranchingExample.staticArithmeticServer (A := Utils.appStateDefault)) (StaticBranchingExample.arithmeticClientOpt1 (A := appStateNegationClient))
-    IO.println " ----- StaticBranchingExample completed. ----- \n"
-
-  else
-    IO.println " ----- Starting DynamicBranchingExample. -----"
-    Utils.runBothParallel (DynamicBranchingExample.dynamicArithmeticServer (A := Utils.appStateDefault)) (DynamicBranchingExample.arithmeticClient (A := appStateDynamicBranchingClient))
-    IO.println " ----- DynamicArithmeticServer completed. -----\n"
-
-  IO.println " ----- All tests completed. -----"
+  IO.println "—————————————————————"
+  IO.println "Execution completed."
