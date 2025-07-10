@@ -13,17 +13,22 @@ def exec {A: ApplicationState α} {S : SessionType} (cmd : Cmd A S) (application
       primClose channel
       pure applicationState
     | (SEND getMsgFromState nextCommand) => do
-        let (applicationState, message) := getMsgFromState applicationState -- Funktion mapt A -> A x MsgType
+        let (applicationState, message) := getMsgFromState applicationState -- maps A -> A x MsgType
         primSend channel message
-        exec nextCommand applicationState channel -- die SEND funktion kann den applicationState (zmd in 2.1) eigentlich nicht modifizieren, das wird hier aber dem user überlassen (machen die im Paper aber genauso)
+        exec nextCommand applicationState channel -- SEND does not modify the application state (in 2.1) but it is up to the user to do so
     | (RECV putMsgToState nextCommand) => do
         let message ← primRecv channel
-        let applicationState := putMsgToState message applicationState -- Funktion mapt MsgType x A -> A
+        let applicationState := putMsgToState message applicationState -- maps MsgType x A -> A
         exec nextCommand applicationState channel
-    | (SELECT i nextCommand) => do -- i ist das Label und nextCommmand ist der zugehörige Cmd
-        primSend channel (MsgType.INT i.val) -- sendet die Branch-Nummer
-        exec nextCommand applicationState channel -- führt den Branch i aus
-    | (@CHOICE _ _ k _ continuation) => do -- continuation ist eine Funktion, die ein Label auf den zugehörigen Cmd mapt
+    | (SELECT i nextCommand) => do -- i is a branch index, nextCommand is the command for branch i
+        primSend channel (MsgType.INT i.val) -- sends the branch label
+        exec nextCommand applicationState channel -- executes branch i
+    | (DSELECT getl getNextCommand) => do
+        let (applicationState, label) := getl applicationState -- getl takes ApplicationState nimmt and returns the application state and the branch label
+        primSend channel (MsgType.INT label.val) -- sends the branch label
+        let nextCommand := getNextCommand label -- getNextCommand returns the command for the branch with index label
+        exec nextCommand applicationState channel -- executes branch i
+    | (@CHOICE _ _ k _ continuation) => do -- continuation maps
       let labelNat := (denoteMsgType (← primRecv channel)).natAbs
       if h : labelNat < k then
         let label : Fin k := ⟨labelNat, h⟩

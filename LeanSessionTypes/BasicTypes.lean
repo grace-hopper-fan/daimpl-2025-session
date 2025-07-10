@@ -46,4 +46,5 @@ inductive Cmd {α} (A: ApplicationState α): SessionType → Type where -- A is 
 | RECV {S : SessionType} : (MsgType → ApplicationState α → ApplicationState α) → Cmd A S → Cmd A (SessionType.Recv T S) -- empfängt Nachricht, speichert Wert in ApplicationState und gibt den neuen ApplicationState zurück
 -- Branching constructs
 | SELECT {k : Nat} {Si : Fin k → SessionType} : (i : Fin k) → Cmd A (Si i) → Cmd A (SessionType.Select Si) -- wählt Branch i und führt entsprechendes Kommando aus
+| DSELECT {k : Nat} {Si : Fin k → SessionType} : (getl: ApplicationState α → ApplicationState α × Fin k) → ((i : Fin k) → Cmd A (Si i)) → Cmd A (SessionType.Select Si) -- select branch i dynamically
 | CHOICE {k : Nat} {Si : Fin k → SessionType} : ((i : Fin k) → Cmd A (Si i)) → Cmd A (SessionType.Choice Si) -- bietet alle Branches an, andere Seite wählt

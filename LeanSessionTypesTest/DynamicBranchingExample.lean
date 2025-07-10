@@ -6,22 +6,14 @@ open SessionType
 open MsgType
 open Cmd
 
--- Beispiel-States für Client und Server
+-- Exemplary application state for the client
 private def appStateClient : ApplicationState Int :=
   mkApplicationState Int [
-    ("valueX", 42),
-    ("valueY", 7),
-    ("valueZ", 3)
+    ("valueX", 187),
+    ("valueY", 187),
+    ("valueZ", 3),
+    ("selectOption", 1)
   ]
-
-def arithmeticClientOpt1 {A: ApplicationState Int} : Cmd A (Select (fun (i : Fin 2) =>
-  match i with
-  | ⟨0, _⟩   => Send INT (Send INT (Recv INT Eps))
-  | ⟨1, _⟩   => Send INT (Recv INT Eps)
-)) :=
-  SELECT 0
-    AdditionExample.additionClient
-
 
 
 /--
@@ -36,17 +28,21 @@ The result is stored in the app state in `"negated"`.
 -- The client sends 42, the server answers -42, the final result is accessible using the "negated" in the app state
 ```
 -/
-def arithmeticClientOpt2 {A: ApplicationState Int} : Cmd A (Select (fun (i : Fin 2) =>
+def arithmeticClient {A: ApplicationState Int} : Cmd A (Select (fun (i : Fin 2) =>
   match i with
-  | ⟨0, _⟩   => Send INT (Send INT (Send INT Eps))
+  | ⟨0, _⟩   => Send INT (Send INT (Recv INT Eps))
   | ⟨1, _⟩   => Send INT (Recv INT Eps)
 )) :=
-  SELECT 1
-    (SEND (fun applicationState => (applicationState, toMsgTypeInt (applicationState.values["valueX"]!)))
-      (RECV (fun msg applicationState =>
-        let applicationState := { applicationState with values := applicationState.values.insert "negated" (denoteMsgType msg) }
-        applicationState)
-      CLOSE))
+  DSELECT (fun applicationState =>
+      let auswahl := applicationState.values["selectOption"]!
+      let index : Fin 2 := match auswahl with -- needed because Fin does not work with free variables
+        | 1 => ⟨1, by decide⟩
+        | _ => ⟨0, by decide⟩  -- default case
+      (applicationState, index))
+    (fun i =>
+      match i with
+      | ⟨0, _⟩ => AdditionExample.additionClient
+      | ⟨1, _⟩ => NegationExample.negationClient)
 
 def arithmeticServer {A: ApplicationState Int} : Cmd A (Choice (fun (i : Fin 2) =>
   match i with
@@ -61,5 +57,4 @@ def arithmeticServer {A: ApplicationState Int} : Cmd A (Choice (fun (i : Fin 2) 
 
 
 
-#eval Utils.runBothParallel (arithmeticServer (A := Utils.appStateDefault)) (arithmeticClientOpt1 (A := appStateClient))
---#eval runBothParallel (arithmeticServer (A := appStateServer)) (arithmeticClientOpt2 (A := appStateClient))
+#eval Utils.runBothParallel (arithmeticServer (A := Utils.appStateDefault)) (arithmeticClient (A := appStateClient))

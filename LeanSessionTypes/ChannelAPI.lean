@@ -11,8 +11,11 @@ def primAccept : IO (Channel MsgType) := do
 
 -- Schließe einen Channel
 def primClose (ch : Channel MsgType) : IO Unit := do
-  ch.ch.close
-  IO.println "Channel closed"
+  try
+    ch.ch.close
+    IO.println "Channel closed"
+  catch _ =>
+    IO.println "Channel already closed"
 
 
 -- ich glaube, hier fehlt noch der Application State bei primSend und primRecv
