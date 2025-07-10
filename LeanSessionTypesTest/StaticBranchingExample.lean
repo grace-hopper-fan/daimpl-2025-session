@@ -6,13 +6,7 @@ open SessionType
 open MsgType
 open Cmd
 
--- Beispiel-States für Client und Server
-private def appStateClient : ApplicationState Int :=
-  mkApplicationState Int [
-    ("valueX", 42),
-    ("valueY", 7),
-    ("valueZ", 3)
-  ]
+namespace StaticBranchingExample
 
 def arithmeticClientOpt0 {A: ApplicationState Int} : Cmd A (Select (fun (i : Fin 2) =>
   match i with
@@ -43,7 +37,7 @@ def arithmeticClientOpt1 {A: ApplicationState Int} : Cmd A (Select (fun (i : Fin
 )) :=
   SELECT 1 NegationExample.negationClient
 
-def arithmeticServer {A: ApplicationState Int} : Cmd A (Choice (fun (i : Fin 2) =>
+def staticArithmeticServer {A: ApplicationState Int} : Cmd A (Choice (fun (i : Fin 2) =>
   match i with
   | ⟨0, _⟩   => Recv INT (Recv INT (Send INT Eps))
   | ⟨1, _⟩   => Recv INT (Send INT Eps)
@@ -55,6 +49,4 @@ def arithmeticServer {A: ApplicationState Int} : Cmd A (Choice (fun (i : Fin 2) 
   )
 
 
-
-#eval Utils.runBothParallel (arithmeticServer (A := Utils.appStateDefault)) (arithmeticClientOpt0 (A := appStateClient))
-#eval Utils.runBothParallel (arithmeticServer (A := Utils.appStateDefault)) (arithmeticClientOpt1 (A := appStateClient))
+end StaticBranchingExample

@@ -6,15 +6,7 @@ open SessionType
 open MsgType
 open Cmd
 
--- Exemplary application state for the client
-private def appStateClient : ApplicationState Int :=
-  mkApplicationState Int [
-    ("valueX", 187),
-    ("valueY", 187),
-    ("valueZ", 3),
-    ("selectOption", 1)
-  ]
-
+namespace DynamicBranchingExample
 
 /--
 Selects the second option in the protocol (index 0):
@@ -44,7 +36,7 @@ def arithmeticClient {A: ApplicationState Int} : Cmd A (Select (fun (i : Fin 2) 
       | ⟨0, _⟩ => AdditionExample.additionClient
       | ⟨1, _⟩ => NegationExample.negationClient)
 
-def arithmeticServer {A: ApplicationState Int} : Cmd A (Choice (fun (i : Fin 2) =>
+def dynamicArithmeticServer {A: ApplicationState Int} : Cmd A (Choice (fun (i : Fin 2) =>
   match i with
   | ⟨0, _⟩   => Recv INT (Recv INT (Send INT Eps))
   | ⟨1, _⟩   => Recv INT (Send INT Eps)
@@ -55,6 +47,4 @@ def arithmeticServer {A: ApplicationState Int} : Cmd A (Choice (fun (i : Fin 2) 
     | ⟨1, _⟩   => NegationExample.negationServer
   )
 
-
-
-#eval Utils.runBothParallel (arithmeticServer (A := Utils.appStateDefault)) (arithmeticClient (A := appStateClient))
+end DynamicBranchingExample

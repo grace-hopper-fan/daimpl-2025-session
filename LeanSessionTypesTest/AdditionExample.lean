@@ -32,14 +32,5 @@ def additionServer {A: ApplicationState Int} : Cmd A (Recv INT (Recv INT (Send I
         CLOSE))
 
 
--- Initial application state for addition client
--- Maybe we could use some sort of polymorphism here and inherit from the default app state?
-private def appStateClient : ApplicationState Int := mkApplicationState Int [
-  ("valueX", 5),
-  ("valueY", 10),
-]
-
-
-#eval Utils.runBothParallel (additionServer (A := Utils.appStateDefault)) (additionClient (A := appStateClient))
 
 end AdditionExample

@@ -39,7 +39,6 @@ The initial application states are set by A1 and A2
 ```
 -/
 def runBothParallel {A1 : ApplicationState Int} {A2 : ApplicationState Int} {S1 : SessionType} {S2 : SessionType} (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) : IO Unit := do
-  IO.println "X"
   IO.println "Creating channel"
   let channel ← primAccept
 
