@@ -5,7 +5,7 @@ open MsgType
 open Cmd
 namespace NegationExample
 
--- Negation-Client: sende Int, empfange -x, schließe
+-- negation client: send Int, receive -x, close
 def negationClient {A: ApplicationState Int} : Cmd A (Send INT (Recv INT Eps)) :=
   SEND (fun applicationState => (applicationState, toMsgTypeInt applicationState.values["valueX"]!))
     (RECV (fun msg applicationState =>
@@ -16,7 +16,7 @@ def negationClient {A: ApplicationState Int} : Cmd A (Send INT (Recv INT Eps)) :
 
 
 
--- Negation-Server: empfange Int, sende -x, schließe
+-- negation server: receive Int, send -x, close
 def negationServer {A: ApplicationState Int} : Cmd A (Recv INT (Send INT Eps)) :=
   RECV (fun msg applicationState =>
           let applicationState := { applicationState with values := applicationState.values.insert "valueX" (denoteMsgType msg) }

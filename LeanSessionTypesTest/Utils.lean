@@ -9,12 +9,12 @@ open Cmd
 namespace Utils
 
 /--
-Ein leerer Standardzustand für Programme mit `ApplicationState Int`.
+An empty default `ApplicationState Int`.
 
-`appStateDefault` erzeugt einen leeren Zustand, in dem noch keine Variablen gesetzt sind.
-Er kann als Ausgangspunkt für Session-Programme verwendet werden, die keine speziellen Startwerte benötigen.
+`appStateDefault` creates an application state without any set variables.
+It can be used for programs that do not require initial variables.
 
-### Beispiel
+### Example
 
 ```lean
 def myState := Utils.appStateDefault
@@ -25,15 +25,14 @@ def appStateDefault : ApplicationState Int := mkApplicationState Int [
 ]
 
 /--
-Startet zwei Session-Type-Kommandos parallel auf demselben Channel.
+Runs two session type programs that communicate on the same channel.
 
-`runBothParallel` nimmt zwei Session-Programme (z.B. Client und Server) und führt sie gleichzeitig aus, indem für beide ein Task gestartet wird.
-Die jeweiligen Startzustände werden durch die Typvariablen `A1` und `A2` festgelegt.
+`runBothParallel` takes two programs (e.g.. client and server) and executes them concurrently by starting two tasks.
+The initial application states are set by A1 and A2
+- `cmd1`: first session type program
+- `cmd2`: second session type program
 
-- `cmd1`: Das erste Session-Programm (z.B. der Server)
-- `cmd2`: Das zweite Session-Programm (z.B. der Client)
-
-### Beispiel
+### Example
 
 ```lean
 #eval Utils.runBothParallel (arithmeticServer (A := appStateServer)) (arithmeticClient (A := appStateClient))

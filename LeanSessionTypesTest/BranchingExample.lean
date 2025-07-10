@@ -25,14 +25,15 @@ def arithmeticClientOpt1 {A: ApplicationState Int} : Cmd A (Select (fun (i : Fin
 
 
 /--
-Wählt im Protokoll die zweite Option (Index 1):
-Sendet einen Wert (`"valueX"`) an den Server und empfängt anschließend die Negation dieses Werts als Antwort, die im lokalen Zustand unter `"negated"` gespeichert wird.
+Selects the second option in the protocol (index 0):
+Sends one value (`"valueX"`) to the server and receives the negates value as an answer.
+The result is stored in the app state in `"negated"`.
 
-### Beispiel:
+### Example:
 
 ```lean
 #eval runBothParallel (arithmeticServer (A := appStateServer)) (arithmeticClientOpt2 (A := appStateClient))
--- Der Client sendet 42, der Server antwortet mit -42, das Ergebnis steht unter "negated" im Client-State.
+-- The client sends 42, the server answers -42, the final result is accessible using the "negated" in the app state
 ```
 -/
 def arithmeticClientOpt2 {A: ApplicationState Int} : Cmd A (Select (fun (i : Fin 2) =>

@@ -7,7 +7,7 @@ open Cmd
 namespace AdditionExample
 
 
--- Addition-Client: sende Int1, sende Int2, empfange Summe, schließe
+-- Addition-Client: send Int1, send Int2, receive sum, close communication
 def additionClient {A: ApplicationState Int} : Cmd A (Send INT (Send INT (Recv INT Eps))) :=
   SEND (fun applicationState => (applicationState, toMsgTypeInt applicationState.values["valueX"]!))
     (SEND (fun applicationState => (applicationState, toMsgTypeInt applicationState.values["valueY"]!))
@@ -16,7 +16,7 @@ def additionClient {A: ApplicationState Int} : Cmd A (Send INT (Send INT (Recv I
         (applicationState))
       CLOSE))
 
--- Addition-Server: empfange Int1, empfange Int2, sende Summe, schließe
+-- Addition-Server: receive Int1, receive Int2, send sum, close communication
 def additionServer {A: ApplicationState Int} : Cmd A (Recv INT (Recv INT (Send INT Eps))) :=
   RECV (fun msg applicationState =>
           let applicationState := {applicationState with values := applicationState.values.insert "valueX" (denoteMsgType msg)}
@@ -32,6 +32,8 @@ def additionServer {A: ApplicationState Int} : Cmd A (Recv INT (Recv INT (Send I
         CLOSE))
 
 
+-- Initial application state for addition client
+-- Maybe we could use some sort of polymorphism here and inherit from the default app state?
 private def appStateClient : ApplicationState Int := mkApplicationState Int [
   ("valueX", 5),
   ("valueY", 10),
