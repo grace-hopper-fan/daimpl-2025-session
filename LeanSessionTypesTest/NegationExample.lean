@@ -1,6 +1,3 @@
-import LeanSessionTypes.BasicTypes
-import LeanSessionTypes.ChannelAPI
-import LeanSessionTypes.Interpreter
 import LeanSessionTypesTest.Utils
 
 open SessionType

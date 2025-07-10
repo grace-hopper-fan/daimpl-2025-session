@@ -1,6 +1,3 @@
-import LeanSessionTypes.BasicTypes
-import LeanSessionTypes.ChannelAPI
-import LeanSessionTypes.Interpreter
 import LeanSessionTypesTest.NegationExample
 import LeanSessionTypesTest.AdditionExample
 import LeanSessionTypesTest.Utils
