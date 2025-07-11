@@ -7,7 +7,7 @@ open SessionType
 open MsgType
 open Cmd
 
-def exec {A: ApplicationState α} {S : SessionType} (cmd : Cmd A S) (applicationState : ApplicationState α) (channel : Channel MsgType) : IO (ApplicationState α) := do
+def exec {A : Type} {S : SessionType} (cmd : Cmd A S) (applicationState : A) (channel : Channel MsgType) : IO A := do
   match cmd with
     | CLOSE => do
       primClose channel
@@ -28,10 +28,6 @@ def exec {A: ApplicationState α} {S : SessionType} (cmd : Cmd A S) (application
         primSend channel (MsgType.INT label.val) -- sends the branch label
         let nextCommand := getNextCommand label -- getNextCommand returns the command for the branch with index label
         exec nextCommand applicationState channel -- executes branch i
-    | (@CHOICE _ _ k _ continuation) => do -- continuation maps
-      let labelNat := (denoteMsgType (← primRecv channel)).natAbs
-      if h : labelNat < k then
-        let label : Fin k := ⟨labelNat, h⟩
-        exec (continuation label) applicationState channel
-      else
-        throw (IO.userError s!"Invalid branch index: {labelNat} >= {k}")
+    /-| (CHOICE cont) => do
+        let labelNat := primRecv channel
+        exec (cont labelNat) applicationState channel-/

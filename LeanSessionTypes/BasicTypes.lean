@@ -40,11 +40,11 @@ inductive SessionType
 
 
 -- Cmd describes a program for a session type that works with a local application state.
-inductive Cmd {α} (A: ApplicationState α): SessionType → Type where -- A is an ApplicationState
+inductive Cmd (A: Type): SessionType → Type where -- A is an ApplicationState
 | CLOSE : Cmd A SessionType.Eps
-| SEND {S : SessionType} : (ApplicationState α → (ApplicationState α × MsgType)) → Cmd A S → Cmd A (SessionType.Send M S)  -- nimmt den application state, extrahiert den  Nachrichtenwert (modifiziert ggf) und schickt das über einen Channel
-| RECV {S : SessionType} : (MsgType → ApplicationState α → ApplicationState α) → Cmd A S → Cmd A (SessionType.Recv T S) -- empfängt Nachricht, speichert Wert in ApplicationState und gibt den neuen ApplicationState zurück
+| SEND {S : SessionType} : (A → (A × MsgType)) → Cmd A S → Cmd A (SessionType.Send M S)  -- nimmt den application state, extrahiert den  Nachrichtenwert (modifiziert ggf) und schickt das über einen Channel
+| RECV {S : SessionType} : (MsgType → A → A) → Cmd A S → Cmd A (SessionType.Recv T S) -- empfängt Nachricht, speichert Wert in ApplicationState und gibt den neuen ApplicationState zurück
 -- Branching constructs
 | SELECT {k : Nat} {Si : Fin k → SessionType} : (i : Fin k) → Cmd A (Si i) → Cmd A (SessionType.Select Si) -- wählt Branch i und führt entsprechendes Kommando aus
-| DSELECT {k : Nat} {Si : Fin k → SessionType} : (getl: ApplicationState α → ApplicationState α × Fin k) → ((i : Fin k) → Cmd A (Si i)) → Cmd A (SessionType.Select Si) -- select branch i dynamically
-| CHOICE {k : Nat} {Si : Fin k → SessionType} : ((i : Fin k) → Cmd A (Si i)) → Cmd A (SessionType.Choice Si) -- bietet alle Branches an, andere Seite wählt
+| DSELECT {k : Nat} {Si : Fin k → SessionType} : (getl: A → A × Fin k) → ((i : Fin k) → Cmd A (Si i)) → Cmd A (SessionType.Select Si) -- select branch i dynamically
+--| CHOICE {k : Nat} {Si : Fin k → SessionType} : ((i : Fin k) → Cmd A (Si i)) → Cmd A (SessionType.Choice Si) -- bietet alle Branches an, andere Seite wählt

@@ -20,7 +20,7 @@ The result is stored in the app state in `"negated"`.
 -- The client sends 42, the server answers -42, the final result is accessible using the "negated" in the app state
 ```
 -/
-def arithmeticClient {A: ApplicationState Int} : Cmd A (Select (fun (i : Fin 2) =>
+def arithmeticClient : Cmd (ApplicationState Int) (Select (fun (i : Fin 2) =>
   match i with
   | ⟨0, _⟩   => Send INT (Send INT (Recv INT Eps))
   | ⟨1, _⟩   => Send INT (Recv INT Eps)
@@ -36,7 +36,7 @@ def arithmeticClient {A: ApplicationState Int} : Cmd A (Select (fun (i : Fin 2) 
       | ⟨0, _⟩ => AdditionExample.additionClient
       | ⟨1, _⟩ => NegationExample.negationClient)
 
-def dynamicArithmeticServer {A: ApplicationState Int} : Cmd A (Choice (fun (i : Fin 2) =>
+def dynamicArithmeticServer : Cmd (ApplicationState Int) (Choice (fun (i : Fin 2) =>
   match i with
   | ⟨0, _⟩   => Recv INT (Recv INT (Send INT Eps))
   | ⟨1, _⟩   => Recv INT (Send INT Eps)

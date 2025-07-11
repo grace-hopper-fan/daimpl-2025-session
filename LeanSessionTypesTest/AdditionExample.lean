@@ -8,7 +8,7 @@ namespace AdditionExample
 
 
 -- Addition-Client: send Int1, send Int2, receive sum, close communication
-def additionClient {A: ApplicationState Int} : Cmd A (Send INT (Send INT (Recv INT Eps))) :=
+def additionClient : Cmd (ApplicationState Int) (Send INT (Send INT (Recv INT Eps))) :=
   SEND (fun applicationState => (applicationState, toMsgTypeInt applicationState.values["valueX"]!))
     (SEND (fun applicationState => (applicationState, toMsgTypeInt applicationState.values["valueY"]!))
       (RECV (fun msg applicationState =>
@@ -17,7 +17,7 @@ def additionClient {A: ApplicationState Int} : Cmd A (Send INT (Send INT (Recv I
       CLOSE))
 
 -- Addition-Server: receive Int1, receive Int2, send sum, close communication
-def additionServer {A: ApplicationState Int} : Cmd A (Recv INT (Recv INT (Send INT Eps))) :=
+def additionServer : Cmd (ApplicationState Int) (Recv INT (Recv INT (Send INT Eps))) :=
   RECV (fun msg applicationState =>
           let applicationState := {applicationState with values := applicationState.values.insert "valueX" (denoteMsgType msg)}
           (applicationState))
