@@ -56,8 +56,98 @@ Das `@` Symbol erlaubt es, auf alle Parameter eines Konstruktors zuzugreifen, ei
 - _ : der dritte implizite Parameter (Si : Fin k → SessionType)
 - continuation : der explizite Parameter
 
-## OneShotChannel.lean
+### Das CHOICE Pattern Matching Problem
+Nach der Änderung mit dem Application Stat als Type hat diese Lösung nicht mehr funktioniert
+```lean
+| (@CHOICE _ _ k _ continuation) => do -- continuation maps
+  let labelNat := (denoteMsgType (← primRecv channel)).natAbs
+  if h : labelNat < k then
+    let label : Fin k := ⟨labelNat, h⟩
+    exec (continuation label) applicationState channel
+  else
+    throw (IO.userError s!"Invalid branch index: {labelNat} >= {k}")
+```
+Er wollte generell diesen `@`-Modus nicht mehr. Das ist schlecht, weil wir sonst keinen Zugriff auf `k` haben.
+Eine Implementierung wie im Paper (Seite 7) würde so aussehen
+```lean
+| (CHOICE cont) => do
+    let labelNat := primRecv channel
+    exec (cont labelNat) applicationState channel
+```
+, da meckert er aber logischerweise, dass `labelNat` nicht vom Typ `Fin k` ist.
+Da `@` ja nicht funktioniert, müssen wir also irgendwie `k` lernen.
+Deshalb haben wir `k` zum expliziten Parameter gemacht, also`| CHOICE {k : Nat}` zu `| CHOICE (k : Nat)` geändert.
+Es sah dann so aus, aber da brauchte es für den Default Fall noch einen Beweis, dass `0<k` gilt.
 
-## SessionMonad.lean
+#### Info
+- Fin k repräsentiert die Zahlen {0, 1, ..., k-1}
+- Nat sind die Zahlen {0, 1, 2, ...}
+  
+#### Betrachtete Lösungen
 
+1. **Explizite Beweis-Anforderung**
+```lean
+| CHOICE (k : Nat) (h : k > 0) {Si : Fin k → SessionType} : 
+    ((i : Fin k) → Cmd A (Si i)) → Cmd A (SessionType.Choice Si)
+```
+**Problem:** Benutzer müssten explizite Beweise (z.B. `by decide`) beim Verwenden von CHOICE angeben
+- das ist aber doof für den User, deshalb wollen wir das anders garantieren
 
+2. **Verwendung von k+1 in der Typdefinition**
+```lean
+| CHOICE (k : Nat) {Si : Fin (k+1) → SessionType} : 
+    ((i : Fin (k+1)) → Cmd A (Si i)) → Cmd A (SessionType.Choice Si)
+```
+**Vorteile:**
+- Garantiert strukturell k+1 > 0
+- Keine expliziten Beweise vom Benutzer nötig
+- Standardfall (0) ist immer gültig
+
+#### Finale Implementierung
+```lean
+| (CHOICE k cont) => do
+    let msg ← primRecv channel
+    let num := match msg with
+      | MsgType.INT n => n.natAbs
+      | _ => 0
+
+    let label : Fin (k+1) := if h : num < k+1 then
+      ⟨num, h⟩        -- Laufzeit-Beweis wenn num < k+1
+    else
+      ⟨0, by simp⟩   -- Compile-Zeit-Beweis dass 0 < k+1
+```
+
+#### Beweis-Handhabung
+1. **Laufzeit-Beweise**:
+   - `h : num < k+1` wird während der Ausführung generiert
+   - Wird verwendet, wenn die empfangene Zahl gültig ist
+
+2. **Compile-Zeit-Beweise**:
+   - `by simp` beweist 0 < k+1 automatisch
+   - Funktioniert, weil k ein Nat (≥ 0) ist, daher ist k+1 > 0
+   - Kein manueller Beweis nötig durch strukturelle Garantie
+
+3. **Typsicherheit**:
+   - `Fin (k+1)` garantiert gültige Indizes
+   - Standardfall ist immer gültig
+   - Keine Laufzeitfehler durch ungültige Indizes möglich
+
+Im Endeffekt muss der Nutzer jetzt bei der Verwendung von `CHOICE` zusätzlich noch die Anzahl Branches mit angeben.
+
+#### Edit:
+Es ist aufgefallen, dass der Nutzer jetzt immer `#Branches - 1` hätte schreiben müssen, was sehr kontraintuitiv ist, z.B.
+````lean
+  CHOICE 2 (by decide) (fun (i : Fin 2) =>
+    match i with
+    | ⟨0, _⟩   => AdditionExample.additionServer
+    | ⟨1, _⟩   => NegationExample.negationServer
+  )
+````
+Wir hatten noch keine Idee, wie man das schöner requiren kann, deshalb jetzt doch erstmal so:
+````lean
+| CHOICE {k : Nat} (h : 0 < k) {Si : Fin k → SessionType} : ((i : Fin k) → Cmd A (Si i)) → Cmd A (SessionType.Choice Si) -- bietet alle Branches an, andere Seite wählt
+````
+Das kann wie folgt verwendet werden:
+```lean
+CHOICE 2 (by decide) (fun (i : Fin 2) =>
+```

@@ -28,6 +28,16 @@ def exec {A : Type} {S : SessionType} (cmd : Cmd A S) (applicationState : A) (ch
         primSend channel (MsgType.INT label.val) -- sends the branch label
         let nextCommand := getNextCommand label -- getNextCommand returns the command for the branch with index label
         exec nextCommand applicationState channel -- executes branch i
-    /-| (CHOICE cont) => do
-        let labelNat := primRecv channel
-        exec (cont labelNat) applicationState channel-/
+    | (CHOICE k proof1 cont) => do
+        let msg ← primRecv channel
+        let num := match msg with
+          | MsgType.INT n => n.natAbs
+          | _ => 0
+
+        -- k ist jetzt garantiert > 0 durch {h : 0 < k} im Constructor
+        let label : Fin k := if proof2 : num < k then
+          ⟨num, proof2⟩
+        else
+          ⟨0, by apply proof1⟩  -- Wir können den Beweis h : 0 < k direkt verwenden
+
+        exec (cont label) applicationState channel

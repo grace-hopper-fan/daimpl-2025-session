@@ -41,7 +41,7 @@ def dynamicArithmeticServer : Cmd (ApplicationState Int) (Choice (fun (i : Fin 2
   | ⟨0, _⟩   => Recv INT (Recv INT (Send INT Eps))
   | ⟨1, _⟩   => Recv INT (Send INT Eps)
 )) :=
-  CHOICE (fun (i : Fin 2) =>
+  CHOICE 2 (by decide) (fun (i : Fin 2) =>
     match i with
     | ⟨0, _⟩   => AdditionExample.additionServer
     | ⟨1, _⟩   => NegationExample.negationServer
