@@ -16,34 +16,33 @@ def mkApplicationState (α : Type) (values: List (String × α)) : ApplicationSt
     values.foldl (init := Std.HashMap.emptyWithCapacity) (fun acc (name, value) => acc.insert name value) -- holds a default of 8 mappings
   )
 
--- Supported types for session types
-inductive MsgType
-| INT : Int -> MsgType
-| BOOL : Bool → MsgType
-deriving BEq, Repr
+inductive MsgType : Type
+| int : MsgType
+| bool : MsgType
+deriving Repr
+
 
 -- Mapping from MsgType to Lean types
-def denoteMsgType : MsgType → Int
-| MsgType.INT x    => x
-| MsgType.BOOL b   => if b then 1 else 0
+def denoteMsgType : MsgType → Type
+| MsgType.int  => Int
+| MsgType.bool => Bool
 
--- Helper functions for converting to MsgType
-def toMsgTypeInt (x : Int) : MsgType := MsgType.INT x
-def toMsgTypeBool (b : Bool) : MsgType := MsgType.BOOL b
 
-inductive SessionType
-| Send   : (Int → MsgType) → SessionType → SessionType
-| Recv   : (Int → MsgType) → SessionType → SessionType
+/--
+  `n` gibt die Anzahl der Typvariablen im Scope an
+-/
+inductive SessionType where
+| Send   : MsgType → SessionType → SessionType
+| Recv   : MsgType → SessionType → SessionType
 | Eps    : SessionType
-| Select  : {k : Nat} → (Fin k → SessionType) → SessionType -- es gibt k Alternativen, die gewählt werden können
+| Select  : {k : Nat} → (Fin k → SessionType) → SessionType
 | Choice  : {k : Nat} → (Fin k → SessionType) → SessionType
-
 
 -- Cmd describes a program for a session type that works with a local application state.
 inductive Cmd (A: Type): SessionType → Type where -- A is an ApplicationState
 | CLOSE : Cmd A SessionType.Eps
-| SEND {S : SessionType} : (A → (A × MsgType)) → Cmd A S → Cmd A (SessionType.Send M S)  -- nimmt den application state, extrahiert den  Nachrichtenwert (modifiziert ggf) und schickt das über einen Channel
-| RECV {S : SessionType} : (MsgType → A → A) → Cmd A S → Cmd A (SessionType.Recv T S) -- empfängt Nachricht, speichert Wert in ApplicationState und gibt den neuen ApplicationState zurück
+| SEND {S : SessionType} : (A → (A × denoteMsgType T)) → Cmd A S → Cmd A (SessionType.Send T S)  -- nimmt den application state, extrahiert den  Nachrichtenwert (modifiziert ggf) und schickt das über einen Channel
+| RECV {S : SessionType} : (denoteMsgType T → A → A) → Cmd A S → Cmd A (SessionType.Recv T S) -- empfängt Nachricht, speichert Wert in ApplicationState und gibt den neuen ApplicationState zurück
 -- Branching constructs
 | SELECT {k : Nat} {Si : Fin k → SessionType} : (i : Fin k) → Cmd A (Si i) → Cmd A (SessionType.Select Si) -- wählt Branch i und führt entsprechendes Kommando aus
 | DSELECT {k : Nat} {Si : Fin k → SessionType} : (getl: A → A × Fin k) → ((i : Fin k) → Cmd A (Si i)) → Cmd A (SessionType.Select Si) -- select branch i dynamically

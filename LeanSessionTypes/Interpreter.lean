@@ -14,6 +14,7 @@ def exec {A : Type} {S : SessionType} (cmd : Cmd A S) (applicationState : A) (ch
       pure applicationState
     | (SEND getMsgFromState nextCommand) => do
         let (applicationState, message) := getMsgFromState applicationState -- maps A -> A x MsgType
+
         primSend channel message
         exec nextCommand applicationState channel -- SEND does not modify the application state (in 2.1) but it is up to the user to do so
     | (RECV putMsgToState nextCommand) => do
