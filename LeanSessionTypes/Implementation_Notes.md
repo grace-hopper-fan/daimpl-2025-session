@@ -1,5 +1,15 @@
 ## BasicTypes.lean
 
+### Probleme bei der Umsetzung der Rekursion
+```lean
+| Mu     : SessionType (suc n) → SessionType n
+```
+Ist nicht erlaubt, denn man darf in einem Konstruktor nicht erwarten, dass die Indizes sich rückwärts verändern, denn das verletzt das sogenannte positivity check und die konsistente Indexierung.
+
+#### Lösungsidee: Implementiere `instantiate` (Substitution)
+1. `lift` : hebt de Bruijn-Variablen um 1 Stufe an (für Mu).
+2. `subst` : ersetzt eine Variable (z. B. var 0) durch einen gegebenen Typ.
+
 ## ChannelAPI.lean
 
 ### inductive SessionType
