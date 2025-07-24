@@ -22,7 +22,7 @@ inductive MsgType : Type
 deriving Repr
 
 
--- Mapping from MsgType to Lean types
+-- The bracket function from the paper
 def denoteMsgType : MsgType → Type
 | MsgType.int  => Int
 | MsgType.bool => Bool

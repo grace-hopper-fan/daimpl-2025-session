@@ -7,32 +7,42 @@ open SessionType
 open MsgType
 open Cmd
 
-def exec {A : Type} {S : SessionType} (cmd : Cmd A S) (applicationState : A) (channel : Channel MsgType) : IO A := do
+
+def exec {A : Type} {S : SessionType} (cmd : Cmd A S) (applicationState : A) (channel : Std.CloseableChannel (α : Type)) : IO A := do
   match cmd with
     | CLOSE => do
       primClose channel
       pure applicationState
+
+
+
     | (SEND getMsgFromState nextCommand) => do
         let (applicationState, message) := getMsgFromState applicationState -- maps A -> A x MsgType
 
-        primSend channel message
+        let task ← channel.send message
+        let _ ← IO.wait task
+        pure ()
         exec nextCommand applicationState channel -- SEND does not modify the application state (in 2.1) but it is up to the user to do so
+
+
+
+
     | (RECV putMsgToState nextCommand) => do
         let message ← primRecv channel
         let applicationState := putMsgToState message applicationState -- maps MsgType x A -> A
         exec nextCommand applicationState channel
     | (SELECT i nextCommand) => do -- i is a branch index, nextCommand is the command for branch i
-        primSend channel (MsgType.INT i.val) -- sends the branch label
+        primSend channel (toMsgType i) -- sends the branch label
         exec nextCommand applicationState channel -- executes branch i
     | (DSELECT getl getNextCommand) => do
         let (applicationState, label) := getl applicationState -- getl takes ApplicationState nimmt and returns the application state and the branch label
-        primSend channel (MsgType.INT label.val) -- sends the branch label
+        primSend channel (toMsgTypeInt label) -- sends the branch label
         let nextCommand := getNextCommand label -- getNextCommand returns the command for the branch with index label
         exec nextCommand applicationState channel -- executes branch i
     | (CHOICE k proof1 cont) => do
         let msg ← primRecv channel
         let num := match msg with
-          | MsgType.INT n => n.natAbs
+          | MsgType.int => extractInt msg  -- Extract the absolute value of the integer from MsgType
           | _ => 0
 
         -- k ist jetzt garantiert > 0 durch {h : 0 < k} im Constructor

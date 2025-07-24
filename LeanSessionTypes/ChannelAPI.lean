@@ -1,32 +1,34 @@
 import Std.Sync.Channel
 import LeanSessionTypes.BasicTypes
 
-structure Channel where
-  ch : Std.CloseableChannel Type
+structure Channel (ct : Type) where
+  ch : Std.CloseableChannel ct
 
 -- Akzeptiere eine neue Verbindung (hier als Platzhalter, da Lean keine echten Sockets hat)
-def primAccept : IO (Channel Type) := do
+def primAccept : IO (Channel MsgType) := do
   let ch ← Std.CloseableChannel.new (some 0)
   pure { ch := ch }
 
 -- Schließe einen Channel
-def primClose (ch : Channel) : IO Unit := do
+def primClose (ch : Channel MsgType) : IO Unit := do
   try
     ch.ch.close
     IO.println "Channel closed"
   catch _ =>
     IO.println "Channel already closed"
 
+def createMsgType : MsgType :=
+  MsgType.int -- Hier wird angenommen, dass MsgType.int ein Int repräsentiert
 
 -- ich glaube, hier fehlt noch der Application State bei primSend und primRecv
-def primSend (ch : Channel Type) (msg : MsgType) : IO Unit := do
+def primSend (ch : Channel MsgType) (msg : MsgType) : IO Unit := do
   -- Hier wird angenommen, dass msg ein MsgType ist, in der Realität würdest du serialisieren
   let task ← ch.ch.send msg
   let _ ← IO.wait task
   --IO.println s!"Sent message: {denoteMsgType msg}"
   pure ()
 
-def primRecv (ch : Channel Type) : IO MsgType := do
+def primRecv (ch : Channel MsgType) : IO MsgType := do
   let task ← ch.ch.recv
   let optMsg ← IO.wait task
   match optMsg with
