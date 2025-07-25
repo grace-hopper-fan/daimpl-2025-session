@@ -8,18 +8,17 @@ open MsgType
 open Cmd
 
 
-def exec {A : Type} {S : SessionType} (cmd : Cmd A S) (applicationState : A) (channel : Std.CloseableChannel (α : Type)) : IO A := do
+def exec {T:MsgType} {A : Type} {S : SessionType} (cmd : Cmd A S) (applicationState : A) (channel : Std.CloseableChannel (denoteMsgType T)) : IO A := do
   match cmd with
     | CLOSE => do
-      primClose channel
+      --primClose channel
       pure applicationState
 
 
-
-    | (SEND getMsgFromState nextCommand) => do
+    | (SEND getMsgFromState nextCommand (T:=T)) => do
         let (applicationState, message) := getMsgFromState applicationState -- maps A -> A x MsgType
 
-        let task ← channel.send message
+        let task ← channel.send message (α := denoteMsgType T)
         let _ ← IO.wait task
         pure ()
         exec nextCommand applicationState channel -- SEND does not modify the application state (in 2.1) but it is up to the user to do so
@@ -28,11 +27,11 @@ def exec {A : Type} {S : SessionType} (cmd : Cmd A S) (applicationState : A) (ch
 
 
     | (RECV putMsgToState nextCommand) => do
-        let message ← primRecv channel
-        let applicationState := putMsgToState message applicationState -- maps MsgType x A -> A
+        --let message ← primRecv channel
+        --let applicationState := putMsgToState message applicationState -- maps MsgType x A -> A
         exec nextCommand applicationState channel
     | (SELECT i nextCommand) => do -- i is a branch index, nextCommand is the command for branch i
-        primSend channel (toMsgType i) -- sends the branch label
+        --primSend channel (toMsgType i) -- sends the branch label
         exec nextCommand applicationState channel -- executes branch i
     | (DSELECT getl getNextCommand) => do
         let (applicationState, label) := getl applicationState -- getl takes ApplicationState nimmt and returns the application state and the branch label

@@ -23,6 +23,7 @@ deriving Repr
 
 
 -- The bracket function from the paper
+@[reducible]
 def denoteMsgType : MsgType → Type
 | MsgType.int  => Int
 | MsgType.bool => Bool
