@@ -18,18 +18,14 @@ def mkApplicationState (α : Type) (values: List (String × α)) : ApplicationSt
 
 -- Supported types for session types
 inductive MsgType
-| INT : Int -> MsgType
-| BOOL : Bool → MsgType
+| INT : MsgType
+| BOOL : MsgType
 deriving BEq, Repr
 
 -- Mapping from MsgType to Lean types
-def denoteMsgType : MsgType → Int
-| MsgType.INT x    => x
-| MsgType.BOOL b   => if b then 1 else 0
-
--- Helper functions for converting to MsgType
-def toMsgTypeInt (x : Int) : MsgType := MsgType.INT x
-def toMsgTypeBool (b : Bool) : MsgType := MsgType.BOOL b
+def denoteMsgType : MsgType -> Type
+| MsgType.INT   => Int
+| MsgType.BOOL   => Bool
 
 inductive SessionType
 | Send   : (Int → MsgType) → SessionType → SessionType
