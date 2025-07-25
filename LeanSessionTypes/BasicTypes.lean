@@ -39,14 +39,14 @@ def suc (n : Nat) : Nat := n + 1
 /--
   `n` gibt die Anzahl der Typvariablen im Scope an
 -/
-inductive SessionType (n : Nat) where
-| Send   : (Int → MsgType) → SessionType n → SessionType n
-| Recv   : (Int → MsgType) → SessionType n → SessionType n
-| Eps    : SessionType n
-| Select  : {k : Nat} → (Fin k → SessionType n) → SessionType n
-| Choice  : {k : Nat} → (Fin k → SessionType n) → SessionType n
-| Var    : Fin n → SessionType n
-| Mu     : SessionType n → SessionType n -- im Paper stand hier (succ n) statt (n + 1)
+inductive SessionType: Nat -> Type where
+| Send {n}   : (Int → MsgType) → SessionType n → SessionType n
+| Recv {n}   : (Int → MsgType) → SessionType n → SessionType n
+| Eps {n}    : SessionType n
+| Select {n}  : {k : Nat} → (Fin k → SessionType n) → SessionType n
+| Choice {n}  : {k : Nat} → (Fin k → SessionType n) → SessionType n
+| Var {n}    : Fin n → SessionType n
+| Mu {n}     : SessionType (Nat.succ n) → SessionType n -- im Paper stand hier (succ n) statt (n + 1)
 
 
 -- Cmd describes a program for a session type that works with a local application state.
