@@ -1,0 +1,3 @@
+- mit MsgType.denoteMsgType kann man mit Punktnotation auf MsgTypes die Funktion denote.. aufrufen: statt denoteMsgType T → t.denoteMsgType
+	definieren:	def wert : MsgType.denoteMsgType.Int := 42
+- MsgType soll keinen Wert beinhalten, A als parameter von postulate damit alle funktionen das selbe A verwenden
