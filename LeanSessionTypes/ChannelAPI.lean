@@ -1,8 +1,20 @@
 import Std.Sync.Channel
 import LeanSessionTypes.BasicTypes
+#check Std.CloseableChannel
 
+
+structure Channel where
+  A:Type
+  ch : Type
+  primSend: A -> ch -> IO Unit
+
+def LeanChannel (A:Type): Channel := { A:=A, ch := Std.CloseableChannel A, primSend := fun msg ch => do
+  let _ <- ch.send msg }
+
+/------- Old version: ------------
 structure Channel (ct : Type) where
   ch : Std.CloseableChannel ct
+-/
 
 -- Akzeptiere eine neue Verbindung (hier als Platzhalter, da Lean keine echten Sockets hat)
 def primAccept : IO (Channel MsgType) := do
