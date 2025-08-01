@@ -20,13 +20,13 @@ The result is stored in the app state in `"negated"`.
 -- The client sends 42, the server answers -42, the final result is accessible using the "negated" in the app state
 ```
 -/
-def arithmeticClient : Cmd (ApplicationState Int) (Select (fun (i : Fin 2) =>
+def arithmeticClient : Cmd (List Int) (Select (fun (i : Fin 2) =>
   match i with
   | ⟨0, _⟩   => Send INT (Send INT (Recv INT Eps))
   | ⟨1, _⟩   => Send INT (Recv INT Eps)
 )) :=
   DSELECT (fun applicationState =>
-      let auswahl := applicationState.values["selectOption"]!
+      let auswahl := applicationState.tail!.tail!.head!
       let index : Fin 2 := match auswahl with -- needed because Fin does not work with free variables
         | 1 => ⟨1, by decide⟩
         | _ => ⟨0, by decide⟩  -- default case
@@ -34,9 +34,10 @@ def arithmeticClient : Cmd (ApplicationState Int) (Select (fun (i : Fin 2) =>
     (fun i =>
       match i with
       | ⟨0, _⟩ => AdditionExample.additionClient
-      | ⟨1, _⟩ => NegationExample.negationClient)
+      | ⟨1, _⟩ => NegationExample.negationClientForLists
+      )
 
-def dynamicArithmeticServer : Cmd (ApplicationState Int) (Choice (fun (i : Fin 2) =>
+def dynamicArithmeticServer : Cmd (List Int) (Choice (fun (i : Fin 2) =>
   match i with
   | ⟨0, _⟩   => Recv INT (Recv INT (Send INT Eps))
   | ⟨1, _⟩   => Recv INT (Send INT Eps)
@@ -44,7 +45,8 @@ def dynamicArithmeticServer : Cmd (ApplicationState Int) (Choice (fun (i : Fin 2
   CHOICE 2 (by decide) (fun (i : Fin 2) =>
     match i with
     | ⟨0, _⟩   => AdditionExample.additionServer
-    | ⟨1, _⟩   => NegationExample.negationServer
+    | ⟨1, _⟩   => NegationExample.negationServerForLists
   )
+
 
 end DynamicBranchingExample
