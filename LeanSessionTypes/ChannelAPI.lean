@@ -3,21 +3,43 @@ import LeanSessionTypes.BasicTypes
 #check Std.CloseableChannel
 
 
-structure Channel where
-  A:Type
+structure Channel (A:Type) where
+  --A:Type -- Verwendung, wenn A kein Parameter sondern ein "Attribut" ist
   ch : Type
   primSend: A -> ch -> IO Unit
+  primRecv: ch -> IO A
+  primAccept: IO ch
+  primClose: ch -> IO Unit
 
-def LeanChannel (A:Type): Channel := { A:=A, ch := Std.CloseableChannel A, primSend := fun msg ch => do
-  let _ <- ch.send msg }
+def LeanChannel (A:Type): (Channel (A)) := {
+  --A:=A, -- Verwendung, wenn A kein parameter sondern ein "Attribut" ist
+  ch := Std.CloseableChannel A,
+  primSend := fun msg ch => do
+              let _ <- ch.send msg    -- vllt braucht man hier ein IO.wait
+  primRecv := fun ch => do
+              let task ← ch.recv
+              let optMsg ← IO.wait task
+              match optMsg with
+              | some msg => pure msg
+              | none => throw $ IO.userError "Received no message"
+  primAccept := do
+                let ch <- Std.CloseableChannel.new (some 0)
+                pure ch
+  primClose := fun ch => do
+                try
+                  let _ <- ch.close
+                  IO.println "Channel closed"
+                catch _ =>
+                  IO.println "Channel already closed"
+  }
 
-/------- Old version: ------------
+/- ------ Old version: ------------
 structure Channel (ct : Type) where
   ch : Std.CloseableChannel ct
 -/
 
 -- Akzeptiere eine neue Verbindung (hier als Platzhalter, da Lean keine echten Sockets hat)
-def primAccept : IO (Channel MsgType) := do
+/-def primAccept : IO (Channel MsgType) := do
   let ch ← Std.CloseableChannel.new (some 0)
   pure { ch := ch }
 
@@ -48,3 +70,4 @@ def primRecv (ch : Channel MsgType) : IO MsgType := do
       -- IO.println s!"Received message: {msg}"
       pure msg
   | none => throw $ IO.userError "Received no message"
+-/
