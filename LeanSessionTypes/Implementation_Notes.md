@@ -6,6 +6,85 @@
 ```
 Ist nicht erlaubt, denn man darf in einem Konstruktor nicht erwarten, dass die Indizes sich rückwärts verändern, denn das verletzt das sogenannte positivity check und die konsistente Indexierung.
 
+Irgendwie haben wir es im Meeting gelöst, ich weiß aber nicht mehr genau wie, außer dass da jetzt 
+```lean
+| Mu {n}     : SessionType (Nat.succ n) → SessionType n
+```
+steht.
+
+Wenn wir den Cmd so definieren,
+```lean
+| LOOP : Cmd n A S → Cmd n A (SessionType.Mu S)
+```
+dann meckert er mit `argument S has type SessionType n : Type but is expected to have type SessionType n.succ : Type`, das ist ja schonmal gut.
+
+Die Commands können wir scheinbar nicht so wie im Paper umsetzen. Wenn wir nämlich
+```lean
+inductive Cmd (n : Nat) (A: Type): SessionType n → Type where -- A is an ApplicationState
+...
+| LOOP : Cmd (Nat.succ n) A S → Cmd n A (SessionType.Mu S) -- führt ein Kommando solange aus, bis der Client schließt
+```
+machen, dann kommt `inductive datatype parameter mismatch n.succ expected nLean 4` und das konnte ich nicht lösen.
+
+Ich habe stattdessen jetzt Cmd als ``indexed inductive`` deklariert (also mit ``Cmd : Nat → Type`` statt ``Cmd (n : Nat) : Type``).
+Dadurch kann man ``n`` nun flexibel in den Konstruktoren variieren.
+
+Das `runBothParallel` musste entsprechend der neuen SessionType Definition mit dem `n` von
+```lean
+def runBothParallel (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) (state1: A1) (state2: A2): IO Unit := do
+```
+zu
+```lean
+def runBothParallel {n1 n2 : Nat} {A1 A2 : Type} {S1 : SessionType n1} {S2 : SessionType n2}
+  (cmd1 : Cmd A1 n1 S1) (cmd2 : Cmd A2 n2 S2) (state1: A1) (state2: A2): IO Unit := do
+```
+geändert werden.
+
+`NegationExample` musste auch angepasst werden von
+```lean
+def negationClient : Cmd (ApplicationState Int) (Send INT (Recv INT Eps)) :=
+```
+zu
+```lean
+def St : SessionType 3 := Send INT (Recv INT Eps)
+def negationClient : Cmd (ApplicationState Int) 3 S :=
+```
+Mit
+```lean
+def negationClient : Cmd (ApplicationState Int) 3 (Send INT (Recv INT Eps)) :=
+```
+hat es nicht geklappt, weil Lean so nicht sicherstellen kann, dass `Send INT (Recv INT Eps)` wirklich vom Typ SessionType 3 ist.
+
+#### AddUp Command Beispiel
+Agda/Haskell mit $:
+```lean
+addup-command cmd = RECV (λ x a → x + a) $ SEND (λ a → ⟨ a , a ⟩) $ cmd
+```
+
+Äquivalent mit Klammern:
+```lean
+addup-command cmd = RECV (λ x a → x + a) (SEND (λ a → ⟨ a , a ⟩) (cmd))
+```
+
+Verschiedene Zwischenstände
+```lean
+def addupCommand {n : Nat} {S : SessionType n} : Cmd (ApplicationState Int) n S → Cmd (ApplicationState Int) n (unaryp n S) :=
+def addupCommand {n : Nat} {S : SessionType n} (cmd : Cmd (ApplicationState Int) n S) : Cmd (ApplicationState Int) n (unaryp n S) :=
+
+```
+
+```lean
+def runningSumCommand : Cmd (ApplicationState Int) 0 manyUnaryp :=
+  LOOP (
+    CHOICE 2 (by decide) (fun i =>
+      match i with
+      | ⟨0, _⟩ => addupCommand (CONTINUE 0)
+      | ⟨1, _⟩ => CLOSE
+    )
+  )
+```
+
+
 #### Lösungsidee: Implementiere `instantiate` (Substitution)
 1. `lift` : hebt de Bruijn-Variablen um 1 Stufe an (für Mu).
 2. `subst` : ersetzt eine Variable (z. B. var 0) durch einen gegebenen Typ.

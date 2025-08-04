@@ -18,7 +18,7 @@ def mkApplicationState (α : Type) (values: List (String × α)) : ApplicationSt
 
 -- Supported types for session types
 inductive MsgType
-| INT : Int -> MsgType
+| INT : Int → MsgType
 | BOOL : Bool → MsgType
 deriving BEq, Repr
 
@@ -45,19 +45,84 @@ inductive SessionType: Nat -> Type where
 | Eps {n}    : SessionType n
 | Select {n}  : {k : Nat} → (Fin k → SessionType n) → SessionType n
 | Choice {n}  : {k : Nat} → (Fin k → SessionType n) → SessionType n
-| Var {n}    : Fin n → SessionType n
-| Mu {n}     : SessionType (Nat.succ n) → SessionType n -- im Paper stand hier (succ n) statt (n + 1)
+| Mu {n}     : SessionType (Nat.succ n) → SessionType n -- öffnet einen neuen Scope
+| Var {n}    : Fin n → SessionType n -- Var i referiert auf die i-te Typvariable im Scope
 
 
 -- Cmd describes a program for a session type that works with a local application state.
-inductive Cmd (n : Nat) (A: Type): SessionType n → Type where -- A is an ApplicationState
-| CLOSE : Cmd n A SessionType.Eps
-| SEND {S : SessionType n} : (A → (A × MsgType)) → Cmd n A S → Cmd n A (SessionType.Send M S)  -- nimmt den application state, extrahiert den  Nachrichtenwert (modifiziert ggf) und schickt das über einen Channel
-| RECV {S : SessionType n} : (MsgType → A → A) → Cmd n A S → Cmd n A (SessionType.Recv T S) -- empfängt Nachricht, speichert Wert in ApplicationState und gibt den neuen ApplicationState zurück
+inductive Cmd (A: Type): Nat → SessionType n → Type where -- A is an ApplicationState
+| CLOSE : Cmd A n SessionType.Eps
+| SEND {S : SessionType n} : (A → (A × MsgType)) → Cmd A n S → Cmd A n (SessionType.Send M S)  -- nimmt den application state, extrahiert den  Nachrichtenwert (modifiziert ggf) und schickt das über einen Channel
+| RECV {S : SessionType n} : (MsgType → A → A) → Cmd A n S → Cmd A n (SessionType.Recv T S) -- empfängt Nachricht, speichert Wert in ApplicationState und gibt den neuen ApplicationState zurück
 -- Branching constructs
-| SELECT {k : Nat} {Si : Fin k → SessionType n} : (i : Fin k) → Cmd n A (Si i) → Cmd n A (SessionType.Select Si) -- wählt Branch i und führt entsprechendes Kommando aus
-| DSELECT {k : Nat} {Si : Fin k → SessionType n} : (getl: A → A × Fin k) → ((i : Fin k) → Cmd n A (Si i)) → Cmd n A (SessionType.Select Si) -- select branch i dynamically
+| SELECT {k : Nat} {Si : Fin k → SessionType n} : (i : Fin k) → Cmd A n (Si i) → Cmd A n (SessionType.Select Si) -- wählt Branch i und führt entsprechendes Kommando aus
+| DSELECT {k : Nat} {Si : Fin k → SessionType n} : (getl: A → A × Fin k) → ((i : Fin k) → Cmd A n (Si i)) → Cmd A n (SessionType.Select Si) -- select branch i dynamically
 -- TODO: schöner umsetzen, dass k > 0 sein muss
-| CHOICE (k : Nat) (h : 0 < k) {Si : Fin k → SessionType n} : ((i : Fin k) → Cmd n A (Si i)) → Cmd n A (SessionType.Choice Si) -- bietet alle Branches an, andere Seite wählt
-| LOOP : Cmd n A S → Cmd n A (SessionType.Mu S)-- führt ein Kommando solange aus, bis der Client schließt
-| CONTINUE : (i : Fin n) → Cmd n A (SessionType.Var i)
+| CHOICE (k : Nat) (h : 0 < k) {Si : Fin k → SessionType n} : ((i : Fin k) → Cmd A n (Si i)) → Cmd A n (SessionType.Choice Si) -- bietet alle Branches an, andere Seite wählt
+| LOOP : Cmd A (Nat.succ n) S → Cmd A n (SessionType.Mu S) -- führt ein Kommando solange aus, bis der Client schließt
+| CONTINUE : (i : Fin n) → Cmd A n (SessionType.Var i)
+
+
+/-
+
+import Lean
+import Lean.Elab.Tactic
+import Std.Data.HashMap
+
+/-!
+  Defines the basic types for communication required by session types
+-/
+
+-- Wrapper for the current state of the application
+structure ApplicationState (α : Type) where
+  values : Std.HashMap String α
+  -- all variables of the application sttate, currently we only support string, so the user has to handle wrapping and unwrapping by himself
+
+def mkApplicationState (α : Type) (values: List (String × α)) : ApplicationState (α) :=
+  ApplicationState.mk (
+    values.foldl (init := Std.HashMap.emptyWithCapacity) (fun acc (name, value) => acc.insert name value) -- holds a default of 8 mappings
+  )
+
+-- Supported types for session types
+inductive MsgType
+| INT : Int -> MsgType
+| BOOL : Bool → MsgType
+
+--| INT : MsgType
+--| BOOL : MsgType
+deriving BEq, Repr
+
+def denoteMsgType : MsgType → Int
+| MsgType.INT x    => x
+| MsgType.BOOL b   => if b then 1 else 0
+
+-- Helper functions for converting to MsgType
+def toMsgTypeInt (x : Int) : MsgType := MsgType.INT x
+def toMsgTypeBool (b : Bool) : MsgType := MsgType.BOOL b
+
+-- Mapping from MsgType to Lean types
+/-def denoteMsgType : MsgType -> Type
+| MsgType.INT   => Int
+| MsgType.BOOL   => Bool
+-/
+
+inductive SessionType
+| Send   : (Int → MsgType) → SessionType → SessionType
+| Recv   : (Int → MsgType) → SessionType → SessionType
+| Eps    : SessionType
+| Select  : {k : Nat} → (Fin k → SessionType) → SessionType -- es gibt k Alternativen, die gewählt werden können
+| Choice  : {k : Nat} → (Fin k → SessionType) → SessionType
+
+
+-- Cmd describes a program for a session type that works with a local application state.
+inductive Cmd (A: Type): SessionType → Type where -- A is an ApplicationState
+| CLOSE : Cmd A SessionType.Eps
+| SEND {S : SessionType} : (A → (A × MsgType)) → Cmd A S → Cmd A (SessionType.Send M S)  -- nimmt den application state, extrahiert den  Nachrichtenwert (modifiziert ggf) und schickt das über einen Channel
+| RECV {S : SessionType} : (MsgType → A → A) → Cmd A S → Cmd A (SessionType.Recv T S) -- empfängt Nachricht, speichert Wert in ApplicationState und gibt den neuen ApplicationState zurück
+-- Branching constructs
+| SELECT {k : Nat} {Si : Fin k → SessionType} : (i : Fin k) → Cmd A (Si i) → Cmd A (SessionType.Select Si) -- wählt Branch i und führt entsprechendes Kommando aus
+| DSELECT {k : Nat} {Si : Fin k → SessionType} : (getl: A → A × Fin k) → ((i : Fin k) → Cmd A (Si i)) → Cmd A (SessionType.Select Si) -- select branch i dynamically
+-- TODO: schöner umsetzen, dass k > 0 sein muss
+| CHOICE (k : Nat) (h : 0 < k) {Si : Fin k → SessionType} : ((i : Fin k) → Cmd A (Si i)) → Cmd A (SessionType.Choice Si) -- bietet alle Branches an, andere Seite wählt
+
+-/

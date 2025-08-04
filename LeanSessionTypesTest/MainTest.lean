@@ -1,8 +1,13 @@
 import LeanSessionTypesTest.Utils
-import LeanSessionTypesTest.NegationExample
-import LeanSessionTypesTest.AdditionExample
+--import LeanSessionTypesTest.NegationExample
+--import LeanSessionTypesTest.AdditionExample
 --import LeanSessionTypesTest.StaticBranchingExample
 --import LeanSessionTypesTest.DynamicBranchingExample
+import LeanSessionTypesTest.RecursionExample
+
+open SessionType
+open MsgType
+open Cmd
 
 /--
 # Test
@@ -46,14 +51,18 @@ private def appStateDynamicBranchingClient : ApplicationState Int :=
 All test cases that can be executed
 -/
 def allTests : List Test :=
-  [ {
+  [ /-{
       name := "negation",
       action := Utils.runBothParallel NegationExample.negationServer NegationExample.negationClient Utils.appStateDefault appStateNegationClient
     },
     {
       name := "addition",
       action := Utils.runBothParallel AdditionExample.additionServer AdditionExample.additionClient appStateAdditionClient appStateAdditionClient
-    },
+    },-/
+    {
+      name := "recursion",
+      action := Utils.runBothParallel (RecursionExample.addupCommand (CONTINUE (0 : Fin 1))) RecursionExample.runningSumCommand appStateAdditionClient appStateAdditionClient
+    }
     /- {
       name := "staticBranching",
       action := Utils.runBothParallel StaticBranchingExample.staticArithmeticServer StaticBranchingExample.arithmeticClientOpt0 appStateStaticBranchingClient appStateStaticBranchingClient

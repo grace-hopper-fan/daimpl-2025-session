@@ -7,7 +7,9 @@ open SessionType
 open MsgType
 open Cmd
 
-def exec {A : Type} {S : SessionType} (cmd : Cmd A S) (applicationState : A) (channel : Channel MsgType) : IO A := do
+-- inductive Cmd (A: Type): Nat → SessionType n → Type where -- A is an ApplicationState
+
+def exec {A : Type} {n : Nat} {S : SessionType n} (cmd : Cmd A n S) (applicationState : A) (channel : Channel MsgType) : IO A := do
   match cmd with
     | CLOSE => do
       primClose channel
@@ -41,3 +43,7 @@ def exec {A : Type} {S : SessionType} (cmd : Cmd A S) (applicationState : A) (ch
           ⟨0, by apply proof1⟩  -- Wir können den Beweis h : 0 < k direkt verwenden
 
         exec (cont label) applicationState channel
+    | (LOOP nextCommand) => do
+        sorry
+    | (CONTINUE i) => do
+        sorry

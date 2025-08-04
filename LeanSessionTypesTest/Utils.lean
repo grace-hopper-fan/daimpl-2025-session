@@ -40,7 +40,9 @@ The initial application states are set to `state1` and `state2`, respectively.
 #eval Utils.runBothParallel NegationExample.negationServer NegationExample.negationClient Utils.appStateDefault appStateNegationClient
 ```
 -/
-def runBothParallel (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) (state1: A1) (state2: A2): IO Unit := do
+
+def runBothParallel {n1 n2 : Nat} {A1 A2 : Type} {S1 : SessionType n1} {S2 : SessionType n2}
+  (cmd1 : Cmd A1 n1 S1) (cmd2 : Cmd A2 n2 S2) (state1: A1) (state2: A2): IO Unit := do
   IO.println "Creating channel"
   let channel ← primAccept
 
@@ -51,5 +53,7 @@ def runBothParallel (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) (state1: A1) (state2: 
   _ ← IO.wait task2
 
   IO.println s!"Finished"
+
+
 
 end Utils
