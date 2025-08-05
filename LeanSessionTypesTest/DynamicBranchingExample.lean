@@ -48,5 +48,7 @@ def dynamicArithmeticServer : Cmd (List Int) (Choice (fun (i : Fin 2) =>
     | ⟨1, _⟩   => NegationExample.negationServerForLists
   )
 
+def appStateDynamicBranchingClient : List Int := [187, 187, 3, 1]
+def appStateDynamicBranchingServer : List Int := []
 
 end DynamicBranchingExample

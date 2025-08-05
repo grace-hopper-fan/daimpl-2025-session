@@ -48,5 +48,7 @@ def staticArithmeticServer : Cmd (List Int) (Choice (fun (i : Fin 2) =>
     | ⟨1, _⟩   => NegationExample.negationServerForLists
   )
 
+def appStateStaticBranchingClient : List Int := [42, 7, 3]
+def appStateStaticBranchingServer : List Int := []
 
 end StaticBranchingExample
