@@ -6,16 +6,8 @@ import Std.Data.HashMap
   Defines the basic types for communication required by session types
 -/
 
--- Wrapper for the current state of the application
-structure ApplicationState (α : Type) where
-  values : Std.HashMap String α
-  -- all variables of the application sttate, currently we only support string, so the user has to handle wrapping and unwrapping by himself
 
-def mkApplicationState (α : Type) (values: List (String × α)) : ApplicationState (α) :=
-  ApplicationState.mk (
-    values.foldl (init := Std.HashMap.emptyWithCapacity) (fun acc (name, value) => acc.insert name value) -- holds a default of 8 mappings
-  )
-
+-- Supported types for session types
 inductive MsgType : Type
 | int : MsgType
 | bool : MsgType
