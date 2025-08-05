@@ -9,22 +9,6 @@ open Cmd
 namespace Utils
 
 /--
-An empty default `ApplicationState Int`.
-
-`appStateDefault` creates an application state without any set variables.
-It can be used for programs that do not require initial variables.
-
-### Example
-
-```lean
-def myState := Utils.appStateDefault
-```
--/
-def appStateDefault : ApplicationState Int := mkApplicationState Int [
-
-]
-
-/--
 Runs two session type programs that communicate on the same channel.
 
 `runBothParallel` takes two programs (e.g.. client and server) and executes them concurrently by starting two tasks.
