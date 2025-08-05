@@ -8,7 +8,7 @@ open Cmd
 
 namespace StaticBranchingExample
 
-def arithmeticClientOpt0 : Cmd (ApplicationState Int) (Select (fun (i : Fin 2) =>
+def arithmeticClientOpt0 : Cmd (List Int) (Select (fun (i : Fin 2) =>
   match i with
   | ⟨0, _⟩   => Send INT (Send INT (Recv INT Eps))
   | ⟨1, _⟩   => Send INT (Recv INT Eps)
@@ -30,14 +30,14 @@ The result is stored in the app state in `"negated"`.
 -- The client sends 42, the server answers -42, the final result is accessible using the "negated" in the app state
 ```
 -/
-def arithmeticClientOpt1 : Cmd (ApplicationState Int) (Select (fun (i : Fin 2) =>
+def arithmeticClientOpt1 : Cmd (List Int) (Select (fun (i : Fin 2) =>
   match i with
   | ⟨0, _⟩   => Send INT (Send INT (Send INT Eps))
   | ⟨1, _⟩   => Send INT (Recv INT Eps)
 )) :=
-  SELECT 1 NegationExample.negationClient
+  SELECT 1 NegationExample.negationClientForLists
 
-def staticArithmeticServer : Cmd (ApplicationState Int) (Choice (fun (i : Fin 2) =>
+def staticArithmeticServer : Cmd (List Int) (Choice (fun (i : Fin 2) =>
   match i with
   | ⟨0, _⟩   => Recv INT (Recv INT (Send INT Eps))
   | ⟨1, _⟩   => Recv INT (Send INT Eps)
@@ -45,8 +45,10 @@ def staticArithmeticServer : Cmd (ApplicationState Int) (Choice (fun (i : Fin 2)
   CHOICE 2 (by decide) (fun (i : Fin 2) =>
     match i with
     | ⟨0, _⟩   => AdditionExample.additionServer
-    | ⟨1, _⟩   => NegationExample.negationServer
+    | ⟨1, _⟩   => NegationExample.negationServerForLists
   )
 
+def appStateStaticBranchingClient : List Int := [42, 7, 3]
+def appStateStaticBranchingServer : List Int := []
 
 end StaticBranchingExample

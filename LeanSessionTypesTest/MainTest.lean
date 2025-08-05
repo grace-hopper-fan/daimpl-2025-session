@@ -1,8 +1,8 @@
 import LeanSessionTypesTest.Utils
 import LeanSessionTypesTest.NegationExample
 import LeanSessionTypesTest.AdditionExample
---import LeanSessionTypesTest.StaticBranchingExample
---import LeanSessionTypesTest.DynamicBranchingExample
+import LeanSessionTypesTest.StaticBranchingExample
+import LeanSessionTypesTest.DynamicBranchingExample
 
 /--
 # Test
@@ -15,57 +15,29 @@ structure Test where
   action : IO Unit
 
 /--
--- Appplication states for the tests
--/
-private def appStateNegationClient : ApplicationState Int :=  mkApplicationState Int [
-  ("valueX", 5),
-]
-
-private def appStateAdditionClient : ApplicationState Int := mkApplicationState Int [
-  ("valueX", 5),
-  ("valueY", 10),
-]
-
-private def appStateStaticBranchingClient : ApplicationState Int :=
-  mkApplicationState Int [
-    ("valueX", 42),
-    ("valueY", 7),
-    ("valueZ", 3)
-  ]
-
--- Exemplary application state for the client
-private def appStateDynamicBranchingClient : ApplicationState Int :=
-  mkApplicationState Int [
-    ("valueX", 187),
-    ("valueY", 187),
-    ("valueZ", 3),
-    ("selectOption", 1)
-  ]
-
-/--
 All test cases that can be executed
 -/
 def allTests : List Test :=
   [ {
       name := "negation",
-      action := Utils.runBothParallel NegationExample.negationServer NegationExample.negationClient Utils.appStateDefault appStateNegationClient
+      action := Utils.runBothParallel NegationExample.negationServer NegationExample.negationClient NegationExample.appStateNegationServer NegationExample.appStateNegationClient
     },
     {
       name := "addition",
-      action := Utils.runBothParallel AdditionExample.additionServer AdditionExample.additionClient appStateAdditionClient appStateAdditionClient
+      action := Utils.runBothParallel AdditionExample.additionServer AdditionExample.additionClient AdditionExample.appStateAdditionServer AdditionExample.appStateAdditionClient
     },
-    /- {
+    {
       name := "staticBranching",
-      action := Utils.runBothParallel StaticBranchingExample.staticArithmeticServer StaticBranchingExample.arithmeticClientOpt0 appStateStaticBranchingClient appStateStaticBranchingClient
+      action := Utils.runBothParallel StaticBranchingExample.staticArithmeticServer StaticBranchingExample.arithmeticClientOpt0 StaticBranchingExample.appStateStaticBranchingServer StaticBranchingExample.appStateStaticBranchingClient
     },
     {
       name := "staticBranchingOpt1",
-      action := Utils.runBothParallel StaticBranchingExample.staticArithmeticServer StaticBranchingExample.arithmeticClientOpt1 appStateStaticBranchingClient appStateStaticBranchingClient
+      action := Utils.runBothParallel StaticBranchingExample.staticArithmeticServer StaticBranchingExample.arithmeticClientOpt1 StaticBranchingExample.appStateStaticBranchingServer StaticBranchingExample.appStateStaticBranchingClient
     },
     {
       name := "dynamicBranching",
-      action := Utils.runBothParallel DynamicBranchingExample.dynamicArithmeticServer DynamicBranchingExample.arithmeticClient appStateDynamicBranchingClient appStateDynamicBranchingClient
-    }-/
+      action := Utils.runBothParallel DynamicBranchingExample.dynamicArithmeticServer DynamicBranchingExample.arithmeticClient DynamicBranchingExample.appStateDynamicBranchingServer DynamicBranchingExample.appStateDynamicBranchingClient
+    }
   ]
 
 /--
