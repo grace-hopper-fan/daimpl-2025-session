@@ -47,3 +47,5 @@ def exec {A : Type} {n : Nat} {S : SessionType n} (cmd : Cmd A n S) (application
         sorry
     | (CONTINUE i) => do
         sorry
+    | (UNROLL loopBody nextCommand) => do
+        sorry
