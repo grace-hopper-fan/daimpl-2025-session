@@ -26,7 +26,7 @@ The initial application states are set to `state1` and `state2`, respectively.
 -/
 def runBothParallel (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) (state1: A1) (state2: A2): IO Unit := do
   IO.println "Creating channel"
-  let channel <- primAccept MsgType
+  let channel <- primAccept
 
   let task1 ← IO.asTask (exec cmd1 state1 channel)
   let task2 ← IO.asTask (exec cmd2 state2 channel)
