@@ -46,9 +46,12 @@ def runBothParallel {n1 n2 : Nat} {A1 A2 : Type} {S1 : SessionType n1} {S2 : Ses
   IO.println "Creating channel"
   let channel ← primAccept
 
+  IO.println "Starting commands"
   let task1 ← IO.asTask (exec cmd1 state1 channel)
   let task2 ← IO.asTask (exec cmd2 state2 channel)
 
+
+  IO.println "Waiting for commands to finish"
   _ ← IO.wait task1
   _ ← IO.wait task2
 
