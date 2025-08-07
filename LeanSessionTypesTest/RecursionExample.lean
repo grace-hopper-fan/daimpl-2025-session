@@ -20,7 +20,7 @@ def negationClient : Cmd (ApplicationState Int) 3 St :=
 
 -- unaryp: Session n → Session n
 -- unaryp S = ? int · ! int · S
-def unaryp (n : Nat) (S : SessionType n) : SessionType n :=
+def unaryp (S : SessionType n) : SessionType n :=
   Recv INT (Send INT S)
 
 -- manyUnaryp: SessionType 0
@@ -30,13 +30,13 @@ def manyUnaryp : SessionType 0 :=
   Mu (
     Choice (fun (i : Fin 2) =>
       match i with
-      | ⟨0, _⟩ => unaryp 1 (Var 0)
+      | ⟨0, _⟩ => unaryp (Var 0)
       | ⟨1, _⟩ => Eps
     )
   )
 
---def addupCommand {n : Nat} {S : SessionType n} : Cmd (ApplicationState Int) n S → Cmd (ApplicationState Int) n (unaryp n S) :=
-def addupCommand {n : Nat} {S : SessionType n} (cmd : Cmd (ApplicationState Int) n S) : Cmd (ApplicationState Int) n (unaryp n S) :=
+--def addupCommand {n : Nat} {S : SessionType n} : Cmd (ApplicationState Int) n S → Cmd (ApplicationState Int) n (unaryp S) :=
+def addupCommand {n : Nat} {S : SessionType n} (cmd : Cmd (ApplicationState Int) n S) : Cmd (ApplicationState Int) n (unaryp S) :=
   RECV (fun msg state =>
       let newValue := (denoteMsgType msg) + state.values["sum"]!
       { state with values := state.values.insert "sum" newValue })
