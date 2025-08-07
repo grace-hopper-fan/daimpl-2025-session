@@ -4,9 +4,6 @@ import LeanSessionTypes.BasicTypes
 import LeanSessionTypes.ChannelAPI
 
 
-
-
-
 def exec {T:MsgType} {App : Type} {S : SessionType} (cmd : Cmd App S) (applicationState : App) (channelAPI : Channel) {channel: channelAPI.ch}: IO App := do
 
   match cmd with
@@ -22,7 +19,8 @@ def exec {T:MsgType} {App : Type} {S : SessionType} (cmd : Cmd App S) (applicati
         let message ← channelAPI.primRecv channel
         let applicationState := putMsgToState message applicationState -- maps MsgType x A -> A
         exec nextCommand applicationState channelAPI
-    | (Cmd.SELECT i nextCommand) => do -- i is a branch index, nextCommand is the command for branch i
+
+    /-| (Cmd.SELECT i nextCommand) => do -- i is a branch index, nextCommand is the command for branch i
         channelAPI.primSend i channel -- sends the branch label
         exec nextCommand applicationState channelAPI -- executes branch i
     | (Cmd.DSELECT getl getNextCommand) => do
@@ -45,4 +43,4 @@ def exec {T:MsgType} {App : Type} {S : SessionType} (cmd : Cmd App S) (applicati
         else
           ⟨0, by apply proof1⟩  -- Wir können den Beweis h : 0 < k direkt verwenden
 
-        exec (cont label) applicationState channelAPI
+        exec (cont label) applicationState channelAPI-/
