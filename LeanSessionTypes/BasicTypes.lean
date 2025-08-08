@@ -2,6 +2,8 @@ import Lean
 import Lean.Elab.Tactic
 import Std.Data.HashMap
 
+set_option linter.unusedVariables false
+
 /-!
   Defines the basic types for communication required by session types
 -/
@@ -29,6 +31,8 @@ def toMsgTypeBool (b : Bool) : MsgType := MsgType.BOOL b
 | MsgType.BOOL   => Bool
 -/
 
+namespace SessionType
+
 inductive SessionType
 | Send   : (Int → MsgType) → SessionType → SessionType
 | Recv   : (Int → MsgType) → SessionType → SessionType
@@ -36,7 +40,22 @@ inductive SessionType
 | Select  : {k : Nat} → (Fin k → SessionType) → SessionType -- es gibt k Alternativen, die gewählt werden können
 | Choice  : {k : Nat} → (Fin k → SessionType) → SessionType
 
+def dualSession : SessionType → SessionType → Bool
+  | SessionType.Eps, SessionType.Eps => true
+  | SessionType.Send f1 s1, SessionType.Recv f2 s2 =>
+      dualSession s1 s2
+  | SessionType.Recv f1 s1, SessionType.Send f2 s2 =>
+      dualSession s1 s2
+  | SessionType.Select f1, SessionType.Choice f2 =>
+      true
+      --(∀ i, ∀ j, i == j ∧ dualSession (f1 i) (f2 i))
+  | SessionType.Choice f1, SessionType.Select f2 =>
+      true
+  | _, _ => false
 
+end SessionType
+
+open SessionType
 -- Cmd describes a program for a session type that works with a local application state.
 inductive Cmd (A: Type): SessionType → Type where -- A is an ApplicationState
 | CLOSE : Cmd A SessionType.Eps

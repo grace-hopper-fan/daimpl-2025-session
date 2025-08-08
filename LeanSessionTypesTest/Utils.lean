@@ -25,6 +25,9 @@ The initial application states are set to `state1` and `state2`, respectively.
 ```
 -/
 def runBothParallel (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) (state1: A1) (state2: A2): IO Unit := do
+  if(! dualSession S1 S2) then
+    throw (IO.userError "Channels are not dual")
+
   IO.println "Creating channel"
   let channel <- primAccept
 
