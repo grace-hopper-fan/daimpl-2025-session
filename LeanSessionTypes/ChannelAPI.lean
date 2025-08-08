@@ -23,6 +23,7 @@ def LeanChannel: Channel := {
   primRecv := fun {T} channel => do                 -- PROBLEM: hier müssen wir an beiden Channels zuhören um herauszufinden, wo die Nachricht geschickt wird, da wir hier keine Information über den Typ verfügbar ist.
     let (intChannel, boolChannel) := channel
 
+
     match T with
     | MsgType.int => do
 
