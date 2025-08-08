@@ -2,6 +2,8 @@ import Std.Sync.Channel
 import LeanSessionTypes.BasicTypes
 #check Std.CloseableChannel
 
+--namespace ChannelAPI
+
 structure Channel where
   --A:Type -- Verwendung, wenn A kein Parameter sondern ein "Attribut" ist
   ch : Type
@@ -12,17 +14,16 @@ structure Channel where
 
 def LeanChannel: Channel := {
   ch := (Std.CloseableChannel Int) × (Std.CloseableChannel Bool), -- zwei Channels: einen für Int und einen für Bool
-  primSend := fun {T} msg channel => do
+  primSend := fun {T} msg channel => do -- hier hatte er noch gesagt, dass man das T auch als Parameter vom primSend machen kann
     match T with
     | MsgType.int => do
-        let (intChannel, boolChannel) := channel
+        let (intChannel, _) := channel
         let _ ← intChannel.send msg
     | MsgType.bool =>
-        let (intChannel, boolChannel) := channel
-        let _ ← boolChannel.send msg,
+        let (_, boolChannel) := channel
+        let _ ← boolChannel.send msg
   primRecv := fun {T} channel => do                 -- PROBLEM: hier müssen wir an beiden Channels zuhören um herauszufinden, wo die Nachricht geschickt wird, da wir hier keine Information über den Typ verfügbar ist.
     let (intChannel, boolChannel) := channel
-
 
     match T with
     | MsgType.int => do
@@ -52,3 +53,5 @@ def LeanChannel: Channel := {
     catch _ =>
       IO.println "Channels already closed"
 }
+
+--end ChannelAPI

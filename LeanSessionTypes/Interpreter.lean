@@ -4,10 +4,7 @@ import LeanSessionTypes.BasicTypes
 import LeanSessionTypes.ChannelAPI
 
 
-
-
-
-def exec {T:MsgType} {App : Type} {S : SessionType} (cmd : Cmd App S) (applicationState : App) (channelAPI : Channel) {channel: channelAPI.ch}: IO App := do
+def exec {App : Type} {S : SessionType} (cmd : Cmd App S) (applicationState : App) (channelAPI : Channel) {channel: channelAPI.ch}: IO App := do
 
   match cmd with
     | Cmd.CLOSE => do
