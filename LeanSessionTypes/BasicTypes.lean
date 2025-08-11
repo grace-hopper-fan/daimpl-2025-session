@@ -63,39 +63,3 @@ inductive Cmd (A: Type): Nat → SessionType n → Type where -- A is an Applica
 | LOOP {S : SessionType (Nat.succ n)} : Cmd A (Nat.succ n) S → Cmd A n (SessionType.Mu S) -- führt ein Kommando solange aus, bis der Client schließt
 | CONTINUE {n: Nat} : (i : Fin n) → Cmd A n (SessionType.Var i)
 | UNROLL {n: Nat} : Cmd A (Nat.succ n) S → Cmd A n (SessionType.Mu S) → Cmd A n (SessionType.Mu S)
-
-
-namespace CmdStack
-
-/--
-  Holds the Loop statements in a stack-like fashion with a list.
-  Returns the command for the opposite session to the one with label `i`.
--/
-def CmdStack (n: Nat) (A : Type) :=
-List (Sigma (fun (S: SessionType n) => (Cmd A n S))) -- Im Paper wird hier tatsächlich ein super umständlicher Stack verwendet. Hat Agda weder einen Listen noch einen Stack Typen?
--- Ich denke hier liegt eines der Probleme, warum push und pop mit n.succ nicht klar kommen. Der Stack lässt nur Cmds mit n zu. Aber wie sonst implementieren?
-
-/--
-  Pushes an element to the top of the stack.
--/
-def push  {A : Type} {n : Nat} {S : SessionType (n)} (cmd : Cmd A n S) (stack : CmdStack n A) : CmdStack (n) A := -- im Paper wird hier CmdStack (n.succ) A zurückgegeben, aber das mag Lean nicht
-  ⟨S, cmd⟩ :: stack
-
-/--
-  Pops the top element of the stack.
--/
-def pop1 {A : Type} {n : Nat} : CmdStack n A → Option (CmdStack n A × Sigma (fun (S: SessionType n) => Cmd A n S)) -- Hier wird im Paper der Parameter n.succ verwendet, aber nicht in der Rückgabe, das mag lean nicht. Als Parameter funktioniert es auch nicht.
-  | (x :: xs) =>
-      let newStack: CmdStack n A := xs -- kann man einen neuen Stack erstellen, der mit n-1 statt mit n arbeitet?
-      some (newStack , x)
-  | []        => none
-
-/--
-  Pops the top element of the stack.
--/
-def pop {A : Type} {n : Nat} (stack : CmdStack n A) (i: Fin stack.length)  : Option (CmdStack n A × Sigma (fun (S: SessionType n) => Cmd A n S))-- gleiches wie bei pop1
--- Wenn man dem Stack mit jedem neuen pop ein neues n zuweisen würde, könnte man hier vllt irgendwie n == stack.length machen?
-  :=
-    some (stack.get i, stack.drop i)
-
-end CmdStack

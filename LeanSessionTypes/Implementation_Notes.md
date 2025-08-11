@@ -84,10 +84,17 @@ def runningSumCommand : Cmd (ApplicationState Int) 0 manyUnaryp :=
   )
 ```
 
-
 #### Lösungsidee: Implementiere `instantiate` (Substitution)
 1. `lift` : hebt de Bruijn-Variablen um 1 Stufe an (für Mu).
 2. `subst` : ersetzt eine Variable (z. B. var 0) durch einen gegebenen Typ.
+
+
+### Push Funktion von CMD Stack
+Die push Operation ist schwierig, weil:
+
+- Typ-Level Index-Verschiebung: Alle SessionType-Variablen müssen um 1 erhöht werden
+- Command Lifting: Alle Commands müssen an die neue Rekursionstiefe angepasst werden
+- Opposite Mapping: Die opposite Funktion muss konsistent mit der neuen Indexierung sein
 
 ## ChannelAPI.lean
 
