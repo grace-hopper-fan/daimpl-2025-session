@@ -2,6 +2,7 @@ import Std.Sync.Channel
 
 import LeanSessionTypes.BasicTypes
 import LeanSessionTypes.ChannelAPI
+import LeanSessionTypes.RecursionDefinitions
 
 open SessionType
 open MsgType
@@ -10,11 +11,11 @@ open CmdStack
 
 -- inductive Cmd (A: Type): Nat → SessionType n → Type where -- A is an ApplicationState
 -- partial: tells Lean that the termination of the function depends on the input program not the structure itself, maybe we need CmdCont anyways
-partial def exec {A : Type} {n : Nat} {S : SessionType n} (cmd : Cmd A n S) (cmdStack: CmdStack n A) (applicationState : A) (channel : Channel MsgType) : IO (A) := do
+partial def exec {A : Type} {n : Nat} {S : SessionType n} (cmd : Cmd A n S) (cmdStack: CmdStack n A) (applicationState : A) (channel : Channel MsgType) : IO ((CmdCont A) ⊕ A) := do
   match cmd with
     | CLOSE => do
       primClose channel
-      pure applicationState
+      pure (.inr applicationState)
     | (SEND getMsgFromState nextCommand) => do
         let (applicationState, message) := getMsgFromState applicationState -- maps A -> A x MsgType
         primSend channel message
@@ -45,12 +46,10 @@ partial def exec {A : Type} {n : Nat} {S : SessionType n} (cmd : Cmd A n S) (cmd
 
         exec (cont label) cmdStack applicationState channel
     | (LOOP nextCommand) => do
-        exec nextCommand (push nextCommand cmdStack) applicationState channel
+        exec nextCommand (push cmdStack cmd) applicationState channel
     | (UNROLL loopBody nextCommand) => do
-        exec loopBody (push nextCommand cmdStack) applicationState channel
+        exec loopBody (push cmdStack nextCommand) applicationState channel
     | (CONTINUE i) => do
-        match (pop i cmdStack) with
-          | some (newCmdStack, ⟨stackSessionType, nextCommand⟩) =>
-            exec nextCommand newCmdStack applicationState channel -- im Paper wird an dieser Stelle ein restart durchgeführt. Ich sehe aber nicht warum das nötig ist?
-          | none =>
-            throw (IO.userError "Invalid CONTINUE index") -- should never happen when program is correct
+        pure (.inl (CmdCont (pop cmdStack i) applicationState))
+
+def restart (cmdCont: CmdCont A) (ch : Channel MsgType) : IO ((CmdCont A) ⊕ A) := sorry

@@ -51,4 +51,7 @@ def pop1 {A : Type} {n : Nat} (stack : CmdStack (n + 1) A) : CmdStack n A := sor
 
 def pop {A : Type} {n : Nat} (stack : CmdStack (n + 1) A) (i : Fin (n + 1)) : CmdStack (toN (opposite i) + 1) A := sorry
 
+def CmdCont (A : Type) : Type :=
+  Σ n : Nat, CmdStack (n + 1) A × A
+
 end CmdStack
