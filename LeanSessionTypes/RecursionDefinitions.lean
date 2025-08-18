@@ -14,20 +14,6 @@ Beispiel:
 def opposite {n : Nat} (i : Fin n) : Fin n :=
   ⟨n - 1 - i.val, by omega⟩
 
-/- hätte fast funktioniert, am h_pos hing es aber
-def opposite {n : Nat} (i : Fin n) : Fin n :=
-  ⟨n - 1 - i.val, by
-    -- i ist immer kleiner als n
-    have h_lt : i.val < n := i.isLt
-    -- daher ist n > 0
-    have h_pos : 0 < n := Nat.lt_of_le_of_lt (Nat.zero_le _) h_lt
-    -- 1) obere Schranke: n - 1 - i.val ≤ n - 1
-    have h_le : n - 1 - i.val ≤ n - 1 := Nat.sub_le _ _
-    -- 2) n - 1 < n, wenn n > 0
-    have h_pred_lt : n - 1 < n := Nat.sub_lt_of_pos_le h_pos (Nat.le_refl 1)
-    -- kombinieren
-    exact Nat.lt_of_le_of_lt h_le h_pred_lt⟩
--/
 
 -- toN: Fin n → Nat (einfach die val-Funktion)
 def toN {n : Nat} (i : Fin n) : Nat := i.val
@@ -44,7 +30,6 @@ bei `CONTINUE i` den passenden gespeicherten Loop wieder aufzunehmen.
 -/
 def CmdStack (n : Nat) (A : Type) : Type :=
   (i : Fin n) → Σ S : SessionType n, Cmd A (toN (opposite i)) S
-
 
 
 /--
