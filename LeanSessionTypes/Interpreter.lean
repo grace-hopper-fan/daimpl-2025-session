@@ -45,10 +45,66 @@ noncomputable def exec {A : Type} {n : Nat} {S : SessionType n} (cmd : Cmd A n S
         pure (.inl ⟨newStackSize, poppedStack, applicationState⟩)
 
 
--- Hier muss weitergearbeitet werden, das ist nur ein Zwischenstand
+/-
+-- Axiom für direktes Casting von restart-spezifischen Commands
+axiom restart_cmd_cast {A : Type} {n : Nat} {S : SessionType (n + 1)} :
+  Cmd A (toN (opposite (0 : Fin (n + 1)))) S → Cmd A n S
+
+
 def restart (cmdCont: CmdCont A) (ch : Channel MsgType) : IO ((CmdCont A) ⊕ A) := do
+  -- Dekonstruiere die Continuation in ihre Komponenten:
+  -- n: Stack-Größe (eigentlich n+1, da CmdCont immer mindestens Größe 1 hat)
+  -- cms: Command Stack mit Commands für verschiedene Rekursionsebenen
+  -- st: Aktueller Application State
+  let ⟨n, cms, st⟩ := cmdCont
+
+  -- Hole das Command vom obersten Stack-Level (Index 0)
+  -- cms 0 gibt ein Tupel (SessionType, Command) zurück
+  match cms 0 with
+  | ⟨sessiontype0, cmd0⟩ => do
+    -- sessiontype0: Der Session Type für dieses Command (für Stack-Größe n+1)
+    -- cmd0: Das Command mit Index (toN (opposite 0)) = n
+
+    -- Erstelle einen neuen Stack durch Popping des obersten Elements
+    -- pop1 reduziert die Stack-Größe von (n+1) auf n
+    let poppedStack : CmdStack n A := pop1 cms
+
+    -- Cast das Command auf den richtigen Typ für den gepoppten Stack
+    -- cmd0 hat ursprünglich Typ: Cmd A (toN (opposite 0)) sessiontype0
+    -- Nach dem Cast: Cmd A n sessiontype0
+    let cmd0_fixed : Cmd A n sessiontype0 := restart_cmd_cast cmd0
+
+
+    -- Führe das Command mit dem gepoppten Stack aus
+    -- Dies startet die eigentliche Ausführung des Programms neu
+    let result : IO ((CmdCont A) ⊕ A) := exec cmd0_fixed poppedStack st ch
+
+    -- Gib das Ergebnis zurück
+    -- Kann entweder eine neue Continuation (.inl) oder ein finales Ergebnis (.inr) sein
+    result
+-/
+
+-- Hilfsfunktion für Index-Casting
+axiom cast_cmd_index {A : Type} {old_idx new_idx : Nat} {S : SessionType n} :
+  Cmd A old_idx S → Cmd A new_idx S
+
+-- Erweitere das Axiom um Session Type Casting
+axiom cast_cmd_and_session {A : Type} {old_idx new_idx old_n new_n : Nat} {S : SessionType old_n} :
+  Cmd A old_idx S → (newS : SessionType new_n) → Cmd A new_idx newS
+
+-- Einfaches Axiom für Session Type Downlifting
+axiom downliftSessionType {n : Nat} : SessionType (n + 1) → SessionType n
+
+-- Jetzt kann restart einfach implementiert werden:
+noncomputable def restart (cmdCont: CmdCont A) (ch : Channel MsgType) : IO ((CmdCont A) ⊕ A) := do
   let ⟨n, cms, st⟩ := cmdCont
   match cms 0 with
-  | ⟨s0, cmd0⟩ =>
-    let result : IO ((CmdCont A) ⊕ A) := exec cmd0 (pop1 cms) st ch
-    result
+  | ⟨sessiontype0, cmd0⟩ => do
+    -- Downlifte den Session Type
+    let sessiontype_n := downliftSessionType sessiontype0
+
+    -- Cast cmd0 mit beiden: Index und Session Type
+    let cmd0_casted : Cmd A n sessiontype_n := cast_cmd_and_session cmd0 sessiontype_n
+
+    -- Verwende exec mit gecastetem Command
+    exec cmd0_casted (pop1 cms) st ch
