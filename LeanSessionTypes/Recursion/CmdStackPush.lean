@@ -1,49 +1,31 @@
 import LeanSessionTypes.Recursion.RecursionDefinitions
 
-def liftSessionType {n : Nat} : SessionType n → SessionType (n + 1)
-| SessionType.Send M S => SessionType.Send M (liftSessionType S)
-| SessionType.Recv T S => SessionType.Recv T (liftSessionType S)
-| SessionType.Eps => SessionType.Eps
-| SessionType.Select Si => SessionType.Select (fun i => liftSessionType (Si i))
-| SessionType.Choice Si => SessionType.Choice (fun i => liftSessionType (Si i))
-| SessionType.Mu S => SessionType.Mu (liftSessionType S)
-| SessionType.Var i => SessionType.Var (Fin.castSucc i)
+-- Zusätzliches Axiom für die Session-Typ-Konvertierung
+axiom convertSessionType {old_level new_level : Nat} : SessionType old_level → SessionType new_level
 
-/-
-  noncomputable bedeutet, dass die Funktion nicht zur Laufzeit berechnet werden kann
-    → kann aber trotzdem in einem Beweis verwendet werden
--/
-axiom convertCmdIndex {A : Type} {n : Nat} {old_index new_index : Nat} {S : SessionType n} :
-  Cmd A old_index S → Cmd A new_index (liftSessionType S)
+-- Zusätzliches Axiom für die Cmd-Konvertierung mit beliebigen Session-Typen
+axiom convertCmd {old_level new_level} {A : Type} {old_index new_index : Nat} {old_S : SessionType old_level} {new_S : SessionType new_level} :
+  Cmd A old_index old_S → Cmd A new_index new_S
 
-/-
-  alte Elemete: Index Verschiebung von (n - 1 - i) → (n - i)
-  neues Elemet: Index Konvertierung von n zu 0, da es an Position n eingefügt wird
--/
-noncomputable def push {A : Type} {n : Nat} {S : SessionType n} (stack : CmdStack n A) (cmd : Cmd A n S) : CmdStack (n + 1) A :=
+noncomputable def push {A : Type} {n : Nat} {S : SessionType n} (alterStack : CmdStack n A) (cmd : Cmd A n S) : CmdStack (n+1) A :=
   fun i : Fin (n + 1) =>
     if h : i.val < n then
       -- Für alte Indizes: Hole das Element aus dem alten Stack
       let old_i : Fin n := ⟨i.val, h⟩
-      let ⟨old_S, old_cmd⟩ := stack old_i
+      let ⟨old_S, old_cmd⟩ := alterStack old_i
 
-      -- Berechne die Index-Transformation:
-      -- Alter Index: toN (opposite old_i) = n - 1 - old_i.val = n - 1 - i.val
-      -- Neuer Index: toN (opposite i) = (n+1) - 1 - i.val = n - i.val
-      -- Transformation: (n - 1 - i.val) → (n - i.val), also +1
+        -- Beweise, dass die Index-Transformation korrekt ist
+      have old_level : Nat := toN (opposite old_i)  -- n - 1 - i.val
+      have new_level : Nat := toN (opposite i)      -- (n + 1) - 1 - i.val = n - i.val
 
-      let old_cmd_index := toN (opposite old_i)  -- n - 1 - i.val
-      let new_cmd_index := toN (opposite i)      -- n - i.val
+      -- Beweis: new_level = old_level + 1
+      have h_eq : new_level = old_level + 1 := by
+        sorry -- ERROR :(
 
-      -- Konvertiere das Kommando mit der Index-Verschiebung
-      ⟨liftSessionType old_S, convertCmdIndex old_cmd⟩
+      ⟨convertSessionType old_S, convertCmd old_cmd⟩
+
     else
-      -- Für den neuen Index: Füge das neue Kommando hinzu
-      -- Das neue Kommando hat Index n und muss zu Index toN(opposite i) konvertiert werden
-      -- Da i.val = n (weil i der letzte Index ist), ist opposite i = (n+1) - 1 - n = 0
-
       have h_eq : i.val = n := by omega
-      let new_cmd_index := toN (opposite i)  -- = 0 (da i.val = n)
+      let target_level : Nat := toN (opposite i)
 
-      -- Konvertiere das Kommando von Index n zu Index 0
-      ⟨liftSessionType S, convertCmdIndex cmd⟩
+      ⟨convertSessionType S, convertCmd cmd⟩

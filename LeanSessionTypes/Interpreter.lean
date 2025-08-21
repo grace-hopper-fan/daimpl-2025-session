@@ -14,6 +14,7 @@ open Cmd
 
 -- inductive Cmd (A: Type): Nat → SessionType n → Type where -- A is an ApplicationState
 -- partial: tells Lean that the termination of the function depends on the input program not the structure itself, maybe we need CmdCont anyways
+-- n von cmd und SessionType entkoppeln?
 noncomputable def exec {A : Type} {n : Nat} {S : SessionType n} (cmd : Cmd A n S) (cmdStack: CmdStack n A) (applicationState : A) (channel : Channel MsgType) : IO ((CmdCont A) ⊕ A) := do
   match cmd with
   | CLOSE => do

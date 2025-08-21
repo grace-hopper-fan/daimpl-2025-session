@@ -26,7 +26,7 @@ Dies wird genutzt, um bei `LOOP`-Befehlen den Kontrollfluss zu sichern und
 bei `CONTINUE i` den passenden gespeicherten Loop wieder aufzunehmen.
 -/
 def CmdStack (n : Nat) (A : Type) : Type :=
-  (i : Fin n) → Σ S : SessionType n, Cmd A (toN (opposite i)) S
+  (i : Fin n) → Σ S : SessionType (toN (opposite i)), Cmd A (toN (opposite i)) S -- TODO: Fin (n+1) nötig ? Sonst muss immer der Stack eins weiter sein
 
 def CmdCont (A : Type) : Type :=
   Σ n : Nat, CmdStack (n + 1) A × A
