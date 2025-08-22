@@ -8,6 +8,8 @@ open Cmd
 
 namespace DynamicBranchingExample
 
+def toMsgTypeInt (x : Int) : MsgType.int.denoteMsgType := x
+
 /--
 Selects the second option in the protocol (index 0):
 Sends one value (`"valueX"`) to the server and receives the negates value as an answer.
@@ -22,8 +24,8 @@ The result is stored in the app state in `"negated"`.
 -/
 def arithmeticClient : Cmd (List Int) (Select (fun (i : Fin 2) =>
   match i with
-  | ⟨0, _⟩   => Send INT (Send INT (Recv INT Eps))
-  | ⟨1, _⟩   => Send INT (Recv INT Eps)
+  | ⟨0, _⟩   => Send MsgType.int (Send MsgType.int (Recv MsgType.int Eps))
+  | ⟨1, _⟩   => Send MsgType.int (Recv MsgType.int Eps)
 )) :=
   DSELECT (fun applicationState =>
       let auswahl := applicationState.tail!.tail!.head!
@@ -39,8 +41,8 @@ def arithmeticClient : Cmd (List Int) (Select (fun (i : Fin 2) =>
 
 def dynamicArithmeticServer : Cmd (List Int) (Choice (fun (i : Fin 2) =>
   match i with
-  | ⟨0, _⟩   => Recv INT (Recv INT (Send INT Eps))
-  | ⟨1, _⟩   => Recv INT (Send INT Eps)
+  | ⟨0, _⟩   => Recv MsgType.int (Recv MsgType.int (Send MsgType.int Eps))
+  | ⟨1, _⟩   => Recv MsgType.int (Send MsgType.int Eps)
 )) :=
   CHOICE 2 (by decide) (fun (i : Fin 2) =>
     match i with

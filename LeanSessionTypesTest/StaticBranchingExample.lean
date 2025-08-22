@@ -10,8 +10,8 @@ namespace StaticBranchingExample
 
 def arithmeticClientOpt0 : Cmd (List Int) (Select (fun (i : Fin 2) =>
   match i with
-  | ⟨0, _⟩   => Send INT (Send INT (Recv INT Eps))
-  | ⟨1, _⟩   => Send INT (Recv INT Eps)
+  | ⟨0, _⟩   => Send MsgType.int (Send MsgType.int (Recv MsgType.int Eps))
+  | ⟨1, _⟩   => Send MsgType.int (Recv MsgType.int Eps)
 )) :=
   SELECT 0
     AdditionExample.additionClient
@@ -32,15 +32,15 @@ The result is stored in the app state in `"negated"`.
 -/
 def arithmeticClientOpt1 : Cmd (List Int) (Select (fun (i : Fin 2) =>
   match i with
-  | ⟨0, _⟩   => Send INT (Send INT (Send INT Eps))
-  | ⟨1, _⟩   => Send INT (Recv INT Eps)
+  | ⟨0, _⟩   => Send MsgType.int (Send MsgType.int (Send MsgType.int Eps))
+  | ⟨1, _⟩   => Send MsgType.int (Recv MsgType.int Eps)
 )) :=
   SELECT 1 NegationExample.negationClientForLists
 
 def staticArithmeticServer : Cmd (List Int) (Choice (fun (i : Fin 2) =>
   match i with
-  | ⟨0, _⟩   => Recv INT (Recv INT (Send INT Eps))
-  | ⟨1, _⟩   => Recv INT (Send INT Eps)
+  | ⟨0, _⟩   => Recv MsgType.int (Recv MsgType.int (Send MsgType.int Eps))
+  | ⟨1, _⟩   => Recv MsgType.int (Send MsgType.int Eps)
 )) :=
   CHOICE 2 (by decide) (fun (i : Fin 2) =>
     match i with
