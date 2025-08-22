@@ -20,22 +20,22 @@ def checkType : MsgType -> MsgType -> Bool
 | MsgType.bool, MsgType.bool => true
 | _, _ => false
 
-/-def checkAllDual {k : Nat} (r s : Fin k → SessionType) : Bool :=
-  (List.range k).all fun i =>
-    let fi : Fin k := ⟨i, by simp [List.mem_range]⟩
-    checkDual (r fi) (s fi)-/
 
+mutual
+  def checkAllDual {k : Nat} (r s : Fin k → SessionType) : Bool :=
+    (List.finRange k).all fun i =>
+      checkDual (r i) (s i)
 
--- Funktion, die prüft, ob zwei Session Types dual sind
-def checkDual : SessionType -> SessionType -> Bool
-| Send T1 r, Recv T2 s => (checkType T1 T2 && checkDual r s)
-| Recv T1 r, Send T2 s => (checkType T1 T2 && checkDual r s)
-| Eps, Eps => true
---| Select r, Choice s => checkAllDualRec r s
---| Choice r, Select s => checkAllDualRec r s
-| _, _ => false
+  -- Funktion, die prüft, ob zwei Session Types dual sind
+  def checkDual : SessionType -> SessionType -> Bool
+  | Send T1 r, Recv T2 s => (checkType T1 T2 && checkDual r s)
+  | Recv T1 r, Send T2 s => (checkType T1 T2 && checkDual r s)
+  | Eps, Eps => true
+  | Select r, Choice s => checkAllDual r s
+  | Choice r, Select s => checkAllDual r s
+  | _, _ => false
 
-
+end
 /-!
 -- Funktion, die den dualen Session Type zu einem gegebenen Session Type generiert
 def generateDual : SessionType → SessionType
