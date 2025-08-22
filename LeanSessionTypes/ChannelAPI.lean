@@ -1,6 +1,6 @@
 import Std.Sync.Channel
 import LeanSessionTypes.BasicTypes
---#check Std.Channel.Sync
+--#check Std.CloseableChannel.Sync
 
 
 structure Channel where
@@ -12,7 +12,7 @@ structure Channel where
   primClose: ch -> IO Unit
 
 def LeanChannel: Channel := {
-  ch := (Std.Channel.Sync Int) × (Std.Channel.Sync Bool), -- zwei Channels: einen für Int und einen für Bool
+  ch := (Std.CloseableChannel.Sync Int) × (Std.CloseableChannel.Sync Bool), -- zwei Channels: einen für Int und einen für Bool
   primSend := fun {T} msg channel => do
     match T with
     | MsgType.int => do
@@ -26,23 +26,29 @@ def LeanChannel: Channel := {
 
     match T with
     | MsgType.int => do
-      let intVal ← intChannel.recv
-      IO.println s!"Received int: {intVal}"
-      pure (intVal)
+      let optMsg ← intChannel.recv
+      match optMsg with
+      | some intVal => do
+        IO.println s!"Received int: {intVal}"
+        pure (intVal)
+      | none => throw $ IO.userError "Int channel closed"
     | MsgType.bool => do
-      let boolVal ← boolChannel.recv
-      IO.println s!"Received bool: {boolVal}"
-      pure (boolVal)
+      let optMsg ← boolChannel.recv
+      match optMsg with
+      | some boolVal => do
+        IO.println s!"Received bool: {boolVal}"
+        pure (boolVal)
+      | none => throw $ IO.userError "bool channel closed"
 
   primAccept := do
-    let intCh ← Std.Channel.Sync.new (some 0)
-    let boolCh ← Std.Channel.Sync.new (some 0)
+    let intCh ← Std.CloseableChannel.Sync.new (some 0)
+    let boolCh ← Std.CloseableChannel.Sync.new (some 0)
     pure (intCh, boolCh)
   primClose := fun channel => do
     let (intChannel, boolChannel) := channel
     try
-      --let _ ← intChannel.close
-      --let _ ← boolChannel.close
+      let _ ← intChannel.close
+      let _ ← boolChannel.close
       IO.println "Channels closed"
     catch _ =>
       IO.println "Channels already closed"
