@@ -1,4 +1,4 @@
-/-!import LeanSessionTypes.BasicTypes
+import LeanSessionTypes.BasicTypes
 
 open SessionType
 open MsgType
@@ -8,15 +8,35 @@ open MsgType
   Dualitätsrelation: Zwei Endpunkte eines Kanals müssen duale Protokolle sprechen
 -/
 
--- Funktion, die prüft, ob zwei Session Types dual sind
-def isDual : SessionType → SessionType → Bool
-| Send a r,   Recv b s   => (a == b) && isDual r s
-| Recv a r,   Send b s   => (a == b) && isDual r s
-| Eps,        Eps        => true
-| Choice r1 r2, Offer s1 s2 => isDual r1 s1 && isDual r2 s2
-| Offer r1 r2, Choice s1 s2 => isDual r1 s1 && isDual r2 s2
-| _,          _          => false
+inductive Dual : SessionType -> SessionType -> Prop
+| send_recv : ∀ {a r s}, Dual (Send a r) (Recv a s) → Dual (Recv a s) (Send a r)
+| recv_send : ∀ {a r s}, Dual (Recv a r) (Send a s) → Dual (Send a s) (Recv a r)
+| eps : Dual Eps Eps
+| select_choice : ∀ {k Si}, (i : Fin k) → Dual (Select Si) (Choice Si) → Dual (Choice Si) (Select Si)
+| choice_select : ∀ {k Si}, (i : Fin k) → Dual (Choice Si) (Select Si) → Dual (Select Si) (Choice Si)
 
+def checkType : MsgType -> MsgType -> Bool
+| MsgType.int, MsgType.int => true
+| MsgType.bool, MsgType.bool => true
+| _, _ => false
+
+/-def checkAllDual {k : Nat} (r s : Fin k → SessionType) : Bool :=
+  (List.range k).all fun i =>
+    let fi : Fin k := ⟨i, by simp [List.mem_range]⟩
+    checkDual (r fi) (s fi)-/
+
+
+-- Funktion, die prüft, ob zwei Session Types dual sind
+def checkDual : SessionType -> SessionType -> Bool
+| Send T1 r, Recv T2 s => (checkType T1 T2 && checkDual r s)
+| Recv T1 r, Send T2 s => (checkType T1 T2 && checkDual r s)
+| Eps, Eps => true
+--| Select r, Choice s => checkAllDualRec r s
+--| Choice r, Select s => checkAllDualRec r s
+| _, _ => false
+
+
+/-!
 -- Funktion, die den dualen Session Type zu einem gegebenen Session Type generiert
 def generateDual : SessionType → SessionType
 | Send a r   => Recv a (generateDual r)
