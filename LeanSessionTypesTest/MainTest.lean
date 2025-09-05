@@ -4,6 +4,8 @@ import LeanSessionTypesTest.NegationExample
 import LeanSessionTypesTest.AdditionExample
 import LeanSessionTypesTest.StaticBranchingExample
 import LeanSessionTypesTest.DynamicBranchingExample
+import LeanSessionTypesTest.CustomTypeExample
+import LeanSessionTypesTest.ATMExample
 
 /--
 # Test
@@ -38,7 +40,16 @@ def allTests : List Test :=
     {
       name := "dynamicBranching",
       action := Utils.runBothParallel LeanChannel DynamicBranchingExample.dynamicArithmeticServer DynamicBranchingExample.arithmeticClient DynamicBranchingExample.appStateDynamicBranchingServer DynamicBranchingExample.appStateDynamicBranchingClient
+    },
+    {
+      name := "customtype",
+      action := Utils.runBothParallel LeanChannel CustomTypeExample.customServer CustomTypeExample.customClient CustomTypeExample.appStateCustomTypeServer CustomTypeExample.appStateCustomTypeClient
     }
+    /-
+    {
+      name := "atm",
+      action := Utils.runBothParallel LeanChannel ATMExample.atm ATMExample.customer ATMExample.atmState ATMExample.customerState
+    }-/
   ]
 
 /--

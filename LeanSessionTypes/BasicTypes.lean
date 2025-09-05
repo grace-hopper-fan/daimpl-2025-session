@@ -10,14 +10,24 @@ import Std.Data.HashMap
 inductive MsgType : Type
 | int : MsgType
 | bool : MsgType
+| string : MsgType
+| float : MsgType
+| customType: MsgType
 deriving Repr
 
+structure CustomType where
+  a : Int
+  b : Bool
+  c : String
 
 -- The bracket function from the paper
 --@[reducible]
 def MsgType.denoteMsgType : MsgType → Type
 | MsgType.int  => Int
 | MsgType.bool => Bool
+| MsgType.string => String
+| MsgType.float => Float
+| MsgType.customType => CustomType
 
 /--
   `n` gibt die Anzahl der Typvariablen im Scope an

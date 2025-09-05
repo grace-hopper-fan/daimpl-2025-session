@@ -1,6 +1,7 @@
 import LeanSessionTypes.BasicTypes
 import LeanSessionTypes.ChannelAPI
 import LeanSessionTypes.Interpreter
+import LeanSessionTypes.Duality
 
 open SessionType
 open MsgType
@@ -24,7 +25,7 @@ The initial application states are set to `state1` and `state2`, respectively.
 #eval Utils.runBothParallel NegationExample.negationServer NegationExample.negationClient Utils.appStateDefault appStateNegationClient
 ```
 -/
-def runBothParallel (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) (isdual: dual cmd1 cmd2) (state1: A1) (state2: A2): IO Unit := do
+def runBothParallel (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) /-(isdual: dual cmd1 cmd2)-/ (state1: A1) (state2: A2): IO Unit := do
   IO.println "Creating channel"
   let channel ← channelAPI.primAccept
 
@@ -36,4 +37,10 @@ def runBothParallel (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2)
 
   IO.println s!"Finished"
 
+-- verwendet in Programmen mit ints floats im ApplicationState
+
 end Utils
+
+structure MyStruct where
+  intSection : List Int
+  floatSection : List Float

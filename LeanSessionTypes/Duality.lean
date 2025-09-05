@@ -31,10 +31,9 @@ mutual
   | Send T1 r, Recv T2 s => (checkType T1 T2 && checkDual r s)
   | Recv T1 r, Send T2 s => (checkType T1 T2 && checkDual r s)
   | Eps, Eps => true
-  | Select r, Choice s => checkAllDual r s
-  | Choice r, Select s => checkAllDual r s
+  --| Select r, Choice s => checkAllDual r s
+  --| Choice r, Select s => checkAllDual r s
   | _, _ => false
-
 end
 /-!
 -- Funktion, die den dualen Session Type zu einem gegebenen Session Type generiert

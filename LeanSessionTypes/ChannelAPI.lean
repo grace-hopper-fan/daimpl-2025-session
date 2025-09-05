@@ -12,17 +12,26 @@ structure Channel where
   primClose: ch -> IO Unit
 
 def LeanChannel: Channel := {
-  ch := (Std.CloseableChannel.Sync Int) × (Std.CloseableChannel.Sync Bool), -- zwei Channels: einen für Int und einen für Bool
+  ch := (Std.CloseableChannel.Sync Int) × (Std.CloseableChannel.Sync Bool) × (Std.CloseableChannel.Sync String) × (Std.CloseableChannel.Sync Float) × (Std.CloseableChannel.Sync CustomType), -- zwei Channels: einen für Int und einen für Bool
   primSend := fun {T} msg channel => do
     match T with
     | MsgType.int => do
-        let (intChannel, _) := channel
+        let (intChannel, _, _, _, _) := channel
         let _ ← intChannel.send msg
     | MsgType.bool =>
-        let (_, boolChannel) := channel
+        let (_, boolChannel, _, _, _) := channel
         let _ ← boolChannel.send msg
+    | MsgType.string =>
+        let (_, _, stringChannel, _, _) := channel
+        let _ ← stringChannel.send msg
+    | MsgType.float =>
+        let (_, _, _, floatChannel, _) := channel
+        let _ ← floatChannel.send msg
+    | MsgType.customType =>
+        let (_, _, _, _, customChannel) := channel
+        let _ ← customChannel.send msg
   primRecv := fun {T} channel => do
-    let (intChannel, boolChannel) := channel
+    let (intChannel, boolChannel, stringChannel, floatChannel, customChannel) := channel
 
     match T with
     | MsgType.int => do
@@ -39,16 +48,43 @@ def LeanChannel: Channel := {
         IO.println s!"Received bool: {boolVal}"
         pure (boolVal)
       | none => throw $ IO.userError "bool channel closed"
+    | MsgType.string => do
+      let optMsg ← stringChannel.recv
+      match optMsg with
+      | some stringVal => do
+        IO.println s!"Received string: {stringVal}"
+        pure (stringVal)
+      | none => throw $ IO.userError "string channel closed"
+    | MsgType.float => do
+      let optMsg ← floatChannel.recv
+      match optMsg with
+      | some floatVal => do
+        IO.println s!"Received float: {floatVal}"
+        pure (floatVal)
+      | none => throw $ IO.userError "float channel closed"
+    | MsgType.customType =>
+        let optMsg ← customChannel.recv
+        match optMsg with
+        | some customVal => do
+          IO.println s!"Received customType"
+          pure (customVal)
+        | none => throw $ IO.userError "customType channel closed"
 
   primAccept := do
     let intCh ← Std.CloseableChannel.Sync.new (some 0)
     let boolCh ← Std.CloseableChannel.Sync.new (some 0)
-    pure (intCh, boolCh)
+    let stringCh ← Std.CloseableChannel.Sync.new (some 0)
+    let floatCh ← Std.CloseableChannel.Sync.new (some 0)
+    let customCh ← Std.CloseableChannel.Sync.new (some 0)
+    pure (intCh, boolCh, stringCh, floatCh, customCh)
   primClose := fun channel => do
-    let (intChannel, boolChannel) := channel
+    let (intChannel, boolChannel, stringChannel, floatChannel, customChannel) := channel
     try
       let _ ← intChannel.close
       let _ ← boolChannel.close
+      let _ ← stringChannel.close
+      let _ ← floatChannel.close
+      let _ ← customChannel.close
       IO.println "Channels closed"
     catch _ =>
       IO.println "Channels already closed"
