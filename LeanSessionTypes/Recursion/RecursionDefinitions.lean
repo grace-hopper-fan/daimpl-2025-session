@@ -10,7 +10,7 @@ Beispiel:
 - Für `n = 5` und `i = 2` ergibt sich `opposite i = 2` (Mitte).
 -/
 def opposite {n : Nat} (i : Fin n) : Fin n :=
-  ⟨n - 1 - i.val, by omega⟩
+  ⟨n - 1 - i, by omega⟩
 
 /--
    toN: Fin n → Nat (einfach die val-Funktion)
@@ -26,8 +26,14 @@ Für jeden Index `i : Fin n` enthält der Stack:
 Dies wird genutzt, um bei `LOOP`-Befehlen den Kontrollfluss zu sichern und
 bei `CONTINUE i` den passenden gespeicherten Loop wieder aufzunehmen.
 -/
+/-def CmdStack (n : Nat) (A : Type) : Type :=
+  (i : Fin n) → Σ S : SessionType (toN (opposite i)), Cmd A (toN (opposite i)) S-/
+
+def Fin.opposite (i : Fin n) : Fin n :=
+  ⟨n - 1 - i, by omega⟩
+
 def CmdStack (n : Nat) (A : Type) : Type :=
-  (i : Fin n) → Σ S : SessionType (toN (opposite i)), Cmd A (toN (opposite i)) S
+  (i : Fin n) → Σ S : SessionType i.opposite, Cmd A i.opposite S
 
 def CmdCont (A : Type) : Type :=
   Σ n : Nat, CmdStack (n + 1) A × A

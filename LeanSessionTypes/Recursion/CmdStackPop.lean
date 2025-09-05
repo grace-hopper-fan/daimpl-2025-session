@@ -2,7 +2,7 @@ import LeanSessionTypes.Recursion.RecursionDefinitions
 import LeanSessionTypes.Recursion.CmdStackPop1
 
 
-def popMany {A : Type} : (k : Nat) → {n : Nat} → CmdStack (n + k) A → CmdStack n A
+private def popMany {A : Type} : (k : Nat) → {n : Nat} → CmdStack (n + k) A → CmdStack n A
 | 0, _, stack => stack
 | (k + 1), _, stack => popMany k (pop1 stack)
 

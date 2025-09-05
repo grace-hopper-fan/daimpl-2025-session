@@ -1,6 +1,21 @@
 import LeanSessionTypes.Recursion.RecursionDefinitions
 
 
+def push {S : SessionType n} (oldStack : CmdStack n A) (cmd : Cmd A n S) : CmdStack (n + 1) A
+  | 0 => ⟨S, cmd⟩
+  | ⟨i + 1, p⟩ =>
+    let i : Fin n := ⟨i, by omega⟩ -- alter Index in Fin n
+    let j := Fin.opposite ⟨i + 1, p⟩  -- Parameter für SessionType
+
+    let ⟨oldSess, oldCmd⟩ := oldStack i
+    have h₁ : (i.opposite : Nat) = j := by grind [Fin.opposite]
+    let sess := h₁ ▸ oldSess
+    have h₂ : Cmd A ↑i.opposite oldSess = Cmd A ↑j sess := by grind
+    let cmd := h₂ ▸ oldCmd
+    ⟨sess, cmd⟩
+
+
+/-
 def push {A : Type} {n : Nat} {S : SessionType n} (alterStack : CmdStack n A) (cmd : Cmd A n S) : CmdStack (n+1) A
 | ⟨i + 1, p⟩ =>  -- Für alte Indizes: Hole das Element aus dem alten Stack
 
@@ -41,3 +56,4 @@ def push {A : Type} {n : Nat} {S : SessionType n} (alterStack : CmdStack n A) (c
 
 | ⟨0, p ⟩ =>
     ⟨S, cmd⟩ -- am Index 0 liegt der neue Eintrag, ein Cmd A n S
+-/
