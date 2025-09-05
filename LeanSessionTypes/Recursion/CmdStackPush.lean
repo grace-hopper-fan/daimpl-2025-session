@@ -1,28 +1,43 @@
 import LeanSessionTypes.Recursion.RecursionDefinitions
 
--- Zusätzliches Axiom für die Session-Typ-Konvertierung
-axiom convertSessionType {old_level new_level : Nat} : SessionType old_level → SessionType new_level
 
--- Zusätzliches Axiom für die Cmd-Konvertierung mit beliebigen Session-Typen
-axiom convertCmd {old_level new_level} {A : Type} {old_index new_index : Nat} {old_S : SessionType old_level} {new_S : SessionType new_level} :
-  Cmd A old_index old_S → Cmd A new_index new_S
-
-noncomputable def push {A : Type} {n : Nat} {S : SessionType n} (alterStack : CmdStack n A) (cmd : Cmd A n S) : CmdStack (n+1) A
-| ⟨i + 1, p⟩ =>
-   -- Für alte Indizes: Hole das Element aus dem alten Stack
+def push {A : Type} {n : Nat} {S : SessionType n} (alterStack : CmdStack n A) (cmd : Cmd A n S) : CmdStack (n+1) A
+| ⟨i + 1, p⟩ =>  -- Für alte Indizes: Hole das Element aus dem alten Stack
 
     let fin_i: Fin (n) := ⟨i, by omega⟩
-    let ⟨old_S, old_cmd⟩ := alterStack fin_i
+    let ⟨old_S, old_cmd⟩ := alterStack fin_i -- altes Stack-Element holen
 
-    let h:   toN (opposite ⟨i + 1, p⟩) = toN (opposite fin_i) := by simp [opposite, toN, fin_i]; omega
+    -- Beweis, dass die Indizes gleich sind
+    let h : toN (opposite ⟨i + 1, p⟩) = toN (opposite fin_i) := by
+      simp [toN, opposite, fin_i]
+      omega
 
-    let ses: SessionType (toN (opposite ⟨i + 1, p⟩)) := by rw [h]; exact old_S
-    let h' : ∀ p, old_S = (cast p old_S) :=  sorry
-    let cmd: Cmd A (toN (opposite ⟨i + 1, p⟩)) ses := by simp [h, ses]; rw [h']; exact old_cmd --hier das liegt laut ihm scheinbar an dem dependent Pair, dass er das nicht resolven kann
+    let hk :  toN (opposite fin_i) = toN (opposite ⟨i + 1, p⟩) := by
+      simp [toN, opposite, fin_i]
+      omega
 
-    ⟨ses, cmd⟩
+    -- Typ-Cast von old_S auf den gewünschten Typ
+    let old_S_casted := Eq.mp (by rw [h]) old_S
+    let old_S_uncasted := Eq.mpr (by rw [h]) old_S_casted
+
+    let sess : SessionType (toN (opposite ⟨i + 1, p⟩)) := old_S_casted
+
+    --let h' : ∀ p, old_S = (cast p old_S) :=  sorry
+
+    --let cmd: Cmd A (toN (opposite ⟨i + 1, p⟩)) sess := by simp [h, sess]; rw [h']; exact old_cmd --hier das liegt laut ihm scheinbar an dem dependent Pair, dass er das nicht resolven kann
+
+    let h'' : Cmd A (toN (opposite ⟨i + 1, p⟩)) (Eq.mp (by rw [h]) old_S) = Cmd A (toN (opposite fin_i)) old_S := by
+      simp[h]
+
+    let old_cmd_casted := Eq.mp (by rw[h]) old_cmd
+
+    let cmd: Cmd A (toN (opposite ⟨i + 1, p⟩)) sess := by
+        simp[h]
+        simp[sess]
+
+        exact old_cmd_casted
+
+    ⟨sess, cmd⟩
+
 | ⟨0, p ⟩ =>
-    --have h_eq : i.val = n := by omega
-    --let target_level : Nat := toN (opposite i)
-
-    ⟨S, cmd⟩
+    ⟨S, cmd⟩ -- am Index 0 liegt der neue Eintrag, ein Cmd A n S

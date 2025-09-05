@@ -1,11 +1,10 @@
 import LeanSessionTypes.Recursion.RecursionDefinitions
 import LeanSessionTypes.Recursion.CmdStackPop1
 
-/--
-Axiom for repeatedly applying pop1 operation k times.
-This removes k entries from the front of the stack.
--/
-axiom popMany {A : Type} : (k m : Nat) → CmdStack (m + k) A → CmdStack m A
+
+def popMany {A : Type} : (k : Nat) → {n : Nat} → CmdStack (n + k) A → CmdStack n A
+| 0, _, stack => stack
+| (k + 1), _, stack => popMany k (pop1 stack)
 
 /--
 The main pop function removes entries from position 0 to position n - toN(opposite i).
@@ -20,7 +19,7 @@ Conceptually:
 Example: If n = 4 and i = 1, then opposite i = 3, so we keep positions [4] and get size 1.
          If n = 4 and i = 3, then opposite i = 1, so we keep positions [2, 3, 4] and get size 3.
 -/
-noncomputable def pop {A : Type} {n : Nat} (stack : CmdStack (n + 1) A) (i : Fin (n + 1)) : CmdStack (toN (opposite i) + 1) A :=
+def pop {A : Type} {n : Nat} (stack : CmdStack (n + 1) A) (i : Fin (n + 1)) : CmdStack (toN (opposite i) + 1) A :=
   let target_size := toN (opposite i) + 1
   let entries_to_remove := n + 1 - target_size
 
@@ -39,4 +38,4 @@ noncomputable def pop {A : Type} {n : Nat} (stack : CmdStack (n + 1) A) (i : Fin
   have stack_converted : CmdStack (target_size + entries_to_remove) A := by
     rw [h_eq]
     exact stack
-  popMany entries_to_remove target_size stack_converted
+  popMany entries_to_remove stack_converted

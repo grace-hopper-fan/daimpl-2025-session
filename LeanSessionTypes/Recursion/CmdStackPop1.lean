@@ -5,12 +5,30 @@ axiom unliftSessionType {n : Nat} : SessionType (n + 1) → SessionType n
 axiom convertCmdIndexBack {A : Type} {n : Nat} {old_index new_index : Nat} {S : SessionType (n + 1)} :
   Cmd A old_index S → Cmd A new_index (unliftSessionType S)
 
-noncomputable def pop1 {A : Type} {n : Nat} (stack : CmdStack (n + 1) A) : CmdStack n A :=
-  fun i : Fin n =>
-    -- Mappe i : Fin n zu extended_i : Fin (n + 1)
-    let extended_i : Fin (n + 1) := Fin.castSucc i
-    let ⟨lifted_S, lifted_cmd⟩ := stack extended_i
+def pop1 {A : Type} {n : Nat} (alterStack : CmdStack (n + 1) A) : CmdStack n A
+  | ⟨i, p⟩ =>
 
-    -- Konvertiere zurück: unlift den SessionType und konvertiere den Command-Index
-    -- Index-Transformation rückgängig: (n - i.val) → (n - 1 - i.val)
-    ⟨unliftSessionType lifted_S, convertCmdIndexBack lifted_cmd⟩
+    let fin_i : Fin (n + 1) := ⟨i + 1, by omega⟩
+    let ⟨old_S, old_cmd⟩ := alterStack fin_i
+
+    -- Schritt 1: Beweis, dass die Indizes gleich sind
+    let h : toN (opposite ⟨i, p⟩) = toN (opposite fin_i) := by
+      simp [toN, opposite, fin_i]
+      omega
+
+    -- Schritt 2: Typ-Cast von old_S auf den gewünschten Typ
+    let old_S_casted := Eq.mp (by rw [h]) old_S
+
+    -- Schritt 3: Zuweisung zu sess
+    let sess : SessionType (toN (opposite ⟨i, p⟩)) := old_S_casted
+
+    let cmd_casted := Eq.mp (by sorry) old_cmd
+
+    let cmd: Cmd A (toN (opposite ⟨i, p⟩)) sess := by
+      simp[h]
+      simp[sess]
+      simp[old_S_casted]
+
+      exact cmd_casted
+
+    ⟨sess, cmd⟩

@@ -12,8 +12,9 @@ Beispiel:
 def opposite {n : Nat} (i : Fin n) : Fin n :=
   ⟨n - 1 - i.val, by omega⟩
 
-
--- toN: Fin n → Nat (einfach die val-Funktion)
+/--
+   toN: Fin n → Nat (einfach die val-Funktion)
+-/
 def toN {n : Nat} (i : Fin n) : Nat := i.val
 
 /--
@@ -26,7 +27,7 @@ Dies wird genutzt, um bei `LOOP`-Befehlen den Kontrollfluss zu sichern und
 bei `CONTINUE i` den passenden gespeicherten Loop wieder aufzunehmen.
 -/
 def CmdStack (n : Nat) (A : Type) : Type :=
-  (i : Fin n) → Σ S : SessionType (toN (opposite i)), Cmd A (toN (opposite i)) S -- TODO: Fin (n+1) nötig ? Sonst muss immer der Stack eins weiter sein
+  (i : Fin n) → Σ S : SessionType (toN (opposite i)), Cmd A (toN (opposite i)) S
 
 def CmdCont (A : Type) : Type :=
   Σ n : Nat, CmdStack (n + 1) A × A
