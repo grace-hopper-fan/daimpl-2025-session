@@ -1,20 +1,31 @@
 import LeanSessionTypes.Recursion.RecursionDefinitions
 
-axiom unliftSessionType {n : Nat} : SessionType (n + 1) → SessionType n
-
-axiom convertCmdIndexBack {A : Type} {n : Nat} {old_index new_index : Nat} {S : SessionType (n + 1)} :
-  Cmd A old_index S → Cmd A new_index (unliftSessionType S)
-
 def pop1 {A : Type} {n : Nat} (oldStack : CmdStack (n + 1) A) : CmdStack n A
   | ⟨i, p⟩ =>
-    let i : Fin (n + 1) := ⟨i, by omega⟩ -- alter Index in Fin n
-    let j := Fin.opposite ⟨i , p⟩  -- Parameter für SessionType
+    let k := Fin.opposite ⟨i, p⟩ -- j muss Fin n sein
+    let i : Fin (n + 1) := ⟨i + 1, by omega⟩ -- was jetzt an der Stelle 1 ist, war vorher an der Stelle 2
 
     let ⟨oldSess, oldCmd⟩ := oldStack i
-    have h₁ : j = (i.opposite : Nat) := by sorry
-    let sess := h₁ ▸ oldSess
-    have h₂ : Cmd A ↑i.opposite oldSess = Cmd A ↑j sess := by grind
-    let cmd := h₂ ▸ oldCmd
+
+    have h : k = (i.opposite : Nat) := by
+      simp [k, i, Fin.opposite]
+      omega
+    let sess := h ▸ oldSess
+
+    -- Alternativ:
+    --have h₁ : (i.opposite : Nat) = k := by grind [Fin.opposite]
+    --let sess := h₁ ▸ oldSess --Eq.mp (by rw [h₁]) oldSess
+
+    have h₂ : Cmd A ↑i.opposite oldSess = Cmd A ↑k sess := by grind
+
+    let cmd := h₂ ▸ oldCmd --Eq.mp (by rw [h₂]) oldCmd
+
+
+
+    -- Funktionieren beide einzeln, aber nicht zusammen:
+    --let sess := Eq.mp (by grind [Fin.opposite]) oldSess
+    --let cmd := Eq.mp (by grind [Fin.opposite]) oldCmd
+
     ⟨sess, cmd⟩
 
 /-

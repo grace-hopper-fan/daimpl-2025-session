@@ -8,8 +8,18 @@ def push {S : SessionType n} (oldStack : CmdStack n A) (cmd : Cmd A n S) : CmdSt
     let j := Fin.opposite ⟨i + 1, p⟩  -- Parameter für SessionType
 
     let ⟨oldSess, oldCmd⟩ := oldStack i
-    have h₁ : (i.opposite : Nat) = j := by grind [Fin.opposite]
-    let sess := h₁ ▸ oldSess
+
+
+    -- es macht einen Unterschied, ob hier let oder have benutzt wird
+    have h : j = (i.opposite : Nat) := by -- ↑(i.opposite) funktioniert irgendwie nicht, sollte aber eigentlich gleich sein
+      simp [Fin.opposite, i, j]
+      omega
+    let sess := h ▸ oldSess -- Kurzschreibweise für Eq.mp h oldSess
+
+    -- Alternativ:
+    --have h₁ : (i.opposite : Nat) = j := by grind [Fin.opposite]
+    --let sess := h₁ ▸ oldSess -- Kurzschreibweise für Eq.mp h₁ oldSess
+
     have h₂ : Cmd A ↑i.opposite oldSess = Cmd A ↑j sess := by grind
     let cmd := h₂ ▸ oldCmd
     ⟨sess, cmd⟩
