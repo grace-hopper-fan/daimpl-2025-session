@@ -1,4 +1,4 @@
-/-import LeanSessionTypes.BasicTypes
+import LeanSessionTypes.BasicTypes
 
 open SessionType
 
@@ -36,10 +36,10 @@ def atmState : ATMState := {
   pinAttempts := 0
 }
 
-def customer : Cmd (CustomerState) (
+def customer : Cmd (CustomerState) 0 (
   Send MsgType.int (
     Send MsgType.int (
-      Recv MsgType.int Eps))) :=
+      Recv MsgType.int eps0))) :=
   Cmd.SEND (
     fun _ => (customerState, customerState.pin)
   ) (Cmd.SEND (
@@ -71,4 +71,3 @@ def atm : Cmd (ATMState) (
 -/
 
 end ATMExample
--/

@@ -1,4 +1,4 @@
-/-import LeanSessionTypesTest.NegationExample
+import LeanSessionTypesTest.NegationExample
 import LeanSessionTypesTest.AdditionExample
 import LeanSessionTypesTest.DivisionExample
 import LeanSessionTypesTest.Utils
@@ -10,10 +10,10 @@ open Cmd
 
 namespace StaticBranchingExample
 
-def arithmeticClientOpt0 : Cmd (MyStruct) (Select (fun (i : Fin 2) =>
+def arithmeticClientOpt0 : Cmd (MyStruct) 0 (Select (fun (i : Fin 2) =>
   match i with
-  | ⟨0, _⟩   => Send MsgType.int (Send MsgType.int (Recv MsgType.int Eps))
-  | ⟨1, _⟩   => Send MsgType.int (Recv MsgType.int Eps)
+  | ⟨0, _⟩   => Send MsgType.int (Send MsgType.int (Recv MsgType.int eps0))
+  | ⟨1, _⟩   => Send MsgType.int (Recv MsgType.int eps0)
 )) :=
   SELECT 0
     AdditionExample.additionClient
@@ -32,19 +32,19 @@ The result is stored in the app state in `"negated"`.
 -- The client sends 42, the server answers -42, the final result is accessible using the "negated" in the app state
 ```
 -/
-def arithmeticClientOpt1 : Cmd (MyStruct) (Select (fun (i : Fin 3) =>
+def arithmeticClientOpt1 : Cmd (MyStruct) 0 (Select (fun (i : Fin 3) =>
   match i with
-  | ⟨0, _⟩   => Send MsgType.int (Send MsgType.int (Recv MsgType.int Eps))
-  | ⟨1, _⟩   => Send MsgType.int (Send MsgType.int (Recv MsgType.float Eps))
-  | ⟨2, _⟩   => Send MsgType.int (Recv MsgType.int Eps)
+  | ⟨0, _⟩   => Send MsgType.int (Send MsgType.int (Recv MsgType.int eps0))
+  | ⟨1, _⟩   => Send MsgType.int (Send MsgType.int (Recv MsgType.float eps0))
+  | ⟨2, _⟩   => Send MsgType.int (Recv MsgType.int eps0)
 )) :=
   SELECT 1 DivisionExample.divisionClient
 
-def staticArithmeticServer : Cmd (MyStruct) (Choice (fun (i : Fin 3) =>
+def staticArithmeticServer : Cmd (MyStruct) 0 (Choice (fun (i : Fin 3) =>
   match i with
-  | ⟨0, _⟩   => Recv MsgType.int (Recv MsgType.int (Send MsgType.int Eps))
-  | ⟨1, _⟩   => Recv MsgType.int (Recv MsgType.int (Send MsgType.float Eps))
-  | ⟨2, _⟩   => Recv MsgType.int (Send MsgType.int Eps)
+  | ⟨0, _⟩   => Recv MsgType.int (Recv MsgType.int (Send MsgType.int eps0))
+  | ⟨1, _⟩   => Recv MsgType.int (Recv MsgType.int (Send MsgType.float eps0))
+  | ⟨2, _⟩   => Recv MsgType.int (Send MsgType.int eps0)
 )) :=
   CHOICE 3 (by decide) (fun (i : Fin 3) =>
     match i with
@@ -58,4 +58,3 @@ def appStateStaticBranchingClient : MyStruct := { intSection := [8, 2], floatSec
 def appStateStaticBranchingServer : MyStruct := { intSection := [], floatSection := [] }
 
 end StaticBranchingExample
--/

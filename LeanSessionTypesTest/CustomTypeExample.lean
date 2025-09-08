@@ -1,4 +1,4 @@
-/-import LeanSessionTypesTest.Utils
+import LeanSessionTypesTest.Utils
 --import LeanSessionTypes.BasicTypes
 
 set_option linter.unusedVariables false
@@ -11,7 +11,7 @@ namespace CustomTypeExample
 def toMsgTypeCustomType (x : CustomType) : MsgType.customType.denoteMsgType := x
 
 -- negation client: send Int, receive -x, close
-def customClient : Cmd (CustomType) (Send MsgType.customType (Recv MsgType.customType Eps)) :=
+def customClient : Cmd (CustomType) 0 (Send MsgType.customType (Recv MsgType.customType eps0)) :=
   SEND (fun applicationState => (applicationState, toMsgTypeCustomType applicationState))
     (RECV (fun msg applicationState =>
       let applicationState := msg
@@ -20,7 +20,7 @@ def customClient : Cmd (CustomType) (Send MsgType.customType (Recv MsgType.custo
 
 
 -- negation server: receive Int, send -x, close
-def customServer : Cmd (CustomType) (Recv MsgType.customType (Send MsgType.customType Eps)) :=
+def customServer : Cmd (CustomType) 0 (Recv MsgType.customType (Send MsgType.customType eps0)) :=
   RECV (fun msg applicationState =>
     let applicationState := msg
     applicationState
@@ -34,4 +34,3 @@ def appStateCustomTypeClient : CustomType := {a := 5, b := false, c := "hello"}
 def appStateCustomTypeServer : CustomType := {a := 0, b := true, c := "world"}
 
 end CustomTypeExample
--/

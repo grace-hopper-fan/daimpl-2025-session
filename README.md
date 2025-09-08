@@ -38,3 +38,8 @@ Some examples of common errors can be found in file [TypicalErrors.lean](LeanSes
     2. Type mismatch between Server and Client
 
 2. Implementation of the SessionType does not fit to its definition
+
+
+
+## Notes
+- die nicht List Version der Tests wird immer einzeln ausgeführt, die List Version dann im Branching Example

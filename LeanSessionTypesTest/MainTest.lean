@@ -18,35 +18,7 @@ structure Test where
   name : String
   action : IO Unit
 
-/-- CmdStacks für die Tests
---private def cmdStackRecursionClient : CmdStack 0 (ApplicationState Int) := CmdStack
---private def cmdStackRecursionServer : CmdStack 0 (ApplicationState Int) := CmdStack
 
--- Appplication states for the tests
--/
-private def appStateNegationClient :  Int :=  5
-/-
-private def appStateAdditionClient : ApplicationState Int := mkApplicationState Int [
-  ("valueX", 5),
-  ("valueY", 10),
-]
-
-private def appStateStaticBranchingClient : ApplicationState Int :=
-  mkApplicationState Int [
-    ("valueX", 42),
-    ("valueY", 7),
-    ("valueZ", 3)
-  ]
-
--- Exemplary application state for the client
-private def appStateDynamicBranchingClient : ApplicationState Int :=
-  mkApplicationState Int [
-    ("valueX", 187),
-    ("valueY", 187),
-    ("valueZ", 3),
-    ("selectOption", 1)
-  ]
--/
 /--
 All test cases that can be executed
 -/
@@ -56,36 +28,77 @@ All test cases that can be executed
 def allTests : List Test :=
   [ {
       name := "negation",
-      action := Utils.runBothParallel LeanChannel NegationExample.negationServer NegationExample.negationClient defaultCmdStack defaultCmdStack NegationExample.appStateNegationServer NegationExample.appStateNegationClient
-    } /-
+      action := Utils.runBothParallel
+        LeanChannel -- channel between client and server
+        NegationExample.negationServer -- Implementation of the server
+        NegationExample.negationClient -- Implementation of the client
+        defaultCmdStack -- initial command stack for the server
+        defaultCmdStack -- initial command stack for the client
+        NegationExample.appStateNegationServer -- application state for the server
+        NegationExample.appStateNegationClient -- application state for the client
+    },
     {
       name := "addition",
-      action := Utils.runBothParallel LeanChannel AdditionExample.additionServer AdditionExample.additionClient AdditionExample.appStateAdditionServer AdditionExample.appStateAdditionClient
+      action := Utils.runBothParallel
+        LeanChannel
+        AdditionExample.additionServer
+        AdditionExample.additionClient
+        defaultCmdStack
+        defaultCmdStack
+        AdditionExample.appStateAdditionServer
+        AdditionExample.appStateAdditionClient
     },
-    {
-      action := Utils.runBothParallel AdditionExample.additionServer AdditionExample.additionClient appStateAdditionClient appStateAdditionClient
-    },
-    {
+    /-{
       name := "recursion",
-      action := Utils.runBothParallel (RecursionExample.addupCommand (CONTINUE (0 : Fin 1))) RecursionExample.runningSumCommand cmdStackRecursionClient cmdStackRecursionServer appStateAdditionClient appStateAdditionClient
-    },
+      action := Utils.runBothParallel
+        (RecursionExample.addupCommand (CONTINUE (0 : Fin 1))) RecursionExample.runningSumCommand
+        cmdStackRecursionClient
+        cmdStackRecursionServer appStateAdditionClient appStateAdditionClient
+    },-/
     {
       name := "staticBranching",
-      action := Utils.runBothParallel LeanChannel StaticBranchingExample.staticArithmeticServer StaticBranchingExample.arithmeticClientOpt0 StaticBranchingExample.appStateStaticBranchingServer StaticBranchingExample.appStateStaticBranchingClient
+      action := Utils.runBothParallel
+        LeanChannel
+        StaticBranchingExample.staticArithmeticServer
+        StaticBranchingExample.arithmeticClientOpt0
+        defaultCmdStack
+        defaultCmdStack
+        StaticBranchingExample.appStateStaticBranchingServer
+        StaticBranchingExample.appStateStaticBranchingClient
     },
     {
       name := "staticBranchingOpt1",
-      action := Utils.runBothParallel LeanChannel StaticBranchingExample.staticArithmeticServer StaticBranchingExample.arithmeticClientOpt1 StaticBranchingExample.appStateStaticBranchingServer StaticBranchingExample.appStateStaticBranchingClient
+      action := Utils.runBothParallel
+        LeanChannel
+        StaticBranchingExample.staticArithmeticServer
+        StaticBranchingExample.arithmeticClientOpt1
+        defaultCmdStack
+        defaultCmdStack
+        StaticBranchingExample.appStateStaticBranchingServer
+        StaticBranchingExample.appStateStaticBranchingClient
     },
     {
       name := "dynamicBranching",
-      action := Utils.runBothParallel LeanChannel DynamicBranchingExample.dynamicArithmeticServer DynamicBranchingExample.arithmeticClient DynamicBranchingExample.appStateDynamicBranchingServer DynamicBranchingExample.appStateDynamicBranchingClient
+      action := Utils.runBothParallel
+        LeanChannel
+        DynamicBranchingExample.dynamicArithmeticServer
+        DynamicBranchingExample.arithmeticClient
+        defaultCmdStack
+        defaultCmdStack
+        DynamicBranchingExample.appStateDynamicBranchingServer
+        DynamicBranchingExample.appStateDynamicBranchingClient
     },
     {
       name := "customtype",
-      action := Utils.runBothParallel LeanChannel CustomTypeExample.customServer CustomTypeExample.customClient CustomTypeExample.appStateCustomTypeServer CustomTypeExample.appStateCustomTypeClient
+      action := Utils.runBothParallel
+        LeanChannel CustomTypeExample.customServer
+        CustomTypeExample.customClient
+        defaultCmdStack
+        defaultCmdStack
+        CustomTypeExample.appStateCustomTypeServer
+        CustomTypeExample.appStateCustomTypeClient
     },
-    {
+    /-{
       name := "atm",
       action := Utils.runBothParallel LeanChannel ATMExample.atm ATMExample.customer ATMExample.atmState ATMExample.customerState
     }

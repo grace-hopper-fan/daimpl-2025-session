@@ -43,6 +43,10 @@ def appStateNegationClient : Int := 5
 def appStateNegationServer : Int := 0
 
 
+/-
+  Versions for usage with lists, e.g., used in the branching examples.
+-/
+
 -- negation client: send Int, receive -x, close
 def negationClientForLists : Cmd (MyStruct) 0 (Send MsgType.int (Recv MsgType.int (eps0))) :=
   SEND (fun applicationState => (applicationState, applicationState.intSection.head!))
