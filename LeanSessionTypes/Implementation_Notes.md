@@ -98,6 +98,12 @@ Die push Operation ist schwierig, weil:
 
 ## ChannelAPI.lean
 
+### Problem mit den generischen Channels
+Wie in Simons Nachricht vom 04.08. sind wir jetzt wieder davon weg, den `Channel` generisch vom Typen A zu machen.
+Die Idee war gewesen, statt `A` einfach `Type` zu erwarten und dann im `LeanChannel` ein Tupel aus einem `Int` Channel und einem `Bool` Channel zu haben und je nach Eingabe auf die Typen `Int` oder `Bool` zu matchen. 
+Da ein Pattern Matching in Lean auf Built-In Inductive-Typen nicht möglich zu sein scheint und er in dem Fall dann `Int` als vom Typ `A✝` erkannt hat ☹ , haben wir jetzt einen neuen Typen `MyType` erstellt. Das ist quasi das Selbe, wie wir es in der alten Version von `MsgType` auch schon hatten, damit scheint es aber wenigstens zu funktionieren, zumindest für das `primSend`. Beim `primRecv` müssen wir jetzt aber irgendwie rausfinden, auf welchem der beiden Channels wir empfangen sollen. Die Info, welcher Typ gesendet wird, müsste dem Empfänger ja durch den SessionType eigentlich bekannt sein, allerdings kriegen wir die im Interpreter nicht extrahiert, weil wir die `message`, die wir zum Beispiel im `SEND` Case beim Pattern Matching aus `getMsgFromState` bekommen, aus dem selben Grund wie oben nicht auf die primitven Typen `Int` oder `Bool` Pattern matchen können. Theoretisch könnten wir dieser `exec` Methode im Interpreter jetzt noch einen weiteren Parameter hinzufügen, um das zu umgehen indem wir den Typen explizit mitgeben, dann weichen wir aber noch mehr vom Paper ab.
+Wir würden vorschlagen, doch mit der Version weiterzumachen, die wir vor dem Meeting hatten, welche im `MsgType` selbst noch den Wert speichert und nicht nur den Typen. Die liegt aktuell noch auf dem Main Branch, falls du dir das nochmal anschauen willst.
+
 ### inductive SessionType
 Das mussten wir von MsgType ... auf (Int → MsgType) ändern wegen dem Fehler, den wir auf Discord besprochen haben
 ````lean

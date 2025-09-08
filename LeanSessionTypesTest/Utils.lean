@@ -1,28 +1,13 @@
 import LeanSessionTypes.BasicTypes
 import LeanSessionTypes.ChannelAPI
 import LeanSessionTypes.Interpreter
+import LeanSessionTypes.Duality
 
 open SessionType
 open MsgType
 open Cmd
 
 namespace Utils
-
-/--
-An empty default `ApplicationState Int`.
-
-`appStateDefault` creates an application state without any set variables.
-It can be used for programs that do not require initial variables.
-
-### Example
-
-```lean
-def myState := Utils.appStateDefault
-```
--/
-def appStateDefault : ApplicationState Int := mkApplicationState Int [
-
-]
 
 /--
 Runs two session type programs that communicate on the same channel.
@@ -40,15 +25,12 @@ The initial application states are set to `state1` and `state2`, respectively.
 #eval Utils.runBothParallel NegationExample.negationServer NegationExample.negationClient Utils.appStateDefault appStateNegationClient
 ```
 -/
-
-def runBothParallel {n1 n2 : Nat} {A1 A2 : Type} {S1 : SessionType n1} {S2 : SessionType n2}
-  (cmd1 : Cmd A1 n1 S1) (cmd2 : Cmd A2 n2 S2) (stack1: CmdStack n1 A1) (stack2: CmdStack n2 A2) (state1: A1) (state2: A2): IO Unit := do
+def runBothParallel (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) /-(isdual: dual cmd1 cmd2)-/ (state1: A1) (state2: A2): IO Unit := do
   IO.println "Creating channel"
-  let channel ← primAccept
+  let channel ← channelAPI.primAccept
 
-  IO.println "Starting commands"
-  let task1 ← IO.asTask (exec cmd1 stack1 state1 channel)
-  let task2 ← IO.asTask (exec cmd2 stack2 state2 channel)
+  let task1 ← IO.asTask (exec cmd1 state1 channelAPI (channel := channel))
+  let task2 ← IO.asTask (exec cmd2 state2 channelAPI (channel := channel))
 
 
   IO.println "Waiting for commands to finish"
@@ -57,6 +39,10 @@ def runBothParallel {n1 n2 : Nat} {A1 A2 : Type} {S1 : SessionType n1} {S2 : Ses
 
   IO.println s!"Finished"
 
-
+-- verwendet in Programmen mit ints floats im ApplicationState
 
 end Utils
+
+structure MyStruct where
+  intSection : List Int
+  floatSection : List Float

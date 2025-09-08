@@ -17,25 +17,31 @@ open Cmd
 -- n von cmd und SessionType entkoppeln?
 def exec {A : Type} {n : Nat} {S : SessionType n} (cmd : Cmd A n S) (cmdStack: CmdStack n A) (applicationState : A) (channel : Channel MsgType) : IO ((CmdCont A) ⊕ A) := do
   match cmd with
-  | CLOSE => do
-    primClose channel
-    pure (.inr applicationState)
-  | (SEND getMsgFromState nextCommand) => do
-      let (applicationState, message) := getMsgFromState applicationState
-      primSend channel message
-      exec nextCommand cmdStack applicationState channel
-  | (RECV putMsgToState nextCommand) => do
-      let message ← primRecv channel
-      let applicationState := putMsgToState message applicationState
-      exec nextCommand cmdStack applicationState channel
-  | (SELECT i nextCommand) => do
-      primSend channel (MsgType.INT i.val)
-      exec nextCommand cmdStack applicationState channel
-  | (CHOICE k proof1 cont) => do
-      let msg ← primRecv channel
-      --let test := MsgType.denoteMsgType msg
-      let num := match msg with
-      | Int => (denoteMsgType msg).natAbs
+    | Cmd.CLOSE => do
+      pure applicationState
+
+    | (Cmd.SEND getMsgFromState nextCommand (T:=T)) => do
+        let (applicationState, message) := getMsgFromState applicationState -- maps A -> A x MsgType
+        channelAPI.primSend message channel
+        exec nextCommand applicationState channelAPI (channel := channel)
+
+    | (Cmd.RECV putMsgToState nextCommand (T:=T)) => do
+        let message ← channelAPI.primRecv channel
+        let applicationState := putMsgToState message applicationState -- maps MsgType x A -> A
+        exec nextCommand applicationState channelAPI (channel := channel)
+    | (Cmd.SELECT i nextCommand) => do -- i is a branch index, nextCommand is the command for branch i
+        channelAPI.primSend (toMsgTypeInt i) channel -- sends the branch label -- TODO: stimmt das so?
+        exec nextCommand applicationState channelAPI (channel := channel) -- executes branch i
+    | (Cmd.DSELECT getl getNextCommand) => do
+        let (applicationState, label) := getl applicationState -- getl takes ApplicationState nimmt and returns the application state and the branch label
+        channelAPI.primSend (toMsgTypeInt label) channel -- sends the branch label
+        let nextCommand := getNextCommand label -- getNextCommand returns the command for the branch with index label
+        exec nextCommand applicationState channelAPI (channel := channel) -- executes branch i
+    | (Cmd.CHOICE k proof1 cont) => do
+        let msg ← channelAPI.primRecv channel
+        --let test := MsgType.denoteMsgType msg
+        let num := match msg with
+        | Int => (fromMsgTypeIntToInt msg).natAbs
 
       -- TODO: vielleicht kann man das hier noch schöner machen
       -- k ist jetzt garantiert > 0 durch {h : 0 < k} im Constructor

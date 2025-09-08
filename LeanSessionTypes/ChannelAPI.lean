@@ -1,36 +1,91 @@
 import Std.Sync.Channel
 import LeanSessionTypes.BasicTypes
-
-structure Channel (ct : Type) where
-  ch : Std.CloseableChannel ct
-
--- Akzeptiere eine neue Verbindung (hier als Platzhalter, da Lean keine echten Sockets hat)
-def primAccept : IO (Channel MsgType) := do
-  let ch ← Std.CloseableChannel.new (some 0)
-  pure { ch := ch }
-
--- Schließe einen Channel
-def primClose (ch : Channel MsgType) : IO Unit := do
-  try
-    ch.ch.close
-    IO.println "Channel closed"
-  catch _ =>
-    IO.println "Channel already closed"
+--#check Std.CloseableChannel.Sync
 
 
--- ich glaube, hier fehlt noch der Application State bei primSend und primRecv
-def primSend (ch : Channel MsgType) (msg : MsgType)  : IO Unit := do -- Parameter von Simon (v: m msg)
-  -- Hier wird angenommen, dass msg ein MsgType ist, in der Realität würdest du serialisieren
-  let task ← ch.ch.send msg
-  let _ ← IO.wait task
-  IO.println s!"Sent message: {denoteMsgType msg}"
-  pure ()
+structure Channel where
+  --A:Type -- Verwendung, wenn A kein Parameter sondern ein "Attribut" ist
+  ch : Type
+  primSend {T: MsgType} : T.denoteMsgType -> ch -> IO Unit
+  primRecv {T: MsgType}: ch -> IO T.denoteMsgType
+  primAccept: IO ch
+  primClose: ch -> IO Unit
 
-def primRecv (ch : Channel MsgType) : IO MsgType := do
-  let task ← ch.ch.recv
-  let optMsg ← IO.wait task
-  match optMsg with
-  | some msg =>
-      IO.println s!"Received message: {denoteMsgType msg}"
-      pure msg
-  | none => throw $ IO.userError "Received no message"
+def LeanChannel: Channel := {
+  ch := (Std.CloseableChannel.Sync Int) × (Std.CloseableChannel.Sync Bool) × (Std.CloseableChannel.Sync String) × (Std.CloseableChannel.Sync Float) × (Std.CloseableChannel.Sync CustomType), -- zwei Channels: einen für Int und einen für Bool
+  primSend := fun {T} msg channel => do
+    match T with
+    | MsgType.int => do
+        let (intChannel, _, _, _, _) := channel
+        let _ ← intChannel.send msg
+    | MsgType.bool =>
+        let (_, boolChannel, _, _, _) := channel
+        let _ ← boolChannel.send msg
+    | MsgType.string =>
+        let (_, _, stringChannel, _, _) := channel
+        let _ ← stringChannel.send msg
+    | MsgType.float =>
+        let (_, _, _, floatChannel, _) := channel
+        let _ ← floatChannel.send msg
+    | MsgType.customType =>
+        let (_, _, _, _, customChannel) := channel
+        let _ ← customChannel.send msg
+  primRecv := fun {T} channel => do
+    let (intChannel, boolChannel, stringChannel, floatChannel, customChannel) := channel
+
+    match T with
+    | MsgType.int => do
+      let optMsg ← intChannel.recv
+      match optMsg with
+      | some intVal => do
+        IO.println s!"Received int: {intVal}"
+        pure (intVal)
+      | none => throw $ IO.userError "Int channel closed"
+    | MsgType.bool => do
+      let optMsg ← boolChannel.recv
+      match optMsg with
+      | some boolVal => do
+        IO.println s!"Received bool: {boolVal}"
+        pure (boolVal)
+      | none => throw $ IO.userError "bool channel closed"
+    | MsgType.string => do
+      let optMsg ← stringChannel.recv
+      match optMsg with
+      | some stringVal => do
+        IO.println s!"Received string: {stringVal}"
+        pure (stringVal)
+      | none => throw $ IO.userError "string channel closed"
+    | MsgType.float => do
+      let optMsg ← floatChannel.recv
+      match optMsg with
+      | some floatVal => do
+        IO.println s!"Received float: {floatVal}"
+        pure (floatVal)
+      | none => throw $ IO.userError "float channel closed"
+    | MsgType.customType =>
+        let optMsg ← customChannel.recv
+        match optMsg with
+        | some customVal => do
+          IO.println s!"Received customType"
+          pure (customVal)
+        | none => throw $ IO.userError "customType channel closed"
+
+  primAccept := do
+    let intCh ← Std.CloseableChannel.Sync.new (some 0)
+    let boolCh ← Std.CloseableChannel.Sync.new (some 0)
+    let stringCh ← Std.CloseableChannel.Sync.new (some 0)
+    let floatCh ← Std.CloseableChannel.Sync.new (some 0)
+    let customCh ← Std.CloseableChannel.Sync.new (some 0)
+    pure (intCh, boolCh, stringCh, floatCh, customCh)
+  primClose := fun channel => do
+    let (intChannel, boolChannel, stringChannel, floatChannel, customChannel) := channel
+    try
+      let _ ← intChannel.close
+      let _ ← boolChannel.close
+      let _ ← stringChannel.close
+      let _ ← floatChannel.close
+      let _ ← customChannel.close
+      IO.println "Channels closed"
+    catch _ =>
+      IO.println "Channels already closed"
+}

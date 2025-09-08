@@ -1,4 +1,5 @@
 import LeanSessionTypesTest.Utils
+--import LeanSessionTypes.BasicTypes
 
 open SessionType
 open MsgType
@@ -6,31 +7,34 @@ open Cmd
 
 namespace AdditionExample
 
+def toMsgTypeInt (x : Int) : MsgType.int.denoteMsgType := x
 
 -- Addition-Client: send Int1, send Int2, receive sum, close communication
-def additionClient : Cmd (ApplicationState Int) (Send INT (Send INT (Recv INT Eps))) :=
-  SEND (fun applicationState => (applicationState, toMsgTypeInt applicationState.values["valueX"]!))
-    (SEND (fun applicationState => (applicationState, toMsgTypeInt applicationState.values["valueY"]!))
+def additionClient : Cmd (MyStruct) (Send MsgType.int (Send MsgType.int (Recv MsgType.int Eps))) :=
+  SEND (fun applicationState => (applicationState, applicationState.intSection.head!))
+    (SEND (fun applicationState => (applicationState, toMsgTypeInt (applicationState.intSection.tail!.head!)))
       (RECV (fun msg applicationState =>
-        let applicationState := {applicationState with values := applicationState.values.insert "sum" (denoteMsgType msg)}
-        (applicationState))
+        let applicationState.intSection := msg :: applicationState.intSection
+        ({ applicationState with intSection := msg :: applicationState.intSection }))
       CLOSE))
 
 -- Addition-Server: receive Int1, receive Int2, send sum, close communication
-def additionServer : Cmd (ApplicationState Int) (Recv INT (Recv INT (Send INT Eps))) :=
+def additionServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send MsgType.int Eps))) :=
   RECV (fun msg applicationState =>
-          let applicationState := {applicationState with values := applicationState.values.insert "valueX" (denoteMsgType msg)}
-          (applicationState))
+          --let applicationState.intSection := msg :: applicationState.intSection
+          ({ applicationState with intSection := msg :: applicationState.intSection }))
     (RECV (fun msg applicationState =>
-          let applicationState := {applicationState with values := applicationState.values.insert "valueY" (denoteMsgType msg)}
-          (applicationState))
+          --let applicationState.intSection := msg :: applicationState.intSection
+          ({ applicationState with intSection := msg :: applicationState.intSection }))
       (SEND (fun applicationState =>
-              let x := applicationState.values["valueX"]!
-              let y := applicationState.values["valueY"]!
+              let x := applicationState.intSection.head!
+              let y := applicationState.intSection.tail!.head!
               let sum := x + y
               (applicationState, toMsgTypeInt sum))
         CLOSE))
 
+def appStateAdditionClient : MyStruct := { intSection := [21, 21], floatSection := [] }
 
+def appStateAdditionServer : MyStruct := { intSection := [], floatSection := [] }
 
 end AdditionExample

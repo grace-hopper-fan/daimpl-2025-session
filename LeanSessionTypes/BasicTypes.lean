@@ -7,57 +7,48 @@ import Std.Data.HashMap
   Defines the basic types for communication required by session types
 -/
 
--- Wrapper for the current state of the application
-structure ApplicationState (α : Type) where
-  values : Std.HashMap String α
-  -- all variables of the application sttate, currently we only support string, so the user has to handle wrapping and unwrapping by himself
-
-def mkApplicationState (α : Type) (values: List (String × α)) : ApplicationState (α) :=
-  ApplicationState.mk (
-    values.foldl (init := Std.HashMap.emptyWithCapacity) (fun acc (name, value) => acc.insert name value) -- holds a default of 8 mappings
-  )
-
 -- Supported types for session types
-inductive MsgType
-| INT : Int → MsgType
-| BOOL : Bool → MsgType
-deriving BEq, Repr
+inductive MsgType : Type
+| int : MsgType
+| bool : MsgType
+| string : MsgType
+| float : MsgType
+| customType: MsgType
+deriving Repr
 
--- Mapping from MsgType to Lean types
-def denoteMsgType : MsgType → Int
-| MsgType.INT x    => x
-| MsgType.BOOL b   => if b then 1 else 0
+structure CustomType where
+  a : Int
+  b : Bool
+  c : String
 
--- Helper functions for converting to MsgType
-def toMsgTypeInt (x : Int) : MsgType := MsgType.INT x
-def toMsgTypeBool (b : Bool) : MsgType := MsgType.BOOL b
-
-/--
-  Hilfsfunktion, die den Nachfolger von `n` berechnet.
--/
-def suc (n : Nat) : Nat := n + 1
+-- The bracket function from the paper
+--@[reducible]
+def MsgType.denoteMsgType : MsgType → Type
+| MsgType.int  => Int
+| MsgType.bool => Bool
+| MsgType.string => String
+| MsgType.float => Float
+| MsgType.customType => CustomType
 
 /--
   `n` gibt die Anzahl der Typvariablen im Scope an
 -/
-inductive SessionType : Nat -> Type where
-| Send {n}   : (Int → MsgType) → SessionType n → SessionType n
-| Recv {n}   : (Int → MsgType) → SessionType n → SessionType n
-| Eps {n}    : SessionType n
-| Select {n} : {k : Nat} → (Fin k → SessionType n) → SessionType n
-| Choice {n} : {k : Nat} → (Fin k → SessionType n) → SessionType n
-| Mu {n}     : SessionType (Nat.succ n) → SessionType n -- öffnet einen neuen Scope
-| Var {n}    : Fin n → SessionType n -- Var i referenziert die i-te Typvariable im Scope
-
+inductive SessionType where
+| Send   : MsgType → SessionType → SessionType
+| Recv   : MsgType → SessionType → SessionType
+| Eps    : SessionType
+| Select  : {k : Nat} → (Fin k → SessionType) → SessionType
+| Choice  : {k : Nat} → (Fin k → SessionType) → SessionType
 
 -- Cmd describes a program for a session type that works with a local application state.
-inductive Cmd (A: Type): Nat → SessionType n → Type where -- A is an ApplicationState
-| CLOSE : Cmd A n SessionType.Eps
-| SEND {S : SessionType n} : (A → (A × MsgType)) → Cmd A n S → Cmd A n (SessionType.Send M S)  -- nimmt den application state, extrahiert den  Nachrichtenwert (modifiziert ggf) und schickt das über einen Channel
-| RECV {S : SessionType n} : (MsgType → A → A) → Cmd A n S → Cmd A n (SessionType.Recv T S) -- empfängt Nachricht, speichert Wert in ApplicationState und gibt den neuen ApplicationState zurück
+inductive Cmd (A: Type): SessionType → Type where -- A is an ApplicationState
+| CLOSE : Cmd A SessionType.Eps
+| SEND {T: MsgType} {S : SessionType} : (A → (A × T.denoteMsgType)) → Cmd A S → Cmd A (SessionType.Send T S)  -- nimmt den application state, extrahiert den  Nachrichtenwert (modifiziert ggf) und schickt das über einen Channel
+| RECV {T: MsgType} {S : SessionType} : (T.denoteMsgType → A → A) → Cmd A S → Cmd A (SessionType.Recv T S) -- empfängt Nachricht, speichert Wert in ApplicationState und gibt den neuen ApplicationState zurück
 -- Branching constructs
-| SELECT {k : Nat} {Si : Fin k → SessionType n} : (i : Fin k) → Cmd A n (Si i) → Cmd A n (SessionType.Select Si) -- wählt Branch i und führt entsprechendes Kommando aus
---| DSELECT {k : Nat} {Si : Fin k → SessionType n} : (getl: A → A × Fin k) → ((i : Fin k) → Cmd A n (Si i)) → Cmd A n (SessionType.Select Si) -- select branch i dynamically
+
+| SELECT {k : Nat} {Si : Fin k → SessionType} : (i : Fin k) → Cmd A (Si i) → Cmd A (SessionType.Select Si) -- wählt Branch i und führt entsprechendes Kommando aus
+| DSELECT {k : Nat} {Si : Fin k → SessionType} : (getl: A → A × Fin k) → ((i : Fin k) → Cmd A (Si i)) → Cmd A (SessionType.Select Si) -- select branch i dynamically
 -- TODO: schöner umsetzen, dass k > 0 sein muss
 | CHOICE (k : Nat) (h : 0 < k) {Si : Fin k → SessionType n} : ((i : Fin k) → Cmd A n (Si i)) → Cmd A n (SessionType.Choice Si) -- bietet alle Branches an, andere Seite wählt
 | LOOP {n: Nat} {S : SessionType n.succ} : Cmd A (Nat.succ n) S → Cmd A n (SessionType.Mu S) -- führt ein Kommando solange aus, bis der Client schließt
