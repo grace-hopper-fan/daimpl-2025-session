@@ -1,0 +1,19 @@
+### dynamicbranchingexample
+- mapping von auswahl (Z. 32) auf `Fin 2` direkt (mit modulo oder so), statt umständlich wie bisher
+
+### recursion
+- by rewrite (`by rw`) um zu zeigen dass `opposite i+1` gleich dem `opposite Fin n` → done
+- `by simp`: zeigt die definition des Typs
+- exception monade für's fehler werfen mit `Except`
+- TODO: pop im stil von push verbessern
+
+### Anderes
+- lean learn server: für spiele zum theorem proving lernen
+- Loogle! Seite zum Definitionen suchen
+
+### Read Me
+- einfach read-me in github
+- rekursion
+- größeres Beispiel was auch in der Read-Me durchgegangen sind
+    - einzelne Features mit kleineren Bsp erklären
+
