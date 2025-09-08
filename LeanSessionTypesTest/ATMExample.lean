@@ -1,12 +1,4 @@
 import LeanSessionTypes.BasicTypes
-<<<<<<< HEAD
-import LeanSessionTypes.Interpreter
-
-def customer : Cmd
-
-
-def
-=======
 
 open SessionType
 
@@ -79,4 +71,3 @@ def atm : Cmd (ATMState) (
 -/
 
 end ATMExample
->>>>>>> main
