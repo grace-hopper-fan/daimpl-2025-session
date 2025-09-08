@@ -1,4 +1,4 @@
-import LeanSessionTypesTest.NegationExample
+/-import LeanSessionTypesTest.NegationExample
 import LeanSessionTypesTest.AdditionExample
 import LeanSessionTypesTest.DivisionExample
 import LeanSessionTypesTest.Utils
@@ -60,3 +60,4 @@ def appStateDynamicBranchingClient : MyStruct := { intSection := [8, 2, 1], floa
 def appStateDynamicBranchingServer : MyStruct := { intSection := [], floatSection := [] }
 
 end DynamicBranchingExample
+-/

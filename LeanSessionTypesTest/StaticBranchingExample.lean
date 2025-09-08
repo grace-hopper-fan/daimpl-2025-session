@@ -1,4 +1,4 @@
-import LeanSessionTypesTest.NegationExample
+/-import LeanSessionTypesTest.NegationExample
 import LeanSessionTypesTest.AdditionExample
 import LeanSessionTypesTest.DivisionExample
 import LeanSessionTypesTest.Utils
@@ -58,3 +58,4 @@ def appStateStaticBranchingClient : MyStruct := { intSection := [8, 2], floatSec
 def appStateStaticBranchingServer : MyStruct := { intSection := [], floatSection := [] }
 
 end StaticBranchingExample
+-/

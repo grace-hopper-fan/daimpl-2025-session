@@ -1,4 +1,4 @@
-import LeanSessionTypesTest.Utils
+/-import LeanSessionTypesTest.Utils
 --import LeanSessionTypes.BasicTypes
 
 open SessionType
@@ -35,3 +35,4 @@ def divisionServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send Ms
         CLOSE))
 
 end DivisionExample
+-/

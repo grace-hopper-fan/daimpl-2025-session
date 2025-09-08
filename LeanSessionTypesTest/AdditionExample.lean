@@ -1,4 +1,4 @@
-import LeanSessionTypesTest.Utils
+/-import LeanSessionTypesTest.Utils
 --import LeanSessionTypes.BasicTypes
 
 open SessionType
@@ -38,3 +38,4 @@ def appStateAdditionClient : MyStruct := { intSection := [21, 21], floatSection 
 def appStateAdditionServer : MyStruct := { intSection := [], floatSection := [] }
 
 end AdditionExample
+-/

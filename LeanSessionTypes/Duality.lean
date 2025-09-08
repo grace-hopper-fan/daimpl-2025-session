@@ -8,7 +8,7 @@ open MsgType
   Dualitätsrelation: Zwei Endpunkte eines Kanals müssen duale Protokolle sprechen
 -/
 
-inductive Dual : SessionType -> SessionType -> Prop
+inductive Dual : SessionType n -> SessionType n -> Prop
 | send_recv : ∀ {a r s}, Dual (Send a r) (Recv a s) → Dual (Recv a s) (Send a r)
 | recv_send : ∀ {a r s}, Dual (Recv a r) (Send a s) → Dual (Send a s) (Recv a r)
 | eps : Dual Eps Eps
@@ -22,12 +22,12 @@ def checkType : MsgType -> MsgType -> Bool
 
 
 mutual
-  def checkAllDual {k : Nat} (r s : Fin k → SessionType) : Bool :=
+  def checkAllDual {k : Nat} (r s : Fin k → SessionType n) : Bool :=
     (List.finRange k).all fun i =>
       checkDual (r i) (s i)
 
   -- Funktion, die prüft, ob zwei Session Types dual sind
-  def checkDual : SessionType -> SessionType -> Bool
+  def checkDual : SessionType n -> SessionType n -> Bool
   | Send T1 r, Recv T2 s => (checkType T1 T2 && checkDual r s)
   | Recv T1 r, Send T2 s => (checkType T1 T2 && checkDual r s)
   | Eps, Eps => true

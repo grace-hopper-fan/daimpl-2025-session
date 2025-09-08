@@ -1,4 +1,4 @@
-import LeanSessionTypes.BasicTypes
+/-import LeanSessionTypes.BasicTypes
 
 open SessionType
 
@@ -71,3 +71,4 @@ def atm : Cmd (ATMState) (
 -/
 
 end ATMExample
+-/

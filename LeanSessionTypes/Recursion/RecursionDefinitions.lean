@@ -35,5 +35,8 @@ def Fin.opposite (i : Fin n) : Fin n :=
 def CmdStack (n : Nat) (A : Type) : Type :=
   (i : Fin (n)) → Σ S : SessionType i.opposite, Cmd A i.opposite S
 
+def defaultCmdStack {n : Nat} {A : Type} : CmdStack n A :=
+  fun i => ⟨(SessionType.Eps : SessionType i.opposite), (Cmd.CLOSE : Cmd A i.opposite SessionType.Eps)⟩
+
 def CmdCont (A : Type) : Type :=
   Σ n : Nat, CmdStack (n + 1) A × A

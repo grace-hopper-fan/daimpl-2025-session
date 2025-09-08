@@ -1,4 +1,4 @@
-import LeanSessionTypesTest.Utils
+/-import LeanSessionTypesTest.Utils
 --import LeanSessionTypes.BasicTypes
 
 set_option linter.unusedVariables false
@@ -34,3 +34,4 @@ def appStateCustomTypeClient : CustomType := {a := 5, b := false, c := "hello"}
 def appStateCustomTypeServer : CustomType := {a := 0, b := true, c := "world"}
 
 end CustomTypeExample
+-/

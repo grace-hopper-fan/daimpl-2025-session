@@ -25,12 +25,21 @@ The initial application states are set to `state1` and `state2`, respectively.
 #eval Utils.runBothParallel NegationExample.negationServer NegationExample.negationClient Utils.appStateDefault appStateNegationClient
 ```
 -/
-def runBothParallel (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) /-(isdual: dual cmd1 cmd2)-/ (state1: A1) (state2: A2): IO Unit := do
+def runBothParallel {S1: SessionType n1} {S2: SessionType n2}
+  (channelAPI : Channel)
+  (cmd1 : Cmd A1 n1 S1)
+  (cmd2 : Cmd A2 n2 S2) /-(isdual: dual cmd1 cmd2)-/
+  (stack1: CmdStack n1 A1)
+  (stack2: CmdStack n2 A2)
+  (state1: A1)
+  (state2: A2)
+  : IO Unit := do
+
   IO.println "Creating channel"
   let channel ← channelAPI.primAccept
 
-  let task1 ← IO.asTask (exec cmd1 state1 channelAPI (channel := channel))
-  let task2 ← IO.asTask (exec cmd2 state2 channelAPI (channel := channel))
+  let task1 ← IO.asTask (exec cmd1 stack1 state1 channelAPI (channel := channel))
+  let task2 ← IO.asTask (exec cmd2 stack2 state2 channelAPI (channel := channel))
 
 
   IO.println "Waiting for commands to finish"

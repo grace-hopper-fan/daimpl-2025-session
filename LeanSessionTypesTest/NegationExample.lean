@@ -10,8 +10,15 @@ namespace NegationExample
 
 def toMsgTypeInt (x : Int) : MsgType.int.denoteMsgType := x
 
+
+-- das musste als Workaround her, er sonst nicht erkannt hat, dass Eps ein SessionType 0 ist
+-- das hier funktioniert nicht und wir wissen auch nicht, wie wir LEAN sonst sagen können, dass Eps ein SessionType 0 ist
+-- def negationClient : Cmd Int 0 (Send MsgType.int (Recv MsgType.int (Eps))) :=
+--def eps0 : SessionType 0 := Eps
+
+
 -- negation client: send Int, receive -x, close
-def negationClient : Cmd (Int) (Send MsgType.int (Recv MsgType.int Eps)) :=
+def negationClient : Cmd Int 0 (Send MsgType.int (Recv MsgType.int (eps0))) :=
   SEND (fun applicationState => (applicationState, toMsgTypeInt applicationState))
     (RECV (fun msg applicationState =>
       let applicationState := msg
@@ -20,7 +27,7 @@ def negationClient : Cmd (Int) (Send MsgType.int (Recv MsgType.int Eps)) :=
 
 
 -- negation server: receive Int, send -x, close
-def negationServer : Cmd (Int) (Recv MsgType.int (Send MsgType.int Eps)) :=
+def negationServer : Cmd (Int) 0 (Recv MsgType.int (Send MsgType.int (eps0))) :=
   RECV (fun msg applicationState =>
     let applicationState := msg
     applicationState
@@ -37,7 +44,7 @@ def appStateNegationServer : Int := 0
 
 
 -- negation client: send Int, receive -x, close
-def negationClientForLists : Cmd (MyStruct) (Send MsgType.int (Recv MsgType.int Eps)) :=
+def negationClientForLists : Cmd (MyStruct) 0 (Send MsgType.int (Recv MsgType.int (eps0))) :=
   SEND (fun applicationState => (applicationState, applicationState.intSection.head!))
     (RECV (fun msg applicationState =>
       let applicationState.intSection := msg :: applicationState.intSection
@@ -46,7 +53,7 @@ def negationClientForLists : Cmd (MyStruct) (Send MsgType.int (Recv MsgType.int 
 
 
 -- negation server: receive Int, send -x, close
-def negationServerForLists : Cmd (MyStruct) (Recv MsgType.int (Send MsgType.int Eps)) :=
+def negationServerForLists : Cmd (MyStruct) 0 (Recv MsgType.int (Send MsgType.int (eps0))) :=
   RECV (fun msg applicationState =>
     let applicationState.intSection := msg :: applicationState.intSection
     (applicationState)

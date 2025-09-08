@@ -1,4 +1,4 @@
-import LeanSessionTypesTest.Utils
+/-import LeanSessionTypesTest.Utils
 
 open SessionType
 open MsgType
@@ -75,4 +75,6 @@ def running-sum-client : Cmd 0 (ApplicationState Int) manyUnarypClient :=
       )
 
 
+
 end RecursionExample
+-/
