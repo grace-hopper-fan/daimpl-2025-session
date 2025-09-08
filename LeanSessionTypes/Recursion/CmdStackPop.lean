@@ -35,7 +35,7 @@ def pop {A : Type} {n : Nat} (stack : CmdStack (n + 1) A) (i : Fin (n + 1)) : Cm
     omega
 
   -- Apply the popMany operation with proper type conversion
-  have stack_converted : CmdStack (target_size + entries_to_remove) A := by
+  let stack_converted : CmdStack (target_size + entries_to_remove) A := by
     rw [h_eq]
     exact stack
   popMany entries_to_remove stack_converted

@@ -33,7 +33,7 @@ def Fin.opposite (i : Fin n) : Fin n :=
   ⟨n - 1 - i, by omega⟩
 
 def CmdStack (n : Nat) (A : Type) : Type :=
-  (i : Fin n) → Σ S : SessionType i.opposite, Cmd A i.opposite S
+  (i : Fin (n)) → Σ S : SessionType i.opposite, Cmd A i.opposite S
 
 def CmdCont (A : Type) : Type :=
   Σ n : Nat, CmdStack (n + 1) A × A

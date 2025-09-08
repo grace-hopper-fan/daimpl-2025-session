@@ -42,13 +42,13 @@ The initial application states are set to `state1` and `state2`, respectively.
 -/
 
 def runBothParallel {n1 n2 : Nat} {A1 A2 : Type} {S1 : SessionType n1} {S2 : SessionType n2}
-  (cmd1 : Cmd A1 n1 S1) (cmd2 : Cmd A2 n2 S2) (state1: A1) (state2: A2): IO Unit := do
+  (cmd1 : Cmd A1 n1 S1) (cmd2 : Cmd A2 n2 S2) (stack1: CmdStack n1 A1) (stack2: CmdStack n2 A2) (state1: A1) (state2: A2): IO Unit := do
   IO.println "Creating channel"
   let channel ← primAccept
 
   IO.println "Starting commands"
-  let task1 ← IO.asTask (exec cmd1 state1 channel)
-  let task2 ← IO.asTask (exec cmd2 state2 channel)
+  let task1 ← IO.asTask (exec cmd1 stack1 state1 channel)
+  let task2 ← IO.asTask (exec cmd2 stack2 state2 channel)
 
 
   IO.println "Waiting for commands to finish"

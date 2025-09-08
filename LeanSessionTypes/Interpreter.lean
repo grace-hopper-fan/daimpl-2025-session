@@ -31,6 +31,20 @@ def exec {A : Type} {n : Nat} {S : SessionType n} (cmd : Cmd A n S) (cmdStack: C
   | (SELECT i nextCommand) => do
       primSend channel (MsgType.INT i.val)
       exec nextCommand cmdStack applicationState channel
+  | (CHOICE k proof1 cont) => do
+      let msg ← primRecv channel
+      --let test := MsgType.denoteMsgType msg
+      let num := match msg with
+      | Int => (denoteMsgType msg).natAbs
+
+      -- TODO: vielleicht kann man das hier noch schöner machen
+      -- k ist jetzt garantiert > 0 durch {h : 0 < k} im Constructor
+      let label : Fin k := if proof2 : num < k then
+        ⟨num, proof2⟩
+      else
+        ⟨0, by apply proof1⟩  -- Wir können den Beweis h : 0 < k direkt verwenden
+
+      exec (cont label) cmdStack applicationState channel
   | (LOOP nextCommand) => do
       exec nextCommand (push cmdStack cmd) applicationState channel
   | (UNROLL loopBody nextCommand) => do
@@ -38,8 +52,8 @@ def exec {A : Type} {n : Nat} {S : SessionType n} (cmd : Cmd A n S) (cmdStack: C
   | (CONTINUE i) => do
       -- Dieser Fall existiert nur wenn n > 0
       match n with
-      | 0 => -- Dieser Fall sollte nie auftreten, da CONTINUE für n=0 nicht konstruierbar ist
-        panic! "CONTINUE with n=0 should be impossible"
+      --| 0 => -- Dieser Fall sollte nie auftreten, da CONTINUE für n=0 nicht konstruierbar ist
+      --  panic! "shouldn't be possible"
       | Nat.succ k => do
         let poppedStack := pop cmdStack i
         let newStackSize := toN (opposite i)

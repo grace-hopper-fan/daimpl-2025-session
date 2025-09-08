@@ -19,6 +19,10 @@ structure Test where
   name : String
   action : IO Unit
 
+/-- CmdStacks für die Tests -/
+private def cmdStackRecursionClient : CmdStack 0 (ApplicationState Int) := CmdStack
+private def cmdStackRecursionServer : CmdStack 0 (ApplicationState Int) := CmdStack
+
 /--
 -- Appplication states for the tests
 -/
@@ -61,7 +65,7 @@ def allTests : List Test :=
     },-/
     {
       name := "recursion",
-      action := Utils.runBothParallel (RecursionExample.addupCommand (CONTINUE (0 : Fin 1))) RecursionExample.runningSumCommand appStateAdditionClient appStateAdditionClient
+      action := Utils.runBothParallel (RecursionExample.addupCommand (CONTINUE (0 : Fin 1))) RecursionExample.runningSumCommand cmdStackRecursionClient cmdStackRecursionServer appStateAdditionClient appStateAdditionClient
     }
     /- {
       name := "staticBranching",
