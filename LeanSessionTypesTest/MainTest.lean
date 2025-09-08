@@ -6,6 +6,7 @@ import LeanSessionTypesTest.StaticBranchingExample
 import LeanSessionTypesTest.DynamicBranchingExample
 import LeanSessionTypesTest.CustomTypeExample
 import LeanSessionTypesTest.ATMExample
+import LeanSessionTypesTest.TypicalErrors
 
 /--
 # Test
@@ -23,27 +24,36 @@ All test cases that can be executed
 def allTests : List Test :=
   [ {
       name := "negation",
-      action := Utils.runBothParallel LeanChannel NegationExample.negationServer NegationExample.negationClient NegationExample.appStateNegationServer NegationExample.appStateNegationClient
+      action := Utils.runBothParallelIfDual LeanChannel NegationExample.negationServer NegationExample.negationClient NegationExample.appStateNegationServer NegationExample.appStateNegationClient
     },
     {
       name := "addition",
-      action := Utils.runBothParallel LeanChannel AdditionExample.additionServer AdditionExample.additionClient AdditionExample.appStateAdditionServer AdditionExample.appStateAdditionClient
+      action := Utils.runBothParallelIfDual LeanChannel AdditionExample.additionServer AdditionExample.additionClient AdditionExample.appStateAdditionServer AdditionExample.appStateAdditionClient
     },
     {
       name := "staticBranching",
-      action := Utils.runBothParallel LeanChannel StaticBranchingExample.staticArithmeticServer StaticBranchingExample.arithmeticClientOpt0 StaticBranchingExample.appStateStaticBranchingServer StaticBranchingExample.appStateStaticBranchingClient
+      action := Utils.runBothParallelIfDual LeanChannel StaticBranchingExample.staticArithmeticServer StaticBranchingExample.arithmeticClientOpt0 StaticBranchingExample.appStateStaticBranchingServer StaticBranchingExample.appStateStaticBranchingClient
     },
     {
       name := "staticBranchingOpt1",
-      action := Utils.runBothParallel LeanChannel StaticBranchingExample.staticArithmeticServer StaticBranchingExample.arithmeticClientOpt1 StaticBranchingExample.appStateStaticBranchingServer StaticBranchingExample.appStateStaticBranchingClient
+      action := Utils.runBothParallelIfDual LeanChannel StaticBranchingExample.staticArithmeticServer StaticBranchingExample.arithmeticClientOpt1 StaticBranchingExample.appStateStaticBranchingServer StaticBranchingExample.appStateStaticBranchingClient
     },
     {
       name := "dynamicBranching",
-      action := Utils.runBothParallel LeanChannel DynamicBranchingExample.dynamicArithmeticServer DynamicBranchingExample.arithmeticClient DynamicBranchingExample.appStateDynamicBranchingServer DynamicBranchingExample.appStateDynamicBranchingClient
+      action := Utils.runBothParallelIfDual LeanChannel DynamicBranchingExample.dynamicArithmeticServer DynamicBranchingExample.arithmeticClient DynamicBranchingExample.appStateDynamicBranchingServer DynamicBranchingExample.appStateDynamicBranchingClient
     },
     {
       name := "customtype",
-      action := Utils.runBothParallel LeanChannel CustomTypeExample.customServer CustomTypeExample.customClient CustomTypeExample.appStateCustomTypeServer CustomTypeExample.appStateCustomTypeClient
+      action := Utils.runBothParallelIfDual LeanChannel CustomTypeExample.customServer CustomTypeExample.customClient CustomTypeExample.appStateCustomTypeServer CustomTypeExample.appStateCustomTypeClient
+    },
+    {
+      name := "typicalErrors"
+      action := Utils.runBothParallelIfDual
+        LeanChannel
+        TypicalErrors.notDualServer
+        TypicalErrors.notDualClient
+        TypicalErrors.appStateNotDualClient
+        TypicalErrors.appStateNotDualServer
     }
     /-
     {

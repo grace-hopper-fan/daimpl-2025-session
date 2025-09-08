@@ -11,6 +11,7 @@ namespace Utils
 
 /--
 Runs two session type programs that communicate on the same channel.
+The programs must be dual (e.g., Send <-> Recv) to each other.
 
 `runBothParallel` takes two programs (e.g.. client and server) and executes them concurrently by starting two tasks.
 The initial application states are set to `state1` and `state2`, respectively.
@@ -25,7 +26,9 @@ The initial application states are set to `state1` and `state2`, respectively.
 #eval Utils.runBothParallel NegationExample.negationServer NegationExample.negationClient Utils.appStateDefault appStateNegationClient
 ```
 -/
-def runBothParallel (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) /-(isdual: dual cmd1 cmd2)-/ (state1: A1) (state2: A2): IO Unit := do
+private def runBothParallel (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) (state1: A1) (state2: A2): IO Unit := do
+
+
   IO.println "Creating channel"
   let channel ← channelAPI.primAccept
 
@@ -38,6 +41,13 @@ def runBothParallel (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2)
   IO.println s!"Finished"
 
 -- verwendet in Programmen mit ints floats im ApplicationState
+
+def runBothParallelIfDual (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) (state1: A1) (state2: A2): IO Unit :=
+  if checkDual S1 S2 then
+    runBothParallel channelAPI cmd1 cmd2 state1 state2
+  else
+    IO.println "Session types are not dual! Aborting."
+
 
 end Utils
 

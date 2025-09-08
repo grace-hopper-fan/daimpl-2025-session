@@ -48,6 +48,7 @@ inductive Cmd (A: Type): SessionType → Type where -- A is an ApplicationState
 | RECV {T: MsgType} {S : SessionType} : (T.denoteMsgType → A → A) → Cmd A S → Cmd A (SessionType.Recv T S) -- empfängt Nachricht, speichert Wert in ApplicationState und gibt den neuen ApplicationState zurück
 -- Branching constructs
 
+-- TODO: sollte k nicht ein expliziter Parameter sein?
 | SELECT {k : Nat} {Si : Fin k → SessionType} : (i : Fin k) → Cmd A (Si i) → Cmd A (SessionType.Select Si) -- wählt Branch i und führt entsprechendes Kommando aus
 | DSELECT {k : Nat} {Si : Fin k → SessionType} : (getl: A → A × Fin k) → ((i : Fin k) → Cmd A (Si i)) → Cmd A (SessionType.Select Si) -- select branch i dynamically
 -- TODO: schöner umsetzen, dass k > 0 sein muss

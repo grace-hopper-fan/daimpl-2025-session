@@ -21,28 +21,49 @@ def checkType : MsgType -> MsgType -> Bool
 | _, _ => false
 
 
-mutual
-  def checkAllDual {k : Nat} (r s : Fin k → SessionType) : Bool :=
-    (List.finRange k).all fun i =>
-      checkDual (r i) (s i)
 
-  -- Funktion, die prüft, ob zwei Session Types dual sind
-  def checkDual : SessionType -> SessionType -> Bool
-  | Send T1 r, Recv T2 s => (checkType T1 T2 && checkDual r s)
-  | Recv T1 r, Send T2 s => (checkType T1 T2 && checkDual r s)
-  | Eps, Eps => true
-  --| Select r, Choice s => checkAllDual r s
-  --| Choice r, Select s => checkAllDual r s
-  | _, _ => false
-end
-/-!
+  --partial def checkAllDual {k : Nat} (r s : Fin k → SessionType) : Bool :=
+    --if k > 0 then (List.finRange k).all fun i => checkDual (r i) (s i)
+      --else false
+
+  def getk {k : Nat} (r: Fin k → SessionType) : Nat := k
+
+  def allBranchPairs {k : Nat} (r s : Fin k → SessionType) : List (SessionType × SessionType) :=
+  (List.finRange k).map fun i => (r i, s i)
+
+  --def allPairsDual {k : Nat} (r s : Fin k → SessionType) : Bool :=
+  --(allBranchPairs r s).all (fun (p : SessionType × SessionType) => checkDual p.1 p.2)
+
+  -- Funktion, die überprüft, ob zwei Session Types dual zueinander sind
+
+  mutual
+    def checkDual : SessionType -> SessionType -> Bool
+    | Send T1 r, Recv T2 s => (checkType T1 T2 && checkDual r s)
+    | Recv T1 r, Send T2 s => (checkType T1 T2 && checkDual r s)
+    | Eps, Eps => true
+    | Select r, Choice s =>
+        let k1 := getk r
+        let k2 := getk s
+
+        false --checkAllDual r s
+    | Choice r, Select s => false -- checkAllDual r s
+    | _, _ => false
+
+    def checkAllDual {k : Nat} (r s : Fin k → SessionType) : Bool :=
+      (List.finRange k).all fun i =>
+        checkDual (r i) (s i)
+  end
+
+
+
 -- Funktion, die den dualen Session Type zu einem gegebenen Session Type generiert
-def generateDual : SessionType → SessionType
+/-def generateDual : SessionType → SessionType
 | Send a r   => Recv a (generateDual r)
 | Recv a r   => Send a (generateDual r)
 | Eps        => Eps
-| Choice r s => Offer (generateDual r) (generateDual s)
-| Offer r s  => Choice (generateDual r) (generateDual s)
+| Choice r   => Select (fun i => generateDual (r i))
+| Select s   => Choice (fun i => generateDual (s i))
+-/
 
 
 
@@ -65,5 +86,4 @@ instance dual_rec {r s} [Dual r s] : Dual (Rec r) (Rec s) := ⟨⟩
 
 -- asserts that for any variable v, the session type variable Var v is self-dual (Dual (Var v) (Var v)
 instance dual_var {v} : Dual (Var v) (Var v) := ⟨⟩
--/
 -/
