@@ -30,11 +30,16 @@ lake exe test negation addition
 Some examples of common errors can be found in file [TypicalErrors.lean](LeanSessionTypes/TypicalErrors.lean).
 
 1. SessionTypes are not dual
+    The following examples all use the same client, which itself is a correctly implemented program.
+    Its counterpart, the server programs, however, show some of errors which one might encounter, when definig session type programs without taking care of duality.
 
-    1. Operations of server and client do not match
+    1. Commands of server and client do not match
         This example is a variation of the addition example, but instead of sending the final result to the client, the server expects to recieve the last message as well.
         This behavior would obviously lead to a deadlock, so it must be declined by the duality checks before trying to evaluate the implementation of the commands.
      
     2. Type mismatch between Server and Client
+
+    3. Number of branches mismatch between Server and Client
+        To guarantee duality of two session type programms it must be ensured that both have the same commands declared.
 
 2. Implementation of the SessionType does not fit to its definition

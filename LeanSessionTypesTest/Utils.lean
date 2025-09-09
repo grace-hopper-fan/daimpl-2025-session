@@ -47,7 +47,7 @@ def runBothParallelIfDual (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cmd 
   if isDual then
     runBothParallel channelAPI cmd1 cmd2 state1 state2
   else
-    IO.println "Session types are not dual! Aborting."
+    IO.eprintln "Session types are not dual! Aborting."
 
 
 end Utils

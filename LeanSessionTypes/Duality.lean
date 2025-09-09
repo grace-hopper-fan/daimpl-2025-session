@@ -3,7 +3,7 @@ import LeanSessionTypes.BasicTypes
 open SessionType
 open MsgType
 
-
+/- Todo: Equality-Check über MsgType? -/
 def checkType : MsgType -> MsgType -> Bool
 | MsgType.int, MsgType.int => true
 | MsgType.bool, MsgType.bool => true
@@ -15,7 +15,7 @@ def checkType : MsgType -> MsgType -> Bool
 def getk {k : Nat} (r: Fin k → SessionType) : Nat := k
 
 def printDualError (msg : String) : IO Unit :=
-  IO.println s!"[Duality Error] {msg}"
+  IO.eprintln s!"[Duality Error] {msg}"
 
 mutual
   def checkDual : SessionType → SessionType → IO Bool
