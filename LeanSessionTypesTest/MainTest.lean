@@ -84,12 +84,11 @@ def allTests : List Test :=
         TypicalErrors.notDualClient
         TypicalErrors.appStateNotDualClient
         TypicalErrors.appStateNotDualServer
-    }
-    /-
+    },
     {
       name := "atm",
-      action := Utils.runBothParallel LeanChannel ATMExample.atm ATMExample.customer ATMExample.atmState ATMExample.customerState
-    }-/
+      action := Utils.runBothParallelIfDual LeanChannel ATMExample.atm ATMExample.customer ATMExample.atmState ATMExample.customerState
+    }
   ]
 
 /--

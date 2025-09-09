@@ -12,7 +12,8 @@ Finally, both sides close the communication
 
 namespace ATMExample
 
--- TODO use customType
+def toMsgTypeInt (x : Int) : MsgType.int.denoteMsgType := x
+
 
 structure CustomerState where
   pin : Int
@@ -51,7 +52,6 @@ def customer : Cmd (CustomerState) (
       (customerState)
   ) (Cmd.CLOSE)))
 
-/-
 def atm : Cmd (ATMState) (
   Recv MsgType.int (
     Recv MsgType.int (
@@ -67,7 +67,6 @@ def atm : Cmd (ATMState) (
       atmState
   ) (Cmd.SEND (
     fun _ => (atmState, atmState.balance)
-  (Cmd.CLOSE))))
--/
+  ) (Cmd.CLOSE)))
 
 end ATMExample
