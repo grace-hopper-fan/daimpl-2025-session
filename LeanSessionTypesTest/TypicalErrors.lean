@@ -11,7 +11,7 @@ namespace TypicalErrors
 
 def appStateNotDualClient : MyStruct := { intSection := [21, 21], floatSection := [] }
 
-def appStateNotDualServer : MyStruct := { intSection := [], floatSection := [] }
+def appStateNotDualServer : MyStruct := { intSection := [0, 0], floatSection := [] }
 
 
 /- ------------------------------------------------------------------------------------------------------

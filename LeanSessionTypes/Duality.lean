@@ -12,7 +12,7 @@ def checkType : MsgType -> MsgType -> Bool
 | MsgType.customType, MsgType.customType => true
 | _, _ => false
 
-def getk {k : Nat} (r: Fin k → SessionType) : Nat := k
+def getk {k : Nat} : Nat := k
 
 def printDualError (msg : String) : IO Unit :=
   IO.eprintln s!"[Duality Error] {msg}"
@@ -33,8 +33,8 @@ mutual
     | SessionType.Eps, SessionType.Eps => pure true
     | SessionType.Select r, SessionType.Choice s =>
         -- mit k als explizitem Parameter würde es auch funktionieren, dann kann man das einfach im Pattern Match abgreifen
-        let kr := getk r
-        let ks := getk s
+        let kr := getk
+        let ks := getk
         if h : kr = ks then
           let hFin : Fin kr = Fin ks := by rw [h] -- wir machen aus h einen Typbeweis und casten mit dem Wissen
           (List.finRange kr).allM fun i =>
@@ -42,8 +42,8 @@ mutual
         else
           printDualError s!"Select/Choice number of branches not matching: `{kr}` vs `{ks}`" *> pure false
     | SessionType.Choice r, SessionType.Select s =>
-        let kr := getk r
-        let ks := getk s
+        let kr := getk
+        let ks := getk
         if h : kr = ks then
           let hFin : Fin kr = Fin ks := by rw [h]
           (List.finRange kr).allM fun i => checkDual (r i) (s (Eq.mp hFin i))

@@ -23,7 +23,8 @@ structure CustomerState where
 deriving Repr
 
 def CustomerState.ToString := fun (state : CustomerState) =>
-  s!"CustomerState(pin: {state.pin}, desiredAmount: {state.desiredAmount}, cash: {state.cash}, choice: {state.choice})"
+  let choiceStr := if state.choice == ⟨0, by omega⟩ then "withdraw" else "deposit"
+  s!"CustomerState(pin: {state.pin}, desiredAmount: {state.desiredAmount}, cash: {state.cash}, choice: {choiceStr})"
 
 structure ATMState where
   validPin : Int
@@ -36,10 +37,10 @@ def ATMState.ToString := fun (state : ATMState) =>
 
 def customerState : CustomerState := {
   pin := 1234,
-  desiredAmount := 300,
+  desiredAmount := 30,
   cash := 0,
   -- Customer selects the desired operation (0: withdraw, 1: deposit)
-  choice := ⟨1, by omega⟩
+  choice := ⟨0, by omega⟩
 }
 
 def atmState : ATMState := {
@@ -158,7 +159,8 @@ def atm : Cmd (ATMState) (
             fun input atmState =>
               let amountRequested : Int := input
               dbg_trace s!"[ATM] Received deposit amount: {amountRequested}"
-              ({ atmState with requestedAmount := amountRequested })
+              let newBalance := atmState.balance + amountRequested
+              ({ atmState with balance := newBalance })
           ) (Cmd.CLOSE))
         )
       )
