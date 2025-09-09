@@ -22,9 +22,10 @@ structure CustomerState where
   choice : Fin 2
 deriving Repr
 
-def CustomerState.ToString := fun (state : CustomerState) =>
-  let choiceStr := if state.choice == ⟨0, by omega⟩ then "withdraw" else "deposit"
-  s!"CustomerState(pin: {state.pin}, desiredAmount: {state.desiredAmount}, cash: {state.cash}, choice: {choiceStr})"
+instance : ToString CustomerState where
+  toString state :=
+    let choiceStr := if state.choice == ⟨0, by omega⟩ then "withdraw" else "deposit"
+    s!"CustomerState(pin: {state.pin}, desiredAmount: {state.desiredAmount}, cash: {state.cash}, choice: {choiceStr})"
 
 structure ATMState where
   validPin : Int
@@ -32,8 +33,9 @@ structure ATMState where
   requestedAmount : Int
   receivedPin : Int
 
-def ATMState.ToString := fun (state : ATMState) =>
-  s!"ATMState(validPin: {state.validPin}, balance: {state.balance}, requestedAmount: {state.requestedAmount}, receivedPin: {state.receivedPin})"
+instance : ToString ATMState where
+  toString state :=
+    s!"ATMState(validPin: {state.validPin}, balance: {state.balance}, requestedAmount: {state.requestedAmount}, receivedPin: {state.receivedPin})"
 
 def customerState : CustomerState := {
   pin := 1234,
@@ -98,7 +100,7 @@ def customer : Cmd (CustomerState) (
         )
       )
     | ⟨1, _⟩ =>  -- wrong pin branch
-      dbg_trace s!"[Customer] Wrong PIN entered {CustomerState.ToString customerState}"
+      dbg_trace s!"[Customer] Wrong PIN entered {customerState}"
       Cmd.CLOSE
   )
 )
@@ -165,7 +167,7 @@ def atm : Cmd (ATMState) (
         )
       )
     | ⟨1, _⟩ =>  -- wrong pin branch
-      dbg_trace s!"[ATM] Wrong PIN entered {ATMState.ToString atmState}"
+      dbg_trace s!"[ATM] Wrong PIN entered {atmState}"
       Cmd.CLOSE
   )
 )

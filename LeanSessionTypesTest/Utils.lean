@@ -3,10 +3,6 @@ import LeanSessionTypes.ChannelAPI
 import LeanSessionTypes.Interpreter
 import LeanSessionTypes.Duality
 
-open SessionType
-open MsgType
-open Cmd
-
 namespace Utils
 
 /--

@@ -1,7 +1,5 @@
 import Std.Sync.Channel
 import LeanSessionTypes.BasicTypes
---#check Std.CloseableChannel.Sync
-
 
 structure Channel where
   --A:Type -- Verwendung, wenn A kein Parameter sondern ein "Attribut" ist
@@ -12,7 +10,7 @@ structure Channel where
   primClose: ch -> IO Unit
 
 def LeanChannel: Channel := {
-  ch := (Std.CloseableChannel.Sync Int) × (Std.CloseableChannel.Sync Bool) × (Std.CloseableChannel.Sync String) × (Std.CloseableChannel.Sync Float) × (Std.CloseableChannel.Sync CustomType), -- zwei Channels: einen für Int und einen für Bool
+  ch := (Std.CloseableChannel.Sync Int) × (Std.CloseableChannel.Sync Bool) × (Std.CloseableChannel.Sync String) × (Std.CloseableChannel.Sync Float) × (Std.CloseableChannel.Sync CustomType), -- Channels for every possible type
   primSend := fun {T} msg channel => do
     match T with
     | MsgType.int => do
@@ -66,7 +64,7 @@ def LeanChannel: Channel := {
         let optMsg ← customChannel.recv
         match optMsg with
         | some customVal => do
-          IO.println s!"Received customType"
+          IO.println s!"Received customType: {customVal}"
           pure (customVal)
         | none => throw $ IO.userError "customType channel closed"
 

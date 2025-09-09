@@ -1,32 +1,20 @@
 import LeanSessionTypesTest.Utils
---import LeanSessionTypes.BasicTypes
-
-set_option linter.unusedVariables false
 
 open SessionType
-open MsgType
 open Cmd
 namespace CustomTypeExample
 
-def toMsgTypeCustomType (x : CustomType) : MsgType.customType.denoteMsgType := x
-
--- negation client: send Int, receive -x, close
 def customClient : Cmd (CustomType) (Send MsgType.customType (Recv MsgType.customType Eps)) :=
-  SEND (fun applicationState => (applicationState, toMsgTypeCustomType applicationState))
+  SEND (fun applicationState => (applicationState, applicationState))
     (RECV (fun msg applicationState =>
-      let applicationState := msg
-      (applicationState))
+      ({applicationState with a := msg.a}))
     CLOSE)  -- Empfange die Antwort und gebe sie aus
 
-
--- negation server: receive Int, send -x, close
 def customServer : Cmd (CustomType) (Recv MsgType.customType (Send MsgType.customType Eps)) :=
   RECV (fun msg applicationState =>
-    let applicationState := msg
-    applicationState
-  )
+    ({applicationState with a := 3 * msg.a}))
   (SEND (fun applicationState =>
-    (applicationState, toMsgTypeCustomType applicationState))
+    (applicationState, applicationState))
   CLOSE)
 
 def appStateCustomTypeClient : CustomType := {a := 5, b := false, c := "hello"}

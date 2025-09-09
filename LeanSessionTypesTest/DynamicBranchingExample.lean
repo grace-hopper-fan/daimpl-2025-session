@@ -4,12 +4,9 @@ import LeanSessionTypesTest.DivisionExample
 import LeanSessionTypesTest.Utils
 
 open SessionType
-open MsgType
 open Cmd
 
 namespace DynamicBranchingExample
-
-def toMsgTypeInt (x : Int) : MsgType.int.denoteMsgType := x
 
 /--
 Selects the second option in the protocol (index 0):
@@ -29,7 +26,8 @@ def arithmeticClient : Cmd (MyStruct) (Select (fun (i : Fin 3) =>
   | ⟨1, _⟩   => Send MsgType.int (Send MsgType.int (Recv MsgType.float Eps))
   | ⟨2, _⟩   => Send MsgType.int (Recv MsgType.int Eps)
 )) :=
-  DSELECT (fun applicationState =>
+  DSELECT (
+    fun applicationState =>
       let auswahl := applicationState.intSection.tail!.tail!.head!
       let index : Fin 3 := ⟨auswahl.natAbs % 3, by omega⟩
       (applicationState, index))

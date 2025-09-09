@@ -9,7 +9,6 @@ import LeanSessionTypesTest.ATMExample
 import LeanSessionTypesTest.TypicalErrors
 
 /--
-# Test
 Can be used to define new test cases
 `name`: The name of the test
 `action`: The function that is called for a test

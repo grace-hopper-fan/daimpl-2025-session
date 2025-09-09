@@ -1,18 +1,14 @@
 import LeanSessionTypesTest.Utils
 
 open SessionType
-open MsgType
 open Cmd
 
 namespace TypicalErrors
 
-
 /- Applicationstates for the examples -/
 
 def appStateNotDualClient : MyStruct := { intSection := [21, 21], floatSection := [] }
-
 def appStateNotDualServer : MyStruct := { intSection := [0, 0], floatSection := [] }
-
 
 /- ------------------------------------------------------------------------------------------------------
   Correct client and server for reference and to prevent the tests from failing

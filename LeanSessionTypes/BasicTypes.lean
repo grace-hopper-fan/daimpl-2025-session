@@ -31,6 +31,9 @@ structure CustomType where
   b : Bool
   c : String
 
+instance : ToString CustomType where
+  toString ct := s!"CustomType(a: {ct.a}, b: {ct.b}, c: {ct.c})"
+
 -- The bracket function from the paper
 --@[reducible]
 def MsgType.denoteMsgType : MsgType → Type
