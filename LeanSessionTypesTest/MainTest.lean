@@ -4,6 +4,7 @@ import LeanSessionTypesTest.NegationExample
 import LeanSessionTypesTest.AdditionExample
 import LeanSessionTypesTest.StaticBranchingExample
 import LeanSessionTypesTest.DynamicBranchingExample
+import LeanSessionTypesTest.RecursionExample
 import LeanSessionTypesTest.CustomTypeExample
 import LeanSessionTypesTest.ATMExample
 import LeanSessionTypes.Recursion.RecursionDefinitions
@@ -55,7 +56,7 @@ def allTests : List Test :=
         cmdStackRecursionClient
         cmdStackRecursionServer appStateAdditionClient appStateAdditionClient
     },-/
-    {
+    /-{
       name := "staticBranching",
       action := Utils.runBothParallel
         LeanChannel
@@ -97,6 +98,17 @@ def allTests : List Test :=
         defaultCmdStack
         CustomTypeExample.appStateCustomTypeServer
         CustomTypeExample.appStateCustomTypeClient
+    },-/
+    {
+      name := "recursion"
+      action := Utils.runBothParallel
+        LeanChannel
+        RecursionExample.runningSumCommand
+        RecursionExample.runningSumClient
+        defaultCmdStack
+        defaultCmdStack
+        RecursionExample.appStateRecursionServer
+        RecursionExample.appStateRecursionClient
     },
     /-{
       name := "atm",

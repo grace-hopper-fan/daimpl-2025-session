@@ -1,4 +1,4 @@
-/-import LeanSessionTypesTest.Utils
+import LeanSessionTypesTest.Utils
 
 open SessionType
 open MsgType
@@ -6,48 +6,58 @@ open Cmd
 
 namespace RecursionExample
 
-def St : SessionType 3 := Send INT (Recv INT Eps)
+def appStateRecursionClient : Int := 0
+def appStateRecursionServer : Int := 1
+
+def St : SessionType 3 := Send MsgType.int (Recv MsgType.int Eps)
+
+def toMsgTypeInt (x : Int) : MsgType.int.denoteMsgType := x
+def toInt (x : MsgType.int.denoteMsgType) : Int := x
 
 
--- negation client: send Int, receive -x, close
-def negationClient : Cmd (ApplicationState Int) 3 St :=
-  SEND (fun applicationState => (applicationState, toMsgTypeInt applicationState.values["valueX"]!))
-    (RECV (fun msg applicationState =>
-      let applicationState := { applicationState with values := applicationState.values.insert "valueX" (denoteMsgType msg) }
-      (applicationState))
-    CLOSE)  -- Empfange die Antwort und gebe sie aus
 
-
+-- SessionType
 def unarypClient (S : SessionType n) : SessionType n :=
-  Send INT (Recv INT S)
+  Send MsgType.int (Recv MsgType.int S)
 
--- unarypServer S = ? int · ! int · S
+-- Implementierung von ↑
+def unarypClientImplementation {n : Nat} {S : SessionType n} (continuation : Cmd Int n S) : Cmd Int n (unarypClient S) :=
+
+  SEND (fun applicationState => (applicationState, toMsgTypeInt applicationState))
+    (RECV (fun msg applicationState =>
+      (applicationState)) continuation)
+
+-- SessionType
 def unarypServer (S : SessionType n) : SessionType n :=
-  Recv INT (Send INT S)
+  Recv MsgType.int (Send MsgType.int S)
 
--- manyUnaryp: SessionType 0
--- manyUnaryp = μ (& [unaryp (' zero), end]
--- Die Syntax mit dem `unaryp 1 (Var 0)` verstehe ich noch nicht ganz
+-- Implementierung von ↑
+def addupCommand {n : Nat} {S : SessionType n}
+  (continuation : Cmd Int n S)
+  : Cmd Int n (unarypServer S) :=
+
+  RECV (fun msg applicationState =>
+      let sum1 := toInt msg
+      let sum2 := applicationState
+      let sum3 := sum1 + sum2
+      (sum3))
+    (SEND (fun applicationState =>
+      (applicationState, toMsgTypeInt applicationState))
+    continuation)
+
+
+-- SessionType
 def manyUnarypServer : SessionType 0 :=
   Mu (
     Choice (fun (i : Fin 2) =>
       match i with
-      | ⟨0, _⟩ => unarypClient (Var 0)
+      | ⟨0, _⟩ => unarypServer (Var 0)
       | ⟨1, _⟩ => Eps
     )
   )
 
---def addupCommand {n : Nat} {S : SessionType n} : Cmd (ApplicationState Int) n S → Cmd (ApplicationState Int) n (unaryp S) :=
-def addupCommand {n : Nat} {S : SessionType n} (continuation : Cmd (ApplicationState Int) n S) : Cmd (ApplicationState Int) n (unaryp S) :=
-  RECV (fun msg state =>
-      let newValue := (denoteMsgType msg) + state.values["sum"]!
-      { state with values := state.values.insert "sum" newValue })
-    (SEND (fun state =>
-      let currentSum := state.values["sum"]!
-      (state, toMsgTypeInt currentSum))
-    continuation)
-
-def runningSumCommand : Cmd (ApplicationState Int) 0 manyUnarypServer :=
+-- Implementierung von ↑
+def runningSumCommand : Cmd Int 0 manyUnarypServer :=
   LOOP (
     CHOICE 2 (by decide) (fun i =>
       match i with
@@ -56,25 +66,27 @@ def runningSumCommand : Cmd (ApplicationState Int) 0 manyUnarypServer :=
     )
   )
 
+-- SessionType
 def manyUnarypClient : SessionType 0 :=
   Mu (
     Select (fun (i : Fin 2) =>
       match i with
-      | ⟨0, _⟩ => unarypServer (Var 0)
+      | ⟨0, _⟩ => unarypClient (Var 0)
       | ⟨1, _⟩ => Eps
     )
   )
 
 
-/- TODO: UNROLL Client -/
-def running-sum-client : Cmd 0 (ApplicationState Int) manyUnarypClient :=
-    (LOOP
-        (SELECT (0.succ)
-           CLOSE
-        )
-      )
-
-
+-- Implementierung von ↑
+def runningSumClient : Cmd Int 0 manyUnarypClient :=
+  UNROLL ( -- UNROLL führt eine Iteration der Rekursion aus
+    SELECT 0
+      (SEND (fun x => (x, toMsgTypeInt (x + 17)))
+        (RECV (fun msg x => x)
+          (CONTINUE 0)))-- CONTINUE geht zur nächsten Iteration
+  )
+  (LOOP ( -- LOOP beendet die Rekursion
+    SELECT 1 CLOSE
+  ))
 
 end RecursionExample
--/

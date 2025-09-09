@@ -16,6 +16,16 @@ inductive MsgType : Type
 | customType: MsgType
 deriving Repr
 
+-- um MsgType in Fehlermeldungen ausgeben zu können
+instance : ToString MsgType where
+  toString
+    | MsgType.int        => "int"
+    | MsgType.bool       => "bool"
+    | MsgType.string     => "string"
+    | MsgType.float      => "float"
+    | MsgType.customType => "customType"
+
+
 structure CustomType where
   a : Int
   b : Bool
@@ -38,6 +48,29 @@ inductive SessionType : Nat -> Type where
 | Choice {n} : {k : Nat} → (Fin k → SessionType n) → SessionType n
 | Mu {n}     : SessionType (Nat.succ n) → SessionType n -- öffnet einen neuen Scope
 | Var {n}    : Fin n → SessionType n -- Var i referenziert die i-te Typvariable im Scope
+
+def getk {n k : Nat} (r: Fin k → SessionType n) : Nat := k
+
+instance toStringSessionType (n : Nat) : ToString (SessionType n) where
+  toString t :=
+    let rec aux {m : Nat} (t : SessionType m) : String :=
+      match t with
+      | SessionType.Send t s   => s!"Send({t}, {aux s})"
+      | SessionType.Recv t s   => s!"Recv({t}, {aux s})"
+      | SessionType.Eps        => "Eps"
+      | SessionType.Select f   =>
+          let k := getk f
+          let elems := List.finRange k |>.map (fun i => aux (f i))
+          s!"Select [{String.intercalate ", " elems}]"
+      | SessionType.Choice f   =>
+          let k := getk f
+          let elems := List.finRange k |>.map (fun i => aux (f i))
+          s!"Choice [{String.intercalate ", " elems}]"
+      | SessionType.Mu s       => s!"Mu({aux s})"
+      | SessionType.Var i      => s!"Var({i.val})"
+    aux t
+
+
 
 def eps0 : SessionType 0 := SessionType.Eps -- benötigt, siehe Kommentar Z. 14 im NegationExample
 

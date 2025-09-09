@@ -39,4 +39,10 @@ def defaultCmdStack {n : Nat} {A : Type} : CmdStack n A :=
   fun i => ⟨(SessionType.Eps : SessionType i.opposite), (Cmd.CLOSE : Cmd A i.opposite SessionType.Eps)⟩
 
 def CmdCont (A : Type) : Type :=
-  Σ n : Nat, CmdStack (n + 1) A × A
+  Σ (n : Nat), (CmdStack (n + 1) A × A)
+
+def printCmdStack {n : Nat} {A : Type} (stack : CmdStack n A) : String :=
+  String.intercalate "\n" <|
+    (List.finRange n).map fun i =>
+      let ⟨S, cmd⟩ := stack i
+      s!"Stack[{i.val}]: SessionType = \"{toString S}\""

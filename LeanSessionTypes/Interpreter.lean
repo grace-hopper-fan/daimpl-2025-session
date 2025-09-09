@@ -15,6 +15,7 @@ open Cmd
 def toMsgTypeInt (x : Int) : MsgType.int.denoteMsgType := x
 def fromMsgTypeIntToInt (x : MsgType.int.denoteMsgType) : Int := x
 
+def getSessionTypeFromCmd {A : Type} {n : Nat} {S : SessionType n} (cmd : Cmd A n S) : SessionType n := S
 -- inductive Cmd (A: Type): Nat → SessionType n → Type where -- A is an ApplicationState
 -- partial: tells Lean that the termination of the function depends on the input program not the structure itself, maybe we need CmdCont anyways
 -- n von cmd und SessionType entkoppeln?
@@ -41,6 +42,7 @@ def exec {A : Type} {n : Nat} {S : SessionType n}
       exec nextCommand cmdStack applicationState channelAPI (channel := channel)
   | (Cmd.SELECT i nextCommand) => do -- i is a branch index, nextCommand is the command for branch i
       channelAPI.primSend (toMsgTypeInt i) channel -- sends the branch label -- TODO: stimmt das so?
+      --dbg_trace "Cmd.SELECT: Selection"
       exec nextCommand cmdStack applicationState channelAPI (channel := channel) -- executes branch i
   | (Cmd.DSELECT getl getNextCommand) => do
       let (applicationState, label) := getl applicationState -- getl takes ApplicationState nimmt and returns the application state and the branch label
@@ -60,18 +62,24 @@ def exec {A : Type} {n : Nat} {S : SessionType n}
       else
         ⟨0, by apply proof1⟩  -- Wir können den Beweis h : 0 < k direkt verwenden
 
+      dbg_trace ("Cmd.CHOICE: Branch " ++ toString label ++ " selected")
       exec (cont label) cmdStack applicationState channelAPI (channel := channel)
   | (Cmd.LOOP nextCommand) => do
+      dbg_trace s!"Cmd.LOOP: Stack before push: " ++ printCmdStack cmdStack ++ s!"\n pushing SessionType: \"{toString (getSessionTypeFromCmd cmd)}\""
       exec nextCommand (push cmdStack cmd) applicationState channelAPI (channel := channel)
   | (Cmd.UNROLL loopBody nextCommand) => do
+      dbg_trace s!"Cmd.UNROLL: Stack before push: " ++ printCmdStack cmdStack ++ "pushing SessionType: \"{toString (getSessionTypeFromCmd nextCommand)}\""
       exec loopBody (push cmdStack nextCommand) applicationState channelAPI (channel := channel)
   | (Cmd.CONTINUE i) => do
     -- Dieser Fall existiert nur wenn n > 0
     match n with
-    --| 0 => -- Dieser Fall sollte nie auftreten, da CONTINUE für n=0 nicht konstruierbar ist
-    --  panic! "shouldn't be possible"
+    --| 0 =>
+    --    pure (.inl ⟨ n , cmdStack, applicationState⟩)
+
     | Nat.succ k => do
+      dbg_trace s!"Cmd.CONTINUE: Stack before pop: " ++ printCmdStack cmdStack ++ "popping"
       let poppedStack := pop cmdStack i
+      dbg_trace s!"Cmd.CONTINUE: Stack after pop: " ++ printCmdStack poppedStack
       let newStackSize := toN (opposite i)
       pure (.inl ⟨newStackSize, poppedStack, applicationState⟩)
 
@@ -101,3 +109,19 @@ def restart (cmdCont: CmdCont A) (channelAPI : Channel) {channel: channelAPI.ch}
     -- Gib das Ergebnis zurück
     -- Kann entweder eine neue Continuation (.inl) oder ein finales Ergebnis (.inr) sein
     result
+
+-- partial da es nicht terminiert, vielleicht kann man es mit termination_by enforcen?
+/-partial def restart' {A : Type} (k : CmdCont A) (channelAPI : Channel) {channel: channelAPI.ch} : IO A := do
+  let r ← restart k channel
+  match r with
+  | .inl k' => restart' k' channelAPI
+  | .inr x  => pure x
+
+
+def exec' {S : SessionType n} (cmd : Cmd A n S)
+  (cmdStack: CmdStack n A)
+  (init : A)
+  (channelAPI : Channel) {channel: channelAPI.ch}
+  : IO A := do
+  restart' ⟨ _ , (push cmdStack cmd, init : CmdStack (n + 1) A × A)⟩ channelAPI
+ -/

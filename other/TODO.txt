@@ -4,3 +4,4 @@
 - CheckDual fixen
 - Docstrings
 - typische Fehler implementieren
+- Funktion implementieren, die für einen SessionType dessen dualen Session Type zurückgibt

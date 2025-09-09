@@ -1,6 +1,6 @@
 import LeanSessionTypes.Recursion.RecursionDefinitions
 
-def pop1 {A : Type} {n : Nat} (oldStack : CmdStack (n + 1) A) : CmdStack n A
+def pop1  {n : Nat} (oldStack : CmdStack (n + 1) A) : CmdStack n A
   | ⟨i, p⟩ =>
 
     let k := Fin.opposite ⟨i, p⟩ -- j muss Fin n sein
