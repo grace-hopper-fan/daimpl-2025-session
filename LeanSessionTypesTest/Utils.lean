@@ -49,6 +49,11 @@ def runBothParallelIfDual (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cmd 
   else
     IO.eprintln "Session types are not dual! Aborting."
 
+def runBothParallelWithPrints (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) (state1: A1) (state2: A2): IO Unit := do
+  IO.println "Creating channel"
+  runBothParallel channelAPI cmd1 cmd2 state1 state2
+
+  IO.println "Finished"
 
 end Utils
 
