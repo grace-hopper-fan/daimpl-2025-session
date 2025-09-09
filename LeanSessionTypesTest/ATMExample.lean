@@ -19,10 +19,11 @@ structure CustomerState where
   pin : Int
   desiredAmount : Int
   cash : Int
+  choice : Fin 2
 deriving Repr
 
 def CustomerState.ToString := fun (state : CustomerState) =>
-  s!"CustomerState(pin: {state.pin}, desiredAmount: {state.desiredAmount}, cash: {state.cash})"
+  s!"CustomerState(pin: {state.pin}, desiredAmount: {state.desiredAmount}, cash: {state.cash}, choice: {state.choice})"
 
 structure ATMState where
   validPin : Int
@@ -35,8 +36,10 @@ def ATMState.ToString := fun (state : ATMState) =>
 
 def customerState : CustomerState := {
   pin := 1234,
-  desiredAmount := 30,
-  cash := 0
+  desiredAmount := 300,
+  cash := 0,
+  -- Customer selects the desired operation (0: withdraw, 1: deposit)
+  choice := ⟨1, by omega⟩
 }
 
 def atmState : ATMState := {
@@ -50,8 +53,14 @@ def customer : Cmd (CustomerState) (
   Send MsgType.int (
     Choice (fun (i : Fin 2) =>
       match i with
-      | ⟨0, _⟩   => Send MsgType.int (Recv MsgType.int Eps)
-      | ⟨1, _⟩   => Eps
+      | ⟨0, _⟩ => Select (fun (j : Fin 2) =>
+        match j with
+        | ⟨0, _⟩ => Send MsgType.int (
+          Recv MsgType.int Eps
+        )
+        | ⟨1, _⟩ => Send MsgType.int Eps
+      )
+      | ⟨1, _⟩ => Eps
     )
   )
 ) := Cmd.SEND (
@@ -61,30 +70,50 @@ def customer : Cmd (CustomerState) (
   ) (Cmd.CHOICE 2 (by decide) (fun (i : Fin 2) =>
     match i with
     | ⟨0, _⟩ =>  -- correct pin branch
-      (Cmd.SEND (
-        fun customerState =>
-          dbg_trace s!"[Customer] Sending withdrawal amount: {customerState.desiredAmount}"
-          (customerState, customerState.desiredAmount)
-      ) (Cmd.RECV (
-        fun input customerState =>
-          let amountReceived : Int := input
-          let newCash := amountReceived + customerState.cash
-          dbg_trace s!"[Customer] Got {amountReceived}"
-          ({ customerState with cash := newCash })
-      ) (Cmd.CLOSE)))
+      (Cmd.DSELECT
+        (fun customerState =>
+          let index : Fin 2 := customerState.choice
+          (customerState, index)
+        ) (fun j =>
+          match j with
+          | ⟨0, _⟩ =>  -- withdrawal branch
+            (Cmd.SEND (
+              fun customerState =>
+                dbg_trace s!"[Customer] Sending withdrawal amount: {customerState.desiredAmount}"
+                (customerState, customerState.desiredAmount)
+            ) (Cmd.RECV (
+              fun input customerState =>
+                let amountReceived : Int := input
+                let newCash := amountReceived + customerState.cash
+                dbg_trace s!"[Customer] Got {amountReceived}"
+                ({ customerState with cash := newCash })
+            ) (Cmd.CLOSE)))
+          | ⟨1, _⟩ =>  -- deposit branch
+            (Cmd.SEND (
+              fun customerState =>
+                dbg_trace s!"[Customer] Sending deposit amount: {customerState.desiredAmount}"
+                (customerState, customerState.desiredAmount)
+            ) (Cmd.CLOSE))
+        )
+      )
     | ⟨1, _⟩ =>  -- wrong pin branch
       dbg_trace s!"[Customer] Wrong PIN entered {CustomerState.ToString customerState}"
       Cmd.CLOSE
   )
 )
 
-
 def atm : Cmd (ATMState) (
   Recv MsgType.int (
     Select (fun (i : Fin 2) =>
       match i with
-      | ⟨0, _⟩   => Recv MsgType.int (Send MsgType.int Eps)  -- success branch
-      | ⟨1, _⟩   => Eps -- cancel because of wrong pin
+      | ⟨0, _⟩ => Choice (fun (j : Fin 2) =>
+        match j with
+        | ⟨0, _⟩ => Recv MsgType.int (
+          Send MsgType.int Eps -- Withdrawal
+        )
+        | ⟨1, _⟩ => Recv MsgType.int Eps -- Deposit
+      )
+      | ⟨1, _⟩ => Eps -- cancel because of wrong pin
     )
   )
 ) := Cmd.RECV (
@@ -106,17 +135,33 @@ def atm : Cmd (ATMState) (
   (fun i =>
     match i with
     | ⟨0, _⟩ =>  -- correct pin branch
-      (Cmd.RECV (
-      fun input atmState =>
-        let amountRequested : Int := input
-        dbg_trace s!"[ATM] Received withdrawal amount: {amountRequested}"
-        ({ atmState with requestedAmount := amountRequested })
-      ) (Cmd.SEND (
-        fun atmState =>
-          let newBalance := atmState.balance - atmState.requestedAmount
-          dbg_trace s!"[ATM] Dispensing amount: {atmState.requestedAmount}, new balance: {newBalance}"
-          ({ atmState with balance := newBalance }, atmState.requestedAmount)
-      ) (Cmd.CLOSE)))
+      (Cmd.CHOICE 2 (by decide) (fun (j : Fin 2) =>
+        match j with
+        | ⟨0, _⟩ =>  -- withdrawal branch
+          (Cmd.RECV (
+            fun input atmState =>
+              let amountRequested : Int := input
+              let amountToDispense : Int := if amountRequested > atmState.balance then
+                0
+              else
+                input
+              dbg_trace s!"[ATM] Received requested amount: {amountRequested}, dispensing: {amountToDispense}"
+              ({ atmState with requestedAmount := amountToDispense })
+          ) (Cmd.SEND (
+            fun atmState =>
+              dbg_trace s!"[ATM] Sending withdrawal amount: {atmState.requestedAmount}"
+              let newBalance := atmState.balance - atmState.requestedAmount
+              ({atmState with balance := newBalance}, atmState.requestedAmount)
+          ) (Cmd.CLOSE)))
+        | ⟨1, _⟩ =>  -- deposit branch
+          (Cmd.RECV (
+            fun input atmState =>
+              let amountRequested : Int := input
+              dbg_trace s!"[ATM] Received deposit amount: {amountRequested}"
+              ({ atmState with requestedAmount := amountRequested })
+          ) (Cmd.CLOSE))
+        )
+      )
     | ⟨1, _⟩ =>  -- wrong pin branch
       dbg_trace s!"[ATM] Wrong PIN entered {ATMState.ToString atmState}"
       Cmd.CLOSE
