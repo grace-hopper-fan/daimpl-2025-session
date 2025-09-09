@@ -14,9 +14,9 @@ def appStateNotDualClient : MyStruct := { intSection := [21, 21], floatSection :
 def appStateNotDualServer : MyStruct := { intSection := [], floatSection := [] }
 
 
-/-------------------------------------------------------------------------------------------------------
-  1.1 Used Commands are not dual
---------------------------------------------------------------------------------------------------------/
+/- ------------------------------------------------------------------------------------------------------
+  Correct client and server for reference and to prevent the tests from failing
+------------------------------------------------------------------------------------------------------- -/
 
 def notDualClient : Cmd (MyStruct) (Send MsgType.int (Send MsgType.int (Recv MsgType.int (Select (fun (i : Fin 2) =>
   match i with
@@ -30,6 +30,27 @@ def notDualClient : Cmd (MyStruct) (Send MsgType.int (Send MsgType.int (Recv Msg
             (SEND (fun applicationState => (applicationState, toMsgTypeInt applicationState.intSection.head!))
               CLOSE))))
 
+
+def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send MsgType.int (Choice (fun (i : Fin 2) =>
+  match i with
+  | ⟨0, _⟩   => Recv MsgType.int Eps
+  | ⟨1, _⟩   => Recv MsgType.float Eps
+))))) :=
+  RECV (fun msg applicationState =>
+          ({ applicationState with intSection := msg :: applicationState.intSection }))
+    (RECV (fun msg applicationState =>
+          ({ applicationState with intSection := msg :: applicationState.intSection }))
+      (SEND (fun applicationState => (applicationState, toMsgTypeInt (applicationState.intSection.head! + applicationState.intSection.tail!.head!)))
+        (CHOICE 2 (by decide) (fun (i : Fin 2) =>
+          match i with
+          | ⟨0, _⟩   => RECV (fun msg applicationState => ({ applicationState with intSection := msg :: applicationState.intSection })) CLOSE
+          | ⟨1, _⟩   => RECV (fun msg applicationState => ({ applicationState with floatSection := msg :: applicationState.floatSection })) CLOSE
+        ))))
+
+
+/- ------------------------------------------------------------------------------------------------------
+  1.1 Used commands are not dual
+------------------------------------------------------------------------------------------------------- -/
 
 /-
 def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Recv MsgType.int (Choice (fun (i : Fin 2) =>
@@ -53,7 +74,7 @@ def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Recv Msg
 
 
 /- ------------------------------------------------------------------------------------------------------
-  1.2 Type mismatch between Server and Client
+  1.2 Type mismatch between server and client
 ------------------------------------------------------------------------------------------------------- -/
 
 /-
@@ -77,7 +98,7 @@ def notDualServer : Cmd (MyStruct) (Recv MsgType.float (Recv MsgType.int (Send M
 
 
 /- ------------------------------------------------------------------------------------------------------
-  1.3 Number of branches mismatch between Server and Client
+  1.3 Number of branches mismatch between server and client
 ------------------------------------------------------------------------------------------------------- -/
 
 
@@ -100,7 +121,7 @@ def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send Msg
 
 
 /- ------------------------------------------------------------------------------------------------------
-  Defined Type of the SessionType does not fit to its implementation
+  2. Defined type of the session type does not fit to its implementation
 ------------------------------------------------------------------------------------------------------- -/
 
 /-
