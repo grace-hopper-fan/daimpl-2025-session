@@ -10,10 +10,11 @@ open Cmd
 
 namespace StaticBranchingExample
 
-def arithmeticClientOpt0 : Cmd (MyStruct) (Select (fun (i : Fin 2) =>
+def arithmeticClientOpt0 : Cmd (MyStruct) (Select (fun (i : Fin 3) =>
   match i with
   | ⟨0, _⟩   => Send MsgType.int (Send MsgType.int (Recv MsgType.int Eps))
-  | ⟨1, _⟩   => Send MsgType.int (Recv MsgType.int Eps)
+  | ⟨1, _⟩   => Send MsgType.int (Send MsgType.int (Recv MsgType.float Eps))
+  | ⟨2, _⟩   => Send MsgType.int (Recv MsgType.int Eps)
 )) :=
   SELECT 0
     AdditionExample.additionClient
