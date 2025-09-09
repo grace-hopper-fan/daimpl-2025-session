@@ -20,6 +20,7 @@ Example: If n = 4 and i = 1, then opposite i = 3, so we keep positions [4] and g
          If n = 4 and i = 3, then opposite i = 1, so we keep positions [2, 3, 4] and get size 3.
 -/
 def pop {A : Type} {n : Nat} (stack : CmdStack (n + 1) A) (i : Fin (n + 1)) : CmdStack (toN (opposite i) + 1) A :=
+  -- Calculate the number of entries to remove
   let target_size := toN (opposite i) + 1
   let entries_to_remove := n + 1 - target_size
 

@@ -76,7 +76,9 @@ def exec {A : Type} {n : Nat} {S : SessionType n}
     --| 0 =>
     --    pure (.inl ⟨ n , cmdStack, applicationState⟩)
 
-    | Nat.succ k => do
+    | Nat.succ n => do
+
+
       dbg_trace s!"Cmd.CONTINUE: Stack before pop: " ++ printCmdStack cmdStack ++ "popping"
       let poppedStack := pop cmdStack i
       dbg_trace s!"Cmd.CONTINUE: Stack after pop: " ++ printCmdStack poppedStack

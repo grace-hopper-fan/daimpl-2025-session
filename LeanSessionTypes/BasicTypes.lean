@@ -86,5 +86,5 @@ inductive Cmd (A: Type): Nat → SessionType n → Type where -- A is an Applica
 -- TODO: schöner umsetzen, dass k > 0 sein muss
 | CHOICE (k : Nat) (h : 0 < k) {Si : Fin k → SessionType n} : ((i : Fin k) → Cmd A n (Si i)) → Cmd A n (SessionType.Choice Si) -- bietet alle Branches an, andere Seite wählt
 | LOOP {n: Nat} {S : SessionType n.succ} : Cmd A (Nat.succ n) S → Cmd A n (SessionType.Mu S) -- führt ein Kommando solange aus, bis der Client schließt
-| CONTINUE {n: Nat} : (i : Fin n) → Cmd A n (SessionType.Var i)
+| CONTINUE {n: Nat} : (i : Fin (n+1)) → Cmd A (n+1) (SessionType.Var i) -- laut Paper eigentlich Fin(n) und Cmd A n, aber wir glauben Fin(n+1) wegen {n = suc n}
 | UNROLL {n: Nat} {S: SessionType n.succ} : Cmd A (Nat.succ n) S → Cmd A n (SessionType.Mu S) → Cmd A n (SessionType.Mu S)
