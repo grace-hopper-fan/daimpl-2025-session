@@ -42,8 +42,9 @@ private def runBothParallel (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cm
 
 -- verwendet in Programmen mit ints floats im ApplicationState
 
-def runBothParallelIfDual (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) (state1: A1) (state2: A2): IO Unit :=
-  if checkDual S1 S2 then
+def runBothParallelIfDual (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) (state1: A1) (state2: A2): IO Unit := do
+  let isDual ← checkDual S1 S2
+  if isDual then
     runBothParallel channelAPI cmd1 cmd2 state1 state2
   else
     IO.println "Session types are not dual! Aborting."

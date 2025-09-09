@@ -18,6 +18,7 @@ def notDualClient : Cmd (MyStruct) (Send MsgType.int (Send MsgType.int (Recv Msg
         ({ applicationState with intSection := msg :: applicationState.intSection }))
       CLOSE))
 
+-- last RECV should be SEND
 def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Recv MsgType.int Eps))) :=
   RECV (fun msg applicationState =>
           ({ applicationState with intSection := msg :: applicationState.intSection }))
@@ -26,6 +27,20 @@ def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Recv Msg
       (RECV (fun msg applicationState =>
         ({ applicationState with intSection := msg :: applicationState.intSection }))
         CLOSE))
+
+-- first RECV should have Type int instead of float
+-- TODO: fix here the Command Mismatch in the last Command
+/-
+def notDualServer : Cmd (MyStruct) (Recv MsgType.float (Recv MsgType.int (Recv MsgType.int Eps))) :=
+  RECV (fun msg applicationState =>
+          ({ applicationState with floatSection := msg :: applicationState.floatSection }))
+    (RECV (fun msg applicationState =>
+          ({ applicationState with intSection := msg :: applicationState.intSection }))
+      (RECV (fun msg applicationState =>
+        ({ applicationState with intSection := msg :: applicationState.intSection }))
+        CLOSE))
+-/
+
 
 def appStateNotDualClient : MyStruct := { intSection := [21, 21], floatSection := [] }
 

@@ -17,6 +17,15 @@ inductive MsgType : Type
 | customType: MsgType
 deriving Repr
 
+-- um MsgType in Fehlermeldungen ausgeben zu können
+instance : ToString MsgType where
+  toString
+    | MsgType.int        => "int"
+    | MsgType.bool       => "bool"
+    | MsgType.string     => "string"
+    | MsgType.float      => "float"
+    | MsgType.customType => "customType"
+
 structure CustomType where
   a : Int
   b : Bool
