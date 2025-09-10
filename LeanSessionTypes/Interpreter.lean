@@ -8,13 +8,16 @@ Helper function used in `Cmd.SELECT` to convert an `Int` to a `MsgType.int.denot
 -/
 def toMsgTypeInt (x : Int) : MsgType.int.denoteMsgType := x
 
+
 /--
 Helper function used in `Cmd.CHOICE` to convert an `Int` to a `MsgType.int.denoteMsgType`
 -/
 def fromMsgTypeIntToInt (x : MsgType.int.denoteMsgType) : Int := x
 
+
 /--
 Implementation of the interpreter.
+
 This is used to execute a `Cmd` with a given application state and channel API.
 
 `exec cmd state channelAPI (channel := channel)` executes the interpreter with a given command, application state, and channel API.

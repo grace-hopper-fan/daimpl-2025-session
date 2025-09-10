@@ -15,6 +15,15 @@ Finally, both sides close the communication
 
 namespace ATMExample
 
+/--
+Application state of the customer.
+
+It contains:
+- `pin`: The pin code the customer wants to use
+- `desiredAmount`: The amount the customer wants to withdraw or deposit
+- `cash`: The amount of cash the customer has
+- `choice`: The customer's choice of operation (withdraw or deposit)
+-/
 structure CustomerState where
   pin : Int
   desiredAmount : Int
@@ -22,29 +31,68 @@ structure CustomerState where
   choice : Fin 2
 deriving Repr
 
+
+/--
+Instance to convert `CustomerState` to a string representation for debugging purposes.
+-/
 instance : ToString CustomerState where
   toString state :=
     let choiceStr := if state.choice == ⟨0, by omega⟩ then "withdraw" else "deposit"
     s!"CustomerState(pin: {state.pin}, desiredAmount: {state.desiredAmount}, cash: {state.cash}, choice: {choiceStr})"
 
+
+/--
+Application state for the ATM.
+
+It contains:
+- `validPin`: The valid pin code for the ATM
+- `balance`: The current balance of the customer on his account
+- `requestedAmount`: The amount requested by the customer
+- `receivedPin`: The pin code received from the customer
+-/
 structure ATMState where
   validPin : Int
   balance : Int
   requestedAmount : Int
   receivedPin : Int
 
+
+/--
+Instance to convert `ATMState` to a string representation for debugging purposes.
+-/
 instance : ToString ATMState where
   toString state :=
     s!"ATMState(validPin: {state.validPin}, balance: {state.balance}, requestedAmount: {state.requestedAmount}, receivedPin: {state.receivedPin})"
 
+
+/--
+Concrete initialisation of the customer state.
+
+To change the behaviour of this example, modify the initial values of the customer state.
+
+- `pin`: Changing this will lead the ATM to either accept or reject the customer's request.
+- `desiredAmount`: Changing this will change the amount that the customer will receive in the case of a withdrawal.
+- `cash`: Temporary cash amount the customer has
+- `choice`: Set to `0` for withdrawal or `1` for deposit.
+-/
 def customerState : CustomerState := {
   pin := 1234,
   desiredAmount := 30,
   cash := 0,
-  -- Customer selects the desired operation (0: withdraw, 1: deposit)
   choice := ⟨0, by omega⟩
 }
 
+
+/--
+Concrete initialisation of the ATM state.
+
+To change the behaviour of this example, modify the initial values of the ATM state.
+
+- `validPin`: Changing this will lead the ATM to either accept or reject the customer's request.
+- `balance`: Changing this will change the amount that the customer will receive in the case of a withdrawal.
+- `requestedAmount`: Temporary variable to store the amount requested by the customer between messages.
+- `receivedPin`: Temporary variable to store the pin received from the customer between messages.
+-/
 def atmState : ATMState := {
   validPin := 1234,
   balance := 100,
@@ -52,6 +100,17 @@ def atmState : ATMState := {
   receivedPin := 0
 }
 
+
+/--
+Example of a customer interaction with the ATM.
+
+The customer first sends his pin. They then wait for the ATM to accept his request.
+If it is accepted, the customer sends the desired action (withdraw or deposit).
+If they choose to withdraw, they send the amount to withdraw, and wait for the ATM to respond with the amount dispensed.
+Then, the session is closed.
+In the case of a deposit, they send the amount to deposit, and the session is closed.
+
+-/
 def customer : Cmd (CustomerState) (
   Send MsgType.int (
     Choice (fun (i : Fin 2) =>
@@ -105,6 +164,16 @@ def customer : Cmd (CustomerState) (
   )
 )
 
+
+/--
+Example of an ATM interaction.
+
+The ATM first receives a PIN. If it is invalid, the session is closed.
+Otherwise the ATM checks the requested action (withdraw or deposit).
+For a withdrawal, it checks if the requested amount is available.
+It either returns the amount or 0, if the balance is insufficient.
+For a deposit, it simply adds the amount to the balance.
+-/
 def atm : Cmd (ATMState) (
   Recv MsgType.int (
     Select (fun (i : Fin 2) =>
@@ -171,5 +240,6 @@ def atm : Cmd (ATMState) (
       Cmd.CLOSE
   )
 )
+
 
 end ATMExample

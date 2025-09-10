@@ -7,6 +7,7 @@ namespace Utils
 
 /--
 Runs two session type programs that communicate on the same channel.
+
 The programs must be dual (e.g., Send <-> Recv) to each other.
 
 `runBothParallel` takes two programs (e.g.. client and server) and executes them concurrently by starting two tasks.
@@ -34,8 +35,10 @@ private def runBothParallel (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cm
 
   IO.println s!"Finished"
 
+
 /--
 Runs two session type programs that communicate on the same channel.
+
 The function checks if both session types are dual before running the programs.
 If they are not dual, the function panics and aborts execution.
 
@@ -49,8 +52,10 @@ def runBothParallelIfDual (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cmd 
     panic! "Session types are not dual! Aborting."
 end Utils
 
+
 /--
 Custom structure for holding an arbitrary amount of ints and floats.
+
 This is used in several examples throughout the library.
 -/
 structure MyStruct where

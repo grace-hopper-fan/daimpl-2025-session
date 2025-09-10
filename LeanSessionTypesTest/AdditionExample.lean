@@ -5,7 +5,11 @@ open Cmd
 
 namespace AdditionExample
 
--- Addition-Client: send Int1, send Int2, receive sum, close communication
+/--
+Addition client program.
+
+This example sends an `Int` value, then another `Int` value, then receives an `Int` value, and finally closes the communication.
+-/
 def additionClient : Cmd (MyStruct) (Send MsgType.int (Send MsgType.int (Recv MsgType.int Eps))) :=
   SEND (fun applicationState => (applicationState, applicationState.intSection.head!))
     (SEND (fun applicationState => (applicationState, (applicationState.intSection.tail!.head!)))
@@ -14,7 +18,12 @@ def additionClient : Cmd (MyStruct) (Send MsgType.int (Send MsgType.int (Recv Ms
         ({ applicationState with intSection := msg :: applicationState.intSection }))
       CLOSE))
 
--- Addition-Server: receive Int1, receive Int2, send sum, close communication
+
+/--
+Addition server program.
+
+This example receives two `Int` values, adds them, and sends the resulting `Int` value back.
+-/
 def additionServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send MsgType.int Eps))) :=
   RECV (fun msg applicationState =>
     ({ applicationState with intSection := msg :: applicationState.intSection }))
@@ -27,7 +36,21 @@ def additionServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send Ms
         (applicationState, sum))
         CLOSE))
 
+
+/--
+Exemplary application state for the addition client.
+
+This state uses `intSection` of the `MyStruct` to hold the integers to be added.
+-/
 def appStateAdditionClient : MyStruct := { intSection := [21, 21], floatSection := [] }
+
+
+/--
+Exemplary application state for the addition server.
+
+This state uses `intSection` of the `MyStruct` to temporarily store the integers to be added.
+-/
 def appStateAdditionServer : MyStruct := { intSection := [], floatSection := [] }
+
 
 end AdditionExample

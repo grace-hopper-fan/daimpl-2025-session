@@ -11,15 +11,19 @@ def checkType : MsgType -> MsgType -> Bool
 | MsgType.customType, MsgType.customType => true
 | _, _ => false
 
+
 def getk {k : Nat} : Nat := k
+
 
 /-- Prints an error message for duality checks -/
 def printDualError (msg : String) : IO Unit :=
   IO.eprintln s!"[Duality Error] {msg}"
 
-/-- Checks if two session types are dual to one another
+
+/-- Checks if two session types are dual to one another.
+
 This function recursively checks the structure of the session types to determine if they are dual.
-For Select and Choice, this function checks all possible branches to ensure that they match
+For Select and Choice, this function checks all possible branches to ensure that they match.
 
 If they do not match, an error message is printed during evaluation, and false is returned.
 Otherwise, the function returns true.
@@ -69,7 +73,6 @@ def checkDual : SessionType → SessionType → IO Bool
       | SessionType.Select _   => "Select"
       | SessionType.Choice _   => "Choice"
     printDualError s!"Session Type Command `{head1}` is not dual to `{head2}`" *> pure false
-
 
 
 /--

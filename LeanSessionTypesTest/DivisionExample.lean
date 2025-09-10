@@ -5,7 +5,11 @@ open Cmd
 
 namespace DivisionExample
 
--- Division-Client: send Int1, send Int2, receive Division result, close communication
+/--
+Example of a division client program.
+
+The client sends two `Int` values, and receives a `Float` value as the result.
+-/
 def divisionClient : Cmd (MyStruct) (Send MsgType.int (Send MsgType.int (Recv MsgType.float Eps))) :=
   SEND (
     fun applicationState =>
@@ -18,7 +22,12 @@ def divisionClient : Cmd (MyStruct) (Send MsgType.int (Send MsgType.int (Recv Ms
           ({ applicationState with floatSection := msg :: applicationState.floatSection }))
       CLOSE))
 
--- Division-Server: receive Int1, receive Int2, send Division result, close communication
+
+/--
+Example of a division server program.
+
+It receives two `Int` values, divides them, and sends the resulting `Float` value back.
+-/
 def divisionServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send MsgType.float Eps))) :=
   RECV (
     fun msg applicationState =>
@@ -34,5 +43,6 @@ def divisionServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send Ms
           (applicationState, sum)
         )
       CLOSE))
+
 
 end DivisionExample

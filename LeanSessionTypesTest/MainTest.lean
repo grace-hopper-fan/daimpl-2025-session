@@ -9,7 +9,7 @@ import LeanSessionTypesTest.ATMExample
 import LeanSessionTypesTest.TypicalErrors
 
 /--
-Can be used to define new test cases
+Structure representing a test case.
 `name`: The name of the test
 `action`: The function that is called for a test
 -/
@@ -17,8 +17,12 @@ structure Test where
   name : String
   action : IO Unit
 
+
 /--
-All test cases that can be executed
+List of the test cases.
+
+To add a new test case, simply append a new entry to the `allTests` list with the appropriate `name` and `action`.
+The `action` should be a function that executes the test case, e.g. a call to `Utils.runBothParallelIfDual` with the appropriate parameters.
 -/
 def allTests : List Test :=
   [ {
@@ -94,6 +98,7 @@ def allTests : List Test :=
         ATMExample.customerState
     }
   ]
+
 
 /--
 Demonstrates different session type protocols:

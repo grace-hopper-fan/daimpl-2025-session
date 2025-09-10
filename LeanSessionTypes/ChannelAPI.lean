@@ -18,11 +18,11 @@ structure Channel where
   primAccept: IO ch
   primClose: ch -> IO Unit
 
+
 /-- Concrete implementation of the Channel API
 
 It contains channels for every possible message type, and implements the required functions for managing, sending, and receiving messages.
 -/
-
 def LeanChannel: Channel := {
   ch := (Std.CloseableChannel.Sync Int) × (Std.CloseableChannel.Sync Bool) × (Std.CloseableChannel.Sync String) × (Std.CloseableChannel.Sync Float) × (Std.CloseableChannel.Sync CustomType), -- Channels for every possible type
   primSend := fun {T} msg channel => do

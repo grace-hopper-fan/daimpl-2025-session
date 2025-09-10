@@ -8,6 +8,13 @@ open Cmd
 
 namespace StaticBranchingExample
 
+/--
+Example of a client that performs arithmetic operations.
+
+It statically selects the first option in the protocol (index 0):
+Sends two integer values to the server and receives an integer value as an answer.
+The result is stored in the app state in `"result"`.
+-/
 def arithmeticClientOpt0 : Cmd (MyStruct) (Select (fun (i : Fin 3) =>
   match i with
   | ⟨0, _⟩ => Send MsgType.int (Send MsgType.int (Recv MsgType.int Eps))
@@ -16,17 +23,13 @@ def arithmeticClientOpt0 : Cmd (MyStruct) (Select (fun (i : Fin 3) =>
 )) :=
   SELECT 0 AdditionExample.additionClient
 
+
 /--
-Selects the second option in the protocol (index 0):
-Sends one value (`"valueX"`) to the server and receives the negates value as an answer.
-The result is stored in the app state in `"negated"`.
+Example of a client that performs arithmetic operations.
 
-### Example:
-
-```lean
-#eval runBothParallel (arithmeticServer (A := appStateServer)) (arithmeticClientOpt2 (A := appStateClient))
--- The client sends 42, the server answers -42, the final result is accessible using the "negated" in the app state
-```
+It statically always selects the second option in the protocol (index 1):
+Sends two integer values to the server and receives a float value as an answer.
+The result is stored in the app state in `"result"`.
 -/
 def arithmeticClientOpt1 : Cmd (MyStruct) (Select (fun (i : Fin 3) =>
   match i with
@@ -36,6 +39,12 @@ def arithmeticClientOpt1 : Cmd (MyStruct) (Select (fun (i : Fin 3) =>
 )) :=
   SELECT 1 DivisionExample.divisionClient
 
+
+/--
+Example of a server that performs arithmetic operations.
+
+Depending on the selected option, it either performs addition, division, or negation.
+-/
 def staticArithmeticServer : Cmd (MyStruct) (Choice (fun (i : Fin 3) =>
   match i with
   | ⟨0, _⟩ => Recv MsgType.int (Recv MsgType.int (Send MsgType.int Eps))
@@ -49,7 +58,16 @@ def staticArithmeticServer : Cmd (MyStruct) (Choice (fun (i : Fin 3) =>
     | ⟨2, _⟩ => NegationExample.negationServerForLists
   )
 
+
+/--
+Application state for the static arithmetic client.
+-/
 def appStateStaticBranchingClient : MyStruct := { intSection := [8, 2], floatSection := []}
+
+
+/--
+Application state for the static arithmetic server.
+-/
 def appStateStaticBranchingServer : MyStruct := { intSection := [], floatSection := [] }
 
 end StaticBranchingExample
