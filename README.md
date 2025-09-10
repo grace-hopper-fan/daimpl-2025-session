@@ -2,7 +2,8 @@
 SoSe 2025 Daimpl Project on Session Types in Lean
 
 ## Introduction
-This project provides a library for communication protocols using SessionTypes in Lean. The structure is based on the implementation provided by Peter Thiemann in Agda, [see the corresponding paper](https://dl.acm.org/doi/pdf/10.1145/3607854) and is the reference for all chapters mentioned in the following.
+This project provides a library for communication protocols using SessionTypes in Lean. The structure is based on the implementation provided by Peter Thiemann in Agda, [see the corresponding paper](https://dl.acm.org/doi/pdf/10.1145/3607854) and is the reference for all the chapters mentioned in the following.
+The recursion part of the implementation is based on the corresponding [artifact](https://github.com/peterthiemann/wsession/blob/main/src/ST-recursive.lagda), which is sound in contrast to the one proposed in the mentioned paper.
 However, this implementation does include all of the features described in the paper, it only includes branching and recursive binary session types.
 
 ### Codewalk

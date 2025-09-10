@@ -88,43 +88,31 @@ def exec {A : Type} {n : Nat} {S : SessionType n}
       -/
 
 def restart (cmdCont: CmdCont A) (channelAPI : Channel) {channel: channelAPI.ch}: IO ((CmdCont A) ⊕ A) := do
-  -- Dekonstruiere die Continuation in ihre Komponenten:
-  -- n: Stack-Größe (eigentlich n+1, da CmdCont immer mindestens Größe 1 hat)
-  -- cms: Command Stack mit Commands für verschiedene Rekursionsebenen
-  -- st: Aktueller Application State
-  let ⟨n, cms, st⟩ := cmdCont
 
-  -- Hole das Command vom obersten Stack-Level (Index 0)
-  -- cms 0 gibt ein Tupel (SessionType, Command) zurück
-  match cms 0 with
+  let ⟨n, cmdStack, state⟩ := cmdCont
+
+  match cmdStack 0 with
   | ⟨sessiontype0, cmd0⟩ => do
-    -- sessiontype0: Der Session Type für dieses Command (für Stack-Größe n+1)
-    -- cmd0: Das Command mit Index (toN (opposite 0)) = n
-
-    -- Erstelle einen neuen Stack durch Popping des obersten Elements
-    -- pop1 reduziert die Stack-Größe von (n+1) auf n
-    let poppedStack : CmdStack n A := pop1 cms
-
-    -- Führe das Command mit dem gepoppten Stack aus
-    -- Dies startet die eigentliche Ausführung des Programms neu
-    let result : IO ((CmdCont A) ⊕ A) := exec cmd0 poppedStack st channelAPI (channel := channel)
-
-    -- Gib das Ergebnis zurück
-    -- Kann entweder eine neue Continuation (.inl) oder ein finales Ergebnis (.inr) sein
+    let poppedStack : CmdStack n A := pop1 cmdStack
+    let result : IO ((CmdCont A) ⊕ A) := exec cmd0 poppedStack state channelAPI (channel := channel)
     result
 
--- partial da es nicht terminiert, vielleicht kann man es mit termination_by enforcen?
-/-partial def restart' {A : Type} (k : CmdCont A) (channelAPI : Channel) {channel: channelAPI.ch} : IO A := do
-  let r ← restart k channel
+partial def restart' {A : Type} (k : CmdCont A) (channelAPI : Channel) {channel: channelAPI.ch} : IO A := do
+  let r ← restart k channelAPI (channel := channel)
   match r with
-  | .inl k' => restart' k' channelAPI
+  /-
+    Wir matchen hier auf die Rückgabe von restart
+    Wenn das Ergebnis der linke/erste Fall ist, dann ist es ein CmdCont A und wir können damit restart' erneut aufrufen
+    Wenn das Ergebnis der rechte/zweite Fall ist, dann ist es ein A und wir können es zurückgeben
+  -/
+  | .inl k' => restart' k' channelAPI (channel := channel)
   | .inr x  => pure x
 
 
-def exec' {S : SessionType n} (cmd : Cmd A n S)
+def exec' {S : SessionType n}
+  (cmd : Cmd A n S)
   (cmdStack: CmdStack n A)
   (init : A)
   (channelAPI : Channel) {channel: channelAPI.ch}
   : IO A := do
-  restart' ⟨ _ , (push cmdStack cmd, init : CmdStack (n + 1) A × A)⟩ channelAPI
- -/
+  restart' ⟨ _ , ⟨push cmdStack cmd, init⟩⟩ channelAPI (channel := channel)
