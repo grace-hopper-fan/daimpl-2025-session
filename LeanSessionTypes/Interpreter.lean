@@ -64,27 +64,28 @@ def exec {A : Type} {n : Nat} {S : SessionType n}
 
       dbg_trace ("Cmd.CHOICE: Branch " ++ toString label ++ " selected")
       exec (cont label) cmdStack applicationState channelAPI (channel := channel)
+
   | (Cmd.LOOP nextCommand) => do
       dbg_trace s!"Cmd.LOOP: Stack before push: " ++ printCmdStack cmdStack ++ s!"\n pushing SessionType: \"{toString (getSessionTypeFromCmd cmd)}\""
-      exec nextCommand (push cmdStack cmd) applicationState channelAPI (channel := channel)
+      exec nextCommand (push cmdStack (Cmd.LOOP nextCommand)) applicationState channelAPI (channel := channel)
+
   | (Cmd.UNROLL loopBody nextCommand) => do
       dbg_trace s!"Cmd.UNROLL: Stack before push: " ++ printCmdStack cmdStack ++ "pushing SessionType: \"{toString (getSessionTypeFromCmd nextCommand)}\""
       exec loopBody (push cmdStack nextCommand) applicationState channelAPI (channel := channel)
   | (Cmd.CONTINUE i) => do
-    -- Dieser Fall existiert nur wenn n > 0
-    match n with
-    --| 0 =>
-    --    pure (.inl ⟨ n , cmdStack, applicationState⟩)
+    match cmdStack i with
+      | (tupel) =>
+          let sess_i := tupel.1
+          let cmd_i := tupel.2
+          exec cmd_i (pop1 (pop cmdStack i)) applicationState channelAPI (channel := channel)
 
-    | Nat.succ n => do
-
-
+      /-
       dbg_trace s!"Cmd.CONTINUE: Stack before pop: " ++ printCmdStack cmdStack ++ "popping"
       let poppedStack := pop cmdStack i
       dbg_trace s!"Cmd.CONTINUE: Stack after pop: " ++ printCmdStack poppedStack
       let newStackSize := toN (opposite i)
       pure (.inl ⟨newStackSize, poppedStack, applicationState⟩)
-
+      -/
 
 def restart (cmdCont: CmdCont A) (channelAPI : Channel) {channel: channelAPI.ch}: IO ((CmdCont A) ⊕ A) := do
   -- Dekonstruiere die Continuation in ihre Komponenten:
