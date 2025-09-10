@@ -19,11 +19,11 @@ def notDualClient : Cmd (MyStruct) (Send MsgType.int (Send MsgType.int (Recv Msg
   | ⟨0, _⟩   => Send MsgType.int Eps
   | ⟨1, _⟩   => Send MsgType.float Eps
 ))))) :=
-  SEND (fun applicationState => (applicationState, toMsgTypeInt applicationState.intSection.head!))
-    (SEND (fun applicationState => (applicationState, toMsgTypeInt (applicationState.intSection.tail!.head!)))
+  SEND (fun applicationState => (applicationState, applicationState.intSection.head!))
+    (SEND (fun applicationState => (applicationState, (applicationState.intSection.tail!.head!)))
       (RECV (fun msg applicationState => ({ applicationState with intSection := msg :: applicationState.intSection }))
           (SELECT 0
-            (SEND (fun applicationState => (applicationState, toMsgTypeInt applicationState.intSection.head!))
+            (SEND (fun applicationState => (applicationState, applicationState.intSection.head!))
               CLOSE))))
 
 
@@ -36,7 +36,7 @@ def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send Msg
           ({ applicationState with intSection := msg :: applicationState.intSection }))
     (RECV (fun msg applicationState =>
           ({ applicationState with intSection := msg :: applicationState.intSection }))
-      (SEND (fun applicationState => (applicationState, toMsgTypeInt (applicationState.intSection.head! + applicationState.intSection.tail!.head!)))
+      (SEND (fun applicationState => (applicationState, (applicationState.intSection.head! + applicationState.intSection.tail!.head!)))
         (CHOICE 2 (by decide) (fun (i : Fin 2) =>
           match i with
           | ⟨0, _⟩   => RECV (fun msg applicationState => ({ applicationState with intSection := msg :: applicationState.intSection })) CLOSE
@@ -83,7 +83,7 @@ def notDualServer : Cmd (MyStruct) (Recv MsgType.float (Recv MsgType.int (Send M
           ({ applicationState with floatSection := msg :: applicationState.floatSection }))
     (RECV (fun msg applicationState =>
           ({ applicationState with intSection := msg :: applicationState.intSection }))
-      (SEND (fun applicationState => (applicationState, toMsgTypeInt (applicationState.intSection.head! + applicationState.intSection.tail!.head!)))
+      (SEND (fun applicationState => (applicationState, (applicationState.intSection.head! + applicationState.intSection.tail!.head!)))
         (CHOICE 2 (by decide) (fun (i : Fin 2) =>
           match i with
           | ⟨0, _⟩   => RECV (fun msg applicationState => ({ applicationState with intSection := msg :: applicationState.intSection })) CLOSE
@@ -107,7 +107,7 @@ def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send Msg
           ({ applicationState with intSection := msg :: applicationState.intSection }))
     (RECV (fun msg applicationState =>
           ({ applicationState with intSection := msg :: applicationState.intSection }))
-      (SEND (fun applicationState => (applicationState, toMsgTypeInt (applicationState.intSection.head! + applicationState.intSection.tail!.head!)))
+      (SEND (fun applicationState => (applicationState, (applicationState.intSection.head! + applicationState.intSection.tail!.head!)))
         (CHOICE 1 (by decide) (fun (i : Fin 1) =>
           match i with
           | ⟨0, _⟩   => RECV (fun msg applicationState => ({ applicationState with intSection := msg :: applicationState.intSection })) CLOSE
@@ -130,7 +130,7 @@ def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send Msg
           ({ applicationState with intSection := msg :: applicationState.intSection }))
     (RECV (fun msg applicationState =>
           ({ applicationState with intSection := msg :: applicationState.intSection }))
-      (SEND (fun applicationState => (applicationState, toMsgTypeInt (applicationState.intSection.head! + applicationState.intSection.tail!.head!)))
+      (SEND (fun applicationState => (applicationState, (applicationState.intSection.head! + applicationState.intSection.tail!.head!)))
         (CHOICE 1 (by decide) (fun (i : Fin 2) =>
           match i with
           | ⟨0, _⟩   => RECV (fun msg applicationState => ({ applicationState with intSection := msg :: applicationState.intSection })) CLOSE

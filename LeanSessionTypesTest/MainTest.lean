@@ -86,7 +86,12 @@ def allTests : List Test :=
     },
     {
       name := "atm",
-      action := Utils.runBothParallelIfDual LeanChannel ATMExample.atm ATMExample.customer ATMExample.atmState ATMExample.customerState
+      action := Utils.runBothParallelIfDual
+        LeanChannel
+        ATMExample.atm
+        ATMExample.customer
+        ATMExample.atmState
+        ATMExample.customerState
     }
   ]
 

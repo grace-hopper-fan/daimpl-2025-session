@@ -1,15 +1,9 @@
 import LeanSessionTypesTest.Utils
---import LeanSessionTypes.BasicTypes
 
 open SessionType
-open MsgType
 open Cmd
 
 namespace DivisionExample
-
-def toMsgTypeInt (l : List Int) : MsgType.int.denoteMsgType := l.head!
-
-def toMsgTypeFloat (l : List Float) : MsgType.float.denoteMsgType := l.head!
 
 -- Division-Client: send Int1, send Int2, receive Division result, close communication
 def divisionClient : Cmd (MyStruct) (Send MsgType.int (Send MsgType.int (Recv MsgType.float Eps))) :=

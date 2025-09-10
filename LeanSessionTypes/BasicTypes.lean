@@ -73,13 +73,23 @@ inductive SessionType where
 | Select  : {k : Nat} → (Fin k → SessionType) → SessionType
 | Choice  : {k : Nat} → (Fin k → SessionType) → SessionType
 
--- Cmd describes a program for a session type that works with a local application state.
-inductive Cmd (A: Type): SessionType → Type where -- A is an ApplicationState
+/--
+Cmd is used to describe a program for a session type.
+The Command can be run by the interpreter and uses a local application state `A` to store values.
+
+Each command corresponds to one session type.
+- `Cmd.CLOSE`: Closes the session
+- `Cmd.SEND getMsgFromState nextCommand`: Sends the value returned by `getMsgFromState` and continues with `nextCommand`
+- `Cmd.RECV putMsgToState nextCommand`: Receives a value and handles it with `putMsgToState`, then continues with `nextCommand`
+- `Cmd.SELECT i nextCommand`: Statically selects branch `i` and continues with `nextCommand`
+- `Cmd.DSELECT getLabel nextCommand`: Dynamically selects the branch that is returned from `getLabel`, then continues with `nextCommand`
+- `Cmd.CHOICE (i : Fin k) nextCommand`: Executes the branch `i` that is chosen via a `Cmd.SELECT`/`Cmd.DSELECT` on the other side
+-/
+inductive Cmd (A: Type): SessionType → Type where
 | CLOSE : Cmd A SessionType.Eps
-| SEND {T: MsgType} {S : SessionType} : (A → (A × T.denoteMsgType)) → Cmd A S → Cmd A (SessionType.Send T S)  -- nimmt den application state, extrahiert den  Nachrichtenwert (modifiziert ggf) und schickt das über einen Channel
-| RECV {T: MsgType} {S : SessionType} : (T.denoteMsgType → A → A) → Cmd A S → Cmd A (SessionType.Recv T S) -- empfängt Nachricht, speichert Wert in ApplicationState und gibt den neuen ApplicationState zurück
+| SEND {T: MsgType} {S : SessionType} : (A → (A × T.denoteMsgType)) → Cmd A S → Cmd A (SessionType.Send T S)
+| RECV {T: MsgType} {S : SessionType} : (T.denoteMsgType → A → A) → Cmd A S → Cmd A (SessionType.Recv T S)
 -- Branching constructs
-| SELECT {k : Nat} {Si : Fin k → SessionType} : (i : Fin k) → Cmd A (Si i) → Cmd A (SessionType.Select Si) -- wählt Branch i und führt entsprechendes Kommando aus
-| DSELECT {k : Nat} {Si : Fin k → SessionType} : (getl: A → A × Fin k) → ((i : Fin k) → Cmd A (Si i)) → Cmd A (SessionType.Select Si) -- select branch i dynamically
--- TODO: schöner umsetzen, dass k > 0 sein muss
-| CHOICE (k : Nat) /-(h : 0 < k)-/ {Si : Fin k → SessionType} : ((i : Fin k) → Cmd A (Si i)) → Cmd A (SessionType.Choice Si) -- bietet alle Branches an, andere Seite wählt
+| SELECT {k : Nat} {Si : Fin k → SessionType} : (i : Fin k) → Cmd A (Si i) → Cmd A (SessionType.Select Si)
+| DSELECT {k : Nat} {Si : Fin k → SessionType} : (getl: A → A × Fin k) → ((i : Fin k) → Cmd A (Si i)) → Cmd A (SessionType.Select Si)
+| CHOICE (k : Nat) (h : 0 < k) {Si : Fin k → SessionType} : ((i : Fin k) → Cmd A (Si i)) → Cmd A (SessionType.Choice Si)

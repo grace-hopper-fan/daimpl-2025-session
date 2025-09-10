@@ -46,7 +46,7 @@ def negationServerForLists : Cmd (MyStruct) (Recv MsgType.int (Send MsgType.int 
   (SEND (fun applicationState =>
     let x := applicationState.intSection.head!
     let negated := -x
-    (applicationState, toMsgTypeInt negated))
+    (applicationState, negated))
   CLOSE)
 
 end NegationExample

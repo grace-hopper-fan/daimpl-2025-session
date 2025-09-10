@@ -24,7 +24,7 @@ def additionServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send Ms
         let x := applicationState.intSection.head!
         let y := applicationState.intSection.tail!.head!
         let sum := x + y
-        (applicationState, toMsgTypeInt sum))
+        (applicationState, sum))
         CLOSE))
 
 def appStateAdditionClient : MyStruct := { intSection := [21, 21], floatSection := [] }

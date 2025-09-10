@@ -70,7 +70,7 @@ def customer : Cmd (CustomerState) (
   fun customerState =>
     dbg_trace s!"[Customer] Sending PIN: {customerState.pin}"
     (customerState, customerState.pin)
-  ) (Cmd.CHOICE 2 /-(by decide)-/ (fun (i : Fin 2) =>
+  ) (Cmd.CHOICE 2 (by decide) (fun (i : Fin 2) =>
     match i with
     | ⟨0, _⟩ =>  -- correct pin branch
       (Cmd.DSELECT
@@ -138,7 +138,7 @@ def atm : Cmd (ATMState) (
   (fun i =>
     match i with
     | ⟨0, _⟩ =>  -- correct pin branch
-      (Cmd.CHOICE 2 /-(by decide)-/ (fun (j : Fin 2) =>
+      (Cmd.CHOICE 2 (by decide) (fun (j : Fin 2) =>
         match j with
         | ⟨0, _⟩ =>  -- withdrawal branch
           (Cmd.RECV (
