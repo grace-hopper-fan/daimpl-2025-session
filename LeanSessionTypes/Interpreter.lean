@@ -8,13 +8,25 @@ import LeanSessionTypes.Recursion.CmdStackPop1
 import LeanSessionTypes.Recursion.CmdStackPop
 
 
-open SessionType
-open MsgType
-open Cmd
-
+/--
+Helper function used in `Cmd.SELECT` to convert an `Int` to a `MsgType.int.denoteMsgType`
+-/
 def toMsgTypeInt (x : Int) : MsgType.int.denoteMsgType := x
+
+
+/--
+Helper function used in `Cmd.CHOICE` to convert an `Int` to a `MsgType.int.denoteMsgType`
+-/
 def fromMsgTypeIntToInt (x : MsgType.int.denoteMsgType) : Int := x
 
+
+/--
+Implementation of the interpreter.
+
+This is used to execute a `Cmd` with a given application state and channel API.
+
+`exec cmd state channelAPI (channel := channel)` executes the interpreter with a given command, application state, and channel API.
+-/
 def getSessionTypeFromCmd {A : Type} {n : Nat} {S : SessionType n} (cmd : Cmd A n S) : SessionType n := S
 -- inductive Cmd (A: Type): Nat → SessionType n → Type where -- A is an ApplicationState
 -- partial: tells Lean that the termination of the function depends on the input program not the structure itself, maybe we need CmdCont anyways
@@ -26,7 +38,6 @@ def exec {A : Type} {n : Nat} {S : SessionType n}
   (applicationState : A)
   (channelAPI : Channel) {channel: channelAPI.ch}
   : IO ((CmdCont A) ⊕ A) := do
-
   match fuel with
   | 0 => throw (IO.userError "exec: Out of fuel, possible non-terminating computation")
   | fuel' + 1 => do

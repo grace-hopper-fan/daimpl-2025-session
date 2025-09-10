@@ -1,69 +1,116 @@
 import LeanSessionTypes.BasicTypes
 
 open SessionType
-open MsgType
 
-
-/-!
-  Dualitätsrelation: Zwei Endpunkte eines Kanals müssen duale Protokolle sprechen
--/
-
-inductive Dual : SessionType n -> SessionType n -> Prop
-| send_recv : ∀ {a r s}, Dual (Send a r) (Recv a s) → Dual (Recv a s) (Send a r)
-| recv_send : ∀ {a r s}, Dual (Recv a r) (Send a s) → Dual (Send a s) (Recv a r)
-| eps : Dual Eps Eps
-| select_choice : ∀ {k Si}, (i : Fin k) → Dual (Select Si) (Choice Si) → Dual (Choice Si) (Select Si)
-| choice_select : ∀ {k Si}, (i : Fin k) → Dual (Choice Si) (Select Si) → Dual (Select Si) (Choice Si)
-
+/-- Checks if two message types are equal -/
 def checkType : MsgType -> MsgType -> Bool
 | MsgType.int, MsgType.int => true
 | MsgType.bool, MsgType.bool => true
+| MsgType.string, MsgType.string => true
+| MsgType.float, MsgType.float => true
+| MsgType.customType, MsgType.customType => true
 | _, _ => false
 
 
-mutual
-  def checkAllDual {k : Nat} (r s : Fin k → SessionType n) : Bool :=
-    (List.finRange k).all fun i =>
-      checkDual (r i) (s i)
+def getk {k : Nat} : Nat := k
 
-  -- Funktion, die prüft, ob zwei Session Types dual sind
-  def checkDual : SessionType n -> SessionType n -> Bool
-  | Send T1 r, Recv T2 s => (checkType T1 T2 && checkDual r s)
-  | Recv T1 r, Send T2 s => (checkType T1 T2 && checkDual r s)
-  | Eps, Eps => true
-  --| Select r, Choice s => checkAllDual r s
-  --| Choice r, Select s => checkAllDual r s
-  | _, _ => false
-end
-/-!
--- Funktion, die den dualen Session Type zu einem gegebenen Session Type generiert
+
+/-- Prints an error message for duality checks -/
+def printDualError (msg : String) : IO Unit :=
+  IO.eprintln s!"[Duality Error] {msg}"
+
+
+/-- Checks if two session types are dual to one another.
+
+This function recursively checks the structure of the session types to determine if they are dual.
+For Select and Choice, this function checks all possible branches to ensure that they match.
+
+If they do not match, an error message is printed during evaluation, and false is returned.
+Otherwise, the function returns true.
+-/
+def checkDual : SessionType → SessionType → IO Bool
+  --| SessionType.Send T1 r, SessionType.Recv T2 s => checkType T1 T2 && checkDual r s
+  | SessionType.Send T1 r, SessionType.Recv T2 s =>
+  if checkType T1 T2 then
+    checkDual r s
+  else
+    printDualError s!"Send/Recv types not matching: `{T1}` vs `{T2}`" *> pure false
+  | SessionType.Recv T1 r, SessionType.Send T2 s =>
+  if checkType T1 T2
+    then checkDual r s
+  else
+    printDualError s!"Recv/Send types not matching: `{T1}` vs `{T2}`" *> pure false
+  | SessionType.Eps, SessionType.Eps => pure true
+  | SessionType.Select r, SessionType.Choice s =>
+      -- mit k als explizitem Parameter würde es auch funktionieren, dann kann man das einfach im Pattern Match abgreifen
+      let kr := getk
+      let ks := getk
+      if h : kr = ks then
+        let hFin : Fin kr = Fin ks := by rw [h] -- wir machen aus h einen Typbeweis und casten mit dem Wissen
+        (List.finRange kr).allM fun i =>
+          checkDual (r i) (s (Eq.mp hFin i))
+      else
+        printDualError s!"Select/Choice number of branches not matching: `{kr}` vs `{ks}`" *> pure false
+  | SessionType.Choice r, SessionType.Select s =>
+      let kr := getk
+      let ks := getk
+      if h : kr = ks then
+        let hFin : Fin kr = Fin ks := by rw [h]
+        (List.finRange kr).allM fun i => checkDual (r i) (s (Eq.mp hFin i))
+      else
+        printDualError s!"Choice/Select number of branches not matching: `{kr}` vs `{ks}`" *> pure false
+  | s1, s2 =>
+    let head1 := match s1 with
+      | SessionType.Send _ _   => "Send"
+      | SessionType.Recv _ _   => "Recv"
+      | SessionType.Eps        => "Eps"
+      | SessionType.Select _   => "Select"
+      | SessionType.Choice _   => "Choice"
+    let head2 := match s2 with
+      | SessionType.Send _ _   => "Send"
+      | SessionType.Recv _ _   => "Recv"
+      | SessionType.Eps        => "Eps"
+      | SessionType.Select _   => "Select"
+      | SessionType.Choice _   => "Choice"
+    printDualError s!"Session Type Command `{head1}` is not dual to `{head2}`" *> pure false
+
+
+/--
+Generates the dual session type to a given session type.
+Example usage:
+```lean
+def x1 : SessionType := Send MsgType.int (Recv MsgType.bool Eps)
+def dualX1 : SessionType := generateDual x1
+```
+-/
 def generateDual : SessionType → SessionType
 | Send a r   => Recv a (generateDual r)
 | Recv a r   => Send a (generateDual r)
 | Eps        => Eps
-| Choice r s => Offer (generateDual r) (generateDual s)
-| Offer r s  => Choice (generateDual r) (generateDual s)
+| Choice r   => Select (fun i => generateDual (r i))
+| Select s   => Choice (fun i => generateDual (s i))
 
 
+/- Example session types-/
+def x1 : SessionType := Send MsgType.int (Recv MsgType.bool Eps)
+def x2 : SessionType := Recv MsgType.int (Send MsgType.bool Eps)
+def atm : SessionType := Send MsgType.int (
+    Choice (fun (i : Fin 2) =>
+      match i with
+      | ⟨0, _⟩ => Select (fun (j : Fin 2) =>
+        match j with
+        | ⟨0, _⟩ => Send MsgType.int (
+          Recv MsgType.int Eps
+        )
+        | ⟨1, _⟩ => Send MsgType.int Eps
+      )
+      | ⟨1, _⟩ => Eps
+    )
+  )
 
-/-!
-class Dual (r : SessionType) (s : SessionType) : Prop
+def y : SessionType := generateDual x1
+def dualAtm : SessionType := generateDual atm
 
--- Senden und Empfangen sind dual
-instance dual_send {a r s} [Dual r s] : Dual (SessionType.Send a r) (SessionType.Recv a s) := ⟨⟩ -- in [] steht, was im Kontext als vorausgesetzt angneommen wird; wenn r und s schon Dual sind, dann ist der Beweis trivial, was durch ⟨⟩ impliziert wird
-instance dual_recv {a r s} [Dual r s] : Dual (Recv a r) (Send a s) := ⟨⟩
-
--- Das leere Protokoll ist dual zu sich selbst
-instance dual_eps : Dual Eps Eps := ⟨⟩
-
--- Alternativen sind dual
-instance dual_choice {r1 r2 s1 s2} [Dual r1 s1] [Dual r2 s2] : Dual (Choice r1 r2) (Offer s1 s2) := ⟨⟩
-instance dual_offer {r1 r2 s1 s2} [Dual r1 s1] [Dual r2 s2] : Dual (Offer r1 r2) (Choice s1 s2) := ⟨⟩
-
--- if r and s are dual session types ([Dual r s]), then their recursive forms Rec r and Rec s are also dual (Dual (Rec r) (Rec s))
-instance dual_rec {r s} [Dual r s] : Dual (Rec r) (Rec s) := ⟨⟩
-
--- asserts that for any variable v, the session type variable Var v is self-dual (Dual (Var v) (Var v)
-instance dual_var {v} : Dual (Var v) (Var v) := ⟨⟩
--/
--/
+#eval checkDual x1 y
+#eval checkDual x2 y
+#eval checkDual atm dualAtm

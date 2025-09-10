@@ -1,8 +1,14 @@
-- ATM Example fertig machen ✓
-  - in Readme erklären ✓
+- ATM Example fertig machen
+    - Kommentare an Branches
+    - Rekursion einbauen
+        - evtl. kompletten Code nesten
+        - evtl. erst Pin eingeben und dann die Rekursion starten
+        - evtl. verschachtelte Rekursion (verschachtelte Schleifen) => ja, das ist schön komplex, sollten wir so machen
+    - in Readme erklären
 - Rekursion Beispiel implementieren, auch wenn Rekursion noch nicht läuft
 - CheckDual fixen ✓
 - Docstrings ✓
 - typische Fehler implementieren ✓
 - Funktion implementieren, die für einen SessionType dessen dualen Session Type zurückgibt ✓
 - Fuel parameter in doku erklären
+- Benutzung von der generateDual Funktion erklären und zeigen

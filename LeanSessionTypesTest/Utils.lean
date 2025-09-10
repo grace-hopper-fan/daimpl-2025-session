@@ -3,14 +3,12 @@ import LeanSessionTypes.ChannelAPI
 import LeanSessionTypes.Interpreter
 import LeanSessionTypes.Duality
 
-open SessionType
-open MsgType
-open Cmd
-
 namespace Utils
 
 /--
 Runs two session type programs that communicate on the same channel.
+
+The programs must be dual (e.g., Send <-> Recv) to each other.
 
 `runBothParallel` takes two programs (e.g.. client and server) and executes them concurrently by starting two tasks.
 The initial application states are set to `state1` and `state2`, respectively.
@@ -25,10 +23,10 @@ The initial application states are set to `state1` and `state2`, respectively.
 #eval Utils.runBothParallel NegationExample.negationServer NegationExample.negationClient Utils.appStateDefault appStateNegationClient
 ```
 -/
-def runBothParallel {S1: SessionType n1} {S2: SessionType n2}
+private def runBothParallel {S1: SessionType n1} {S2: SessionType n2}
   (channelAPI : Channel)
   (cmd1 : Cmd A1 n1 S1)
-  (cmd2 : Cmd A2 n2 S2) /-(isdual: dual cmd1 cmd2)-/
+  (cmd2 : Cmd A2 n2 S2)
   (stack1: CmdStack n1 A1)
   (stack2: CmdStack n2 A2)
   (state1: A1)
@@ -50,10 +48,29 @@ def runBothParallel {S1: SessionType n1} {S2: SessionType n2}
 
   IO.println s!"Finished"
 
--- verwendet in Programmen mit ints floats im ApplicationState
 
+/--
+Runs two session type programs that communicate on the same channel.
+
+The function checks if both session types are dual before running the programs.
+If they are not dual, the function panics and aborts execution.
+
+`runBothParallelIfDual` takes two programs (e.g.. client and server) and executes them concurrently by starting two tasks.
+-/
+def runBothParallelIfDual (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) (state1: A1) (state2: A2): IO Unit := do
+  let isDual ← checkDual S1 S2
+  if isDual then
+    runBothParallel channelAPI cmd1 cmd2 state1 state2
+  else
+    panic! "Session types are not dual! Aborting."
 end Utils
 
+
+/--
+Custom structure for holding an arbitrary amount of ints and floats.
+
+This is used in several examples throughout the library.
+-/
 structure MyStruct where
   intSection : List Int
   floatSection : List Float

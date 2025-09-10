@@ -1,13 +1,11 @@
-import Lean
-import Lean.Elab.Tactic
-import Std.Data.HashMap
-
--- set_option diagnostics true
 /-!
   Defines the basic types for communication required by session types
 -/
 
--- Supported types for session types
+
+/--
+`MsgType` describes the possible types of messages that can be exchanged in a session type
+-/
 inductive MsgType : Type
 | int : MsgType
 | bool : MsgType
@@ -26,13 +24,47 @@ instance : ToString MsgType where
     | MsgType.customType => "customType"
 
 
+
+/--
+Provides a `ToString` instance for `MsgType`, allowing message types to be converted to human-readable strings for debugging and output.
+-/
+instance : ToString MsgType where
+  toString
+    | MsgType.int        => "int"
+    | MsgType.bool       => "bool"
+    | MsgType.string     => "string"
+    | MsgType.float      => "float"
+    | MsgType.customType => "customType"
+
+
+/--
+`CustomType` is an example structure used as a custom message type in session type protocols.
+It contains an integer, a boolean, and a string field.
+-/
 structure CustomType where
   a : Int
   b : Bool
   c : String
 
--- The bracket function from the paper
---@[reducible]
+
+/--
+Provides a `ToString` instance for `CustomType`, allowing values of this structure to be converted to a readable string for debugging and output.
+-/
+instance : ToString CustomType where
+  toString ct := s!"CustomType(a: {ct.a}, b: {ct.b}, c: {ct.c})"
+
+
+/--
+`denoteMsgType` maps a `MsgType` to its corresponding Lean type.
+
+The supported types are:
+- `int`: `Int`
+- `bool`: `Bool`
+- `string`: `String`
+- `float`: `Float`
+- `customType`: A custom structure `CustomType` to demonstrate extensibility.
+This allows session types to be parameterized by concrete message types for type-safe communication.
+-/
 def MsgType.denoteMsgType : MsgType → Type
 | MsgType.int  => Int
 | MsgType.bool => Bool
@@ -40,6 +72,17 @@ def MsgType.denoteMsgType : MsgType → Type
 | MsgType.float => Float
 | MsgType.customType => CustomType
 
+
+/--
+  Definition of a session type.
+
+  This project implements the basic session type constructs:
+  - Send: send a message of a given type and continue with another session type
+  - Recv: receive a message of a given type and continue with another session type
+  - Eps: end of communication
+  - Select: select one of k branches to continue the session
+  - Choice: offer k branches to the other party
+-/
 inductive SessionType : Nat -> Type where
 | Send {n}   : MsgType → SessionType n → SessionType n
 | Recv {n}   : MsgType → SessionType n → SessionType n
@@ -74,7 +117,21 @@ instance toStringSessionType (n : Nat) : ToString (SessionType n) where
 
 def eps0 : SessionType 0 := SessionType.Eps -- benötigt, siehe Kommentar Z. 14 im NegationExample
 
--- Cmd describes a program for a session type that works with a local application state.
+
+/--
+Cmd is used to describe a program for a session type.
+
+The Command can be run by the interpreter and uses a local application state `A` to store values.
+
+Each command corresponds to one session type.
+- `Cmd.CLOSE`: Closes the session
+- `Cmd.SEND getMsgFromState nextCommand`: Sends the value returned by `getMsgFromState` and continues with `nextCommand`
+- `Cmd.RECV putMsgToState nextCommand`: Receives a value and handles it with `putMsgToState`, then continues with `nextCommand`
+- `Cmd.SELECT i nextCommand`: Statically selects branch `i` and continues with `nextCommand`
+- `Cmd.DSELECT getLabel nextCommand`: Dynamically selects the branch that is returned from `getLabel`, then continues with `nextCommand`
+- `Cmd.CHOICE (i : Fin k) nextCommand`: Executes the branch `i` that is chosen via a `Cmd.SELECT`/`Cmd.DSELECT` on the other side
+-/
+
 inductive Cmd (A: Type): Nat → SessionType n → Type where -- A is an ApplicationState
 | CLOSE : Cmd A n SessionType.Eps
 | SEND {T: MsgType} {S : SessionType n} : (A → (A × T.denoteMsgType)) → Cmd A n S → Cmd A n (SessionType.Send T S)  -- nimmt den application state, extrahiert den  Nachrichtenwert (modifiziert ggf) und schickt das über einen Channel

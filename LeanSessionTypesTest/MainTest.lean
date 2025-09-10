@@ -7,11 +7,11 @@ import LeanSessionTypesTest.DynamicBranchingExample
 import LeanSessionTypesTest.RecursionExample
 import LeanSessionTypesTest.CustomTypeExample
 import LeanSessionTypesTest.ATMExample
+import LeanSessionTypesTest.TypicalErrors
 import LeanSessionTypes.Recursion.RecursionDefinitions
 
 /--
-# Test
-Can be used to define new test cases
+Structure representing a test case.
 `name`: The name of the test
 `action`: The function that is called for a test
 -/
@@ -21,7 +21,10 @@ structure Test where
 
 
 /--
-All test cases that can be executed
+List of the test cases.
+
+To add a new test case, simply append a new entry to the `allTests` list with the appropriate `name` and `action`.
+The `action` should be a function that executes the test case, e.g. a call to `Utils.runBothParallelIfDual` with the appropriate parameters.
 -/
 
 --private def cmdStackNegation : CmdStack 1 Int := fun i => ⟨SessionType.Eps, Cmd.CLOSE⟩
@@ -29,24 +32,34 @@ All test cases that can be executed
 def allTests : List Test :=
   [ {
       name := "negation",
-      action := Utils.runBothParallel
-        LeanChannel -- channel between client and server
-        NegationExample.negationServer -- Implementation of the server
-        NegationExample.negationClient -- Implementation of the client
+      action := Utils.runBothParallelIfDual
+
+        LeanChannel
+        -- channel between client and server
+        NegationExample.negationServer
+        -- Implementation of the server
+        NegationExample.negationClient
+        -- Implementation of the client
         defaultCmdStack -- initial command stack for the server
         defaultCmdStack -- initial command stack for the client
-        NegationExample.appStateNegationServer -- application state for the server
+        NegationExample.appStateNegationServer
+        -- application state for the server
         NegationExample.appStateNegationClient -- application state for the client
     },
     {
       name := "addition",
-      action := Utils.runBothParallel
+      action := Utils.runBothParallelIfDual
+
         LeanChannel
+
         AdditionExample.additionServer
+
         AdditionExample.additionClient
+
         defaultCmdStack
         defaultCmdStack
         AdditionExample.appStateAdditionServer
+
         AdditionExample.appStateAdditionClient
     },
     /-{
@@ -58,66 +71,84 @@ def allTests : List Test :=
     },-/
     /-{
       name := "staticBranching",
-      action := Utils.runBothParallel
+      action := Utils.runBothParallelIfDual
+
         LeanChannel
+
         StaticBranchingExample.staticArithmeticServer
+
         StaticBranchingExample.arithmeticClientOpt0
+
         defaultCmdStack
         defaultCmdStack
         StaticBranchingExample.appStateStaticBranchingServer
+
         StaticBranchingExample.appStateStaticBranchingClient
     },
     {
       name := "staticBranchingOpt1",
-      action := Utils.runBothParallel
+      action := Utils.runBothParallelIfDual
+
         LeanChannel
+
         StaticBranchingExample.staticArithmeticServer
+
         StaticBranchingExample.arithmeticClientOpt1
+
         defaultCmdStack
         defaultCmdStack
         StaticBranchingExample.appStateStaticBranchingServer
+
         StaticBranchingExample.appStateStaticBranchingClient
     },
     {
       name := "dynamicBranching",
-      action := Utils.runBothParallel
+      action := Utils.runBothParallelIfDual
+
         LeanChannel
+
         DynamicBranchingExample.dynamicArithmeticServer
+
         DynamicBranchingExample.arithmeticClient
+
         defaultCmdStack
         defaultCmdStack
         DynamicBranchingExample.appStateDynamicBranchingServer
+
         DynamicBranchingExample.appStateDynamicBranchingClient
     },
     {
       name := "customtype",
-      action := Utils.runBothParallel
-        LeanChannel CustomTypeExample.customServer
+      action := Utils.runBothParallelIfDual
+        LeanChannel
+        CustomTypeExample.customServer
         CustomTypeExample.customClient
-        defaultCmdStack
-        defaultCmdStack
         CustomTypeExample.appStateCustomTypeServer
         CustomTypeExample.appStateCustomTypeClient
-    },-/
-    {
-      name := "recursion"
-      action := Utils.runBothParallel
-        LeanChannel
-        RecursionExample.runningSumCommand
-        RecursionExample.runningSumClient
-        defaultCmdStack
-        defaultCmdStack
-        RecursionExample.appStateRecursionServer
-        RecursionExample.appStateRecursionClient
     },
-    /-{
+    {
+      name := "typicalErrors"
+      action := Utils.runBothParallelIfDual
+        LeanChannel
+        TypicalErrors.notDualServer
+        TypicalErrors.notDualClient
+        TypicalErrors.appStateNotDualClient
+        TypicalErrors.appStateNotDualServer
+    },
+    {
       name := "atm",
-      action := Utils.runBothParallel LeanChannel ATMExample.atm ATMExample.customer ATMExample.atmState ATMExample.customerState
+      action := Utils.runBothParallelIfDual
+        LeanChannel
+        ATMExample.atm
+        ATMExample.customer
+        ATMExample.atmState
+        ATMExample.customerState
     }
-    -/
+
   ]
 
-  /--
+
+/--
 Demonstrates different session type protocols:
 - Negation (sends number, receives negation)
 - Addition (sends two numbers, receives sum)

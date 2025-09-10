@@ -1,8 +1,15 @@
 import Std.Sync.Channel
 import LeanSessionTypes.BasicTypes
---#check Std.CloseableChannel.Sync
 
+/--
+Channel API for session types
+It provides a way to send MessageTypes
 
+- `primSend`: Sends a message of a given type over the channel
+- `primRecv`: Receives a message of a given type from the channel
+- `primAccept`: Creates a new channel
+- `primClose`: Closes the channel
+-/
 structure Channel where
   --A:Type -- Verwendung, wenn A kein Parameter sondern ein "Attribut" ist
   ch : Type
@@ -11,8 +18,13 @@ structure Channel where
   primAccept: IO ch
   primClose: ch -> IO Unit
 
+
+/-- Concrete implementation of the Channel API
+
+It contains channels for every possible message type, and implements the required functions for managing, sending, and receiving messages.
+-/
 def LeanChannel: Channel := {
-  ch := (Std.CloseableChannel.Sync Int) × (Std.CloseableChannel.Sync Bool) × (Std.CloseableChannel.Sync String) × (Std.CloseableChannel.Sync Float) × (Std.CloseableChannel.Sync CustomType), -- zwei Channels: einen für Int und einen für Bool
+  ch := (Std.CloseableChannel.Sync Int) × (Std.CloseableChannel.Sync Bool) × (Std.CloseableChannel.Sync String) × (Std.CloseableChannel.Sync Float) × (Std.CloseableChannel.Sync CustomType), -- Channels for every possible type
   primSend := fun {T} msg channel => do
     match T with
     | MsgType.int => do
@@ -30,9 +42,9 @@ def LeanChannel: Channel := {
     | MsgType.customType =>
         let (_, _, _, _, customChannel) := channel
         let _ ← customChannel.send msg
+
   primRecv := fun {T} channel => do
     let (intChannel, boolChannel, stringChannel, floatChannel, customChannel) := channel
-
     match T with
     | MsgType.int => do
       let optMsg ← intChannel.recv
@@ -66,7 +78,7 @@ def LeanChannel: Channel := {
         let optMsg ← customChannel.recv
         match optMsg with
         | some customVal => do
-          IO.println s!"Received customType"
+          IO.println s!"Received customType: {customVal}"
           pure (customVal)
         | none => throw $ IO.userError "customType channel closed"
 
@@ -77,6 +89,7 @@ def LeanChannel: Channel := {
     let floatCh ← Std.CloseableChannel.Sync.new (some 0)
     let customCh ← Std.CloseableChannel.Sync.new (some 0)
     pure (intCh, boolCh, stringCh, floatCh, customCh)
+
   primClose := fun channel => do
     let (intChannel, boolChannel, stringChannel, floatChannel, customChannel) := channel
     try
