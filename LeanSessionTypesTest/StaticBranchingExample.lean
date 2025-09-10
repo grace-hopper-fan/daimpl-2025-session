@@ -42,7 +42,7 @@ def staticArithmeticServer : Cmd (MyStruct) (Choice (fun (i : Fin 3) =>
   | ⟨1, _⟩ => Recv MsgType.int (Recv MsgType.int (Send MsgType.float Eps))
   | ⟨2, _⟩ => Recv MsgType.int (Send MsgType.int Eps)
 )) :=
-  CHOICE 3 (by decide) (fun (i : Fin 3) =>
+  CHOICE 3 /-(by decide)-/ (fun (i : Fin 3) =>
     match i with
     | ⟨0, _⟩ => AdditionExample.additionServer
     | ⟨1, _⟩ => DivisionExample.divisionServer
