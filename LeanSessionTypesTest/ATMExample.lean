@@ -112,17 +112,17 @@ In the case of a deposit, they send the amount to deposit, and the session is cl
 
 -/
 def customer : Cmd (CustomerState) (
-  Send MsgType.int (
-    Choice (fun (i : Fin 2) =>
+  Send MsgType.int ( -- Send PIN
+    Choice (fun (i : Fin 2) => -- Wait for atm to accept or reject
       match i with
-      | ⟨0, _⟩ => Select (fun (j : Fin 2) =>
+      | ⟨0, _⟩ => Select (fun (j : Fin 2) => -- Select withdraw or deposit
         match j with
         | ⟨0, _⟩ => Send MsgType.int (
-          Recv MsgType.int Eps
+          Recv MsgType.int Eps -- Withdrawal
         )
-        | ⟨1, _⟩ => Send MsgType.int Eps
+        | ⟨1, _⟩ => Send MsgType.int Eps -- Deposit
       )
-      | ⟨1, _⟩ => Eps
+      | ⟨1, _⟩ => Eps -- Pin wrong
     )
   )
 ) := Cmd.SEND (
@@ -153,6 +153,7 @@ def customer : Cmd (CustomerState) (
           | ⟨1, _⟩ =>  -- deposit branch
             (Cmd.SEND (
               fun customerState =>
+                -- TODO decrease cash by desiredAmount
                 dbg_trace s!"[Customer] Sending deposit amount: {customerState.desiredAmount}"
                 (customerState, customerState.desiredAmount)
             ) (Cmd.CLOSE))
@@ -175,10 +176,10 @@ It either returns the amount or 0, if the balance is insufficient.
 For a deposit, it simply adds the amount to the balance.
 -/
 def atm : Cmd (ATMState) (
-  Recv MsgType.int (
-    Select (fun (i : Fin 2) =>
+  Recv MsgType.int ( -- Receive PIN
+    Select (fun (i : Fin 2) => -- Accept or reject pin
       match i with
-      | ⟨0, _⟩ => Choice (fun (j : Fin 2) =>
+      | ⟨0, _⟩ => Choice (fun (j : Fin 2) => -- Wait for customer to choose withdraw or deposit
         match j with
         | ⟨0, _⟩ => Recv MsgType.int (
           Send MsgType.int Eps -- Withdrawal
@@ -213,6 +214,7 @@ def atm : Cmd (ATMState) (
           (Cmd.RECV (
             fun input atmState =>
               let amountRequested : Int := input
+              -- Check if the customer has sufficient funds
               let amountToDispense : Int := if amountRequested > atmState.balance then
                 0
               else
