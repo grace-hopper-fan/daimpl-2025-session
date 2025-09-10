@@ -26,3 +26,15 @@ def pop1  {n : Nat} (oldStack : CmdStack (n + 1) A) : CmdStack n A
     --let cmd := Eq.mp (by grind [Fin.opposite]) oldCmd
 
     ⟨sess, cmd⟩
+
+-- dieses Theorem zeigt, dass pop1 den Stack verkleinert
+-- dafür muss uns jetzt aber leider jemand einen Beweis übergeben
+theorem pop1_decreases
+ {A : Type} {n : Nat} (h : n >= 1) (s : CmdStack (n+1) A) (st : A) :
+  have h : n + 1 = n - 1 + 1 + 1 := by omega -- nicht für n=0 wahr
+
+  (⟨n, s, st⟩ : CmdCont A).fst = n ∧
+
+  -- Eq.mp macht cast mit Hilfe von Beweis h
+  (⟨n-1, pop1 (Eq.mp (by rw [h]) s), st⟩ : CmdCont A).fst = n-1 := by
+  simp

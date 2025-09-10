@@ -88,14 +88,16 @@ def exec {A : Type} {n : Nat} {S : SessionType n}
       -/
 
 def restart (cmdCont: CmdCont A) (channelAPI : Channel) {channel: channelAPI.ch}: IO ((CmdCont A) ⊕ A) := do
-
   let ⟨n, cmdStack, state⟩ := cmdCont
-
   match cmdStack 0 with
   | ⟨sessiontype0, cmd0⟩ => do
     let poppedStack : CmdStack n A := pop1 cmdStack
     let result : IO ((CmdCont A) ⊕ A) := exec cmd0 poppedStack state channelAPI (channel := channel)
     result
+
+def getMaxNFromCmdCont {A : Type} (k : CmdCont A) : Nat :=
+  let ⟨n, _⟩ := k
+  n
 
 partial def restart' {A : Type} (k : CmdCont A) (channelAPI : Channel) {channel: channelAPI.ch} : IO A := do
   let r ← restart k channelAPI (channel := channel)
@@ -105,9 +107,13 @@ partial def restart' {A : Type} (k : CmdCont A) (channelAPI : Channel) {channel:
     Wenn das Ergebnis der linke/erste Fall ist, dann ist es ein CmdCont A und wir können damit restart' erneut aufrufen
     Wenn das Ergebnis der rechte/zweite Fall ist, dann ist es ein A und wir können es zurückgeben
   -/
-  | .inl k' => restart' k' channelAPI (channel := channel)
-  | .inr x  => pure x
+  | .inl k' =>
+      let ⟨n, _⟩ := k
+      let ⟨n', _⟩ := k'
+      restart' k' channelAPI (channel := channel)
 
+  | .inr x  => pure x
+termination_by structural k
 
 def exec' {S : SessionType n}
   (cmd : Cmd A n S)
