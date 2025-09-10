@@ -2,6 +2,7 @@
   - in Readme erklären ✓
 - Rekursion Beispiel implementieren, auch wenn Rekursion noch nicht läuft
 - CheckDual fixen ✓
-- Docstrings
-- typische Fehler implementieren
+- Docstrings ✓
+- typische Fehler implementieren ✓
 - Funktion implementieren, die für einen SessionType dessen dualen Session Type zurückgibt ✓
+- Fuel parameter in doku erklären

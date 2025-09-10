@@ -7,7 +7,7 @@ open Cmd
 namespace RecursionExample
 
 def appStateRecursionClient : Int := 0
-def appStateRecursionServer : Int := 1
+def appStateRecursionServer : Int := 5
 
 def St : SessionType 3 := Send MsgType.int (Recv MsgType.int Eps)
 
@@ -79,14 +79,20 @@ def manyUnarypClient : SessionType 0 :=
 
 -- Implementierung von ↑
 def runningSumClient : Cmd Int 0 manyUnarypClient :=
-  UNROLL ( -- UNROLL führt eine Iteration der Rekursion aus
+  UNROLL (
     SELECT 0
       (SEND (fun x => (x, toMsgTypeInt (x + 17)))
         (RECV (fun msg x => x)
-          (CONTINUE 0)))-- CONTINUE geht zur nächsten Iteration
+          (CONTINUE 0)))
   )
-  (LOOP ( -- LOOP beendet die Rekursion
+  (UNROLL (
+    SELECT 0
+      (SEND (fun x => (x, toMsgTypeInt (x + 4)))
+        (RECV (fun msg x => x)
+          (CONTINUE 0)))
+  )
+  (LOOP (
     SELECT 1 CLOSE
-  ))
+  )))
 
 end RecursionExample

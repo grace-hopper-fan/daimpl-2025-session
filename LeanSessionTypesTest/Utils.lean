@@ -38,8 +38,10 @@ def runBothParallel {S1: SessionType n1} {S2: SessionType n2}
   IO.println "Creating channel"
   let channel ← channelAPI.primAccept
 
-  let task1 ← IO.asTask (exec cmd1 stack1 state1 channelAPI (channel := channel))
-  let task2 ← IO.asTask (exec cmd2 stack2 state2 channelAPI (channel := channel))
+  let fuel := 100 -- defines maximum recursion depth
+
+  let task1 ← IO.asTask (exec fuel cmd1 stack1 state1 channelAPI (channel := channel))
+  let task2 ← IO.asTask (exec fuel cmd2 stack2 state2 channelAPI (channel := channel))
 
 
   IO.println "Waiting for commands to finish"
