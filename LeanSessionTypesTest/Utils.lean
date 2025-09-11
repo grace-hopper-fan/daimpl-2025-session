@@ -2,6 +2,7 @@ import LeanSessionTypes.BasicTypes
 import LeanSessionTypes.ChannelAPI
 import LeanSessionTypes.Interpreter
 import LeanSessionTypes.Duality
+set_option linter.unusedVariables false
 
 namespace Utils
 
@@ -23,10 +24,10 @@ The initial application states are set to `state1` and `state2`, respectively.
 #eval Utils.runBothParallel NegationExample.negationServer NegationExample.negationClient Utils.appStateDefault appStateNegationClient
 ```
 -/
-private def runBothParallel {S1: SessionType n1} {S2: SessionType n2}
+private def runBothParallel {S1: SessionType n} {S2: SessionType n}
   (channelAPI : Channel)
-  (cmd1 : Cmd A1 n1 S1)
-  (cmd2 : Cmd A2 n2 S2)
+  (cmd1 : Cmd A1 n S1)
+  (cmd2 : Cmd A2 n S2)
   (state1: A1)
   (state2: A2)
   : IO Unit := do
@@ -55,19 +56,23 @@ If they are not dual, the function panics and aborts execution.
 
 `runBothParallelIfDual` takes two programs (e.g.. client and server) and executes them concurrently by starting two tasks.
 -/
-def runBothParallelIfDual {S1: SessionType n1} {S2: SessionType n2}
+def runBothParallelIfDual {S1: SessionType n} {S2: SessionType n}
   (channelAPI : Channel)
-  (cmd1 : Cmd A1 n1 S1)
-  (cmd2 : Cmd A2 n2 S2)
+  (cmd1 : Cmd A1 n S1)
+  (cmd2 : Cmd A2 n S2)
   (state1: A1)
   (state2: A2)
   : IO Unit := do
 
-  --let isDual ← checkDual S1 S2
-  --if isDual then
-    runBothParallel channelAPI cmd1 cmd2 state1 state2
-  --else
-    --panic! "Session types are not dual! Aborting."
+  let isDual ← checkDual S1 S2
+  if isDual then
+    try
+      runBothParallel channelAPI cmd1 cmd2 state1 state2
+    catch e =>
+      IO.println s!"Error during execution:"
+  else
+    IO.println s!"Aborting because the Session Types are not dual."
+
 end Utils
 
 

@@ -1,14 +1,9 @@
 import LeanSessionTypesTest.Utils
+set_option linter.unusedVariables false
 
 open SessionType
 open Cmd
 namespace NegationExample
-
--- das musste als Workaround her, er sonst nicht erkannt hat, dass Eps ein SessionType 0 ist
--- das hier funktioniert nicht und wir wissen auch nicht, wie wir LEAN sonst sagen können, dass Eps ein SessionType 0 ist
--- def negationClient : Cmd Int 0 (Send MsgType.int (Recv MsgType.int (Eps))) :=
---def eps0 : SessionType 0 := Eps
-
 
 /---
 Example of a client that sends an integer and receives its negation.

@@ -59,7 +59,7 @@ It uses the `intSection` to determine the operation to perform.
 The first two values are used as the operands for the selected operation.
 The third value is used to select the operation.
 -/
-def appStateDynamicBranchingClient : MyStruct := { intSection := [8, 2, 1], floatSection := []}
+def appStateDynamicBranchingClient : MyStruct := { intSection := [8, 2, 4], floatSection := []}
 
 
 /--

@@ -49,15 +49,6 @@ def allTests : List Test :=
         AdditionExample.appStateAdditionClient
     },
     {
-      name := "recursion",
-      action := Utils.runBothParallelIfDual
-        LeanChannel
-        RecursionExample.runningSumCommand
-        RecursionExample.runningSumClient
-        RecursionExample.appStateRecursionServer
-        RecursionExample.appStateRecursionClient
-    },
-    {
       name := "staticBranching",
       action := Utils.runBothParallelIfDual
         LeanChannel
@@ -93,6 +84,15 @@ def allTests : List Test :=
         CustomTypeExample.appStateCustomTypeServer
         CustomTypeExample.appStateCustomTypeClient
     },
+        {
+      name := "recursion",
+      action := Utils.runBothParallelIfDual
+        LeanChannel
+        RecursionExample.runningSumCommand
+        RecursionExample.runningSumClient
+        RecursionExample.appStateRecursionServer
+        RecursionExample.appStateRecursionClient
+    },
     {
       name := "typicalErrors"
       action := Utils.runBothParallelIfDual
@@ -114,6 +114,23 @@ def allTests : List Test :=
     -/
   ]
 
+
+def asciiBanner : String :=
+  "\n" ++
+  " /$$                            /$$$$$$  /$$$$$$$$\n" ++
+  "| $$                           /$$__  $$|__  $$__/\n" ++
+  "| $$        /$$$$$$   /$$$$$$ | $$  \\__/   | $$   \n" ++
+  "| $$       /$$__  $$ |____  $$|  $$$$$$    | $$   \n" ++
+  "| $$      | $$$$$$$$  /$$$$$$$ \\____  $$   | $$   \n" ++
+  "| $$      | $$_____/ /$$__  $$ /$$  \\ $$   | $$   \n" ++
+  "| $$$$$$$$|  $$$$$$$|  $$$$$$$|  $$$$$$/   | $$   \n" ++
+  "|________/ \\_______/ \\_______/ \\______/    |__/   \n" ++
+  "                                                  \n" ++
+  "          A Lean Session Types Library            \n" ++
+  "                                                  \n" ++
+  "                                                  \n"
+
+
 /--
 Demonstrates different session type protocols:
 - Negation (sends number, receives negation)
@@ -122,6 +139,7 @@ Demonstrates different session type protocols:
 - Dynamic Branching (protocol chosen at runtime)
 -/
 def main (args: List String) : IO Unit := do
+  IO.println asciiBanner
   let testCases :=
     if args.isEmpty then
       allTests

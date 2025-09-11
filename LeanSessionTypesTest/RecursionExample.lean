@@ -1,4 +1,5 @@
 import LeanSessionTypesTest.Utils
+set_option linter.unusedVariables false
 
 open SessionType
 open Cmd
@@ -6,27 +7,14 @@ open Cmd
 namespace RecursionExample
 
 def appStateRecursionClient : Int := 0
-def appStateRecursionServer : Int := 5
+def appStateRecursionServer : Int := 0
 
--- SessionType
-def unarypClient (S : SessionType n) : SessionType n :=
-  Send MsgType.int (Recv MsgType.int S)
-
--- Implementierung von ↑
-def unarypClientImplementation {n : Nat} {S : SessionType n} (continuation : Cmd Int n S) : Cmd Int n (unarypClient S) :=
-  SEND (fun applicationState => (applicationState, applicationState))
-    (RECV (fun msg applicationState =>
-      (applicationState)) continuation)
-
--- SessionType
-def unarypServer (S : SessionType n) : SessionType n :=
+-- SessionType zu addupCommand
+def unaryp (S : SessionType n) : SessionType n :=
   Recv MsgType.int (Send MsgType.int S)
 
--- Implementierung von ↑
-def addupCommand {n : Nat} {S : SessionType n}
-  (continuation : Cmd Int n S)
-  : Cmd Int n (unarypServer S) :=
-
+-- Implementierung von unaryp
+def addupCommand {n : Nat} {S : SessionType n} (continuation : Cmd Int n S) : Cmd Int n (unaryp S) :=
   RECV (fun msg applicationState =>
       let sum1 : Int := msg
       let sum2 : Int := applicationState
@@ -36,19 +24,25 @@ def addupCommand {n : Nat} {S : SessionType n}
       (applicationState, applicationState))
     continuation)
 
+-- Implementierung vom Dual von unaryp
+def addupCommandDual {n : Nat} {S : SessionType n} (continuation : Cmd Int n (generateDual S)) : Cmd Int n (generateDual (unaryp S)) :=
+  SEND (fun applicationState => (applicationState, applicationState))
+    (RECV (fun msg applicationState =>
+      (applicationState)) continuation)
 
--- SessionType
-def manyUnarypServer : SessionType 0 :=
+
+-- SessionType zu runningSumCommand
+def manyunaryp : SessionType 0 :=
   Mu (
     Choice (fun (i : Fin 2) =>
       match i with
-      | ⟨0, _⟩ => unarypServer (Var 0)
+      | ⟨0, _⟩ => unaryp (Var 0)
       | ⟨1, _⟩ => Eps
     )
   )
 
--- Implementierung von ↑
-def runningSumCommand : Cmd Int 0 manyUnarypServer :=
+-- Implementierung von manyunaryp
+def runningSumCommand : Cmd Int 0 manyunaryp :=
   LOOP (
     CHOICE 2 (by decide) (fun i =>
       match i with
@@ -57,19 +51,9 @@ def runningSumCommand : Cmd Int 0 manyUnarypServer :=
     )
   )
 
--- SessionType
-def manyUnarypClient : SessionType 0 :=
-  Mu (
-    Select (fun (i : Fin 2) =>
-      match i with
-      | ⟨0, _⟩ => unarypClient (Var 0)
-      | ⟨1, _⟩ => Eps
-    )
-  )
 
-
--- Implementierung von ↑
-def runningSumClient : Cmd Int 0 manyUnarypClient :=
+-- Implementierung vom Dual von manyunaryp
+def runningSumClient : Cmd Int 0 (generateDual manyunaryp) :=
   UNROLL (
     SELECT 0
       (SEND (fun x => (x, (x + 17)))

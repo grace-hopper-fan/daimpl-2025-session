@@ -7,6 +7,7 @@ import LeanSessionTypes.Recursion.CmdStackPush
 import LeanSessionTypes.Recursion.CmdStackPop1
 import LeanSessionTypes.Recursion.CmdStackPop
 
+set_option linter.unusedVariables false
 
 /--
 Helper function used in `Cmd.SELECT` to convert an `Int` to a `MsgType.int.denoteMsgType`
@@ -56,11 +57,11 @@ def exec {A : Type} {n : Nat} {S : SessionType n}
         let applicationState := putMsgToState message applicationState -- maps MsgType x A -> A
         exec fuel' nextCommand cmdStack applicationState channelAPI (channel := channel)
     | (Cmd.SELECT i nextCommand) => do -- i is a branch index, nextCommand is the command for branch i
-        channelAPI.primSend (toMsgTypeInt i) channel -- sends the branch label -- TODO: stimmt das so?
+        channelAPI.primSend (toMsgTypeInt i) channel
         --dbg_trace "Cmd.SELECT: Selection"
         exec fuel' nextCommand cmdStack applicationState channelAPI (channel := channel) -- executes branch i
     | (Cmd.DSELECT getl getNextCommand) => do
-        let (applicationState, label) := getl applicationState -- getl takes ApplicationState nimmt and returns the application state and the branch label
+        let (applicationState, label) := getl applicationState -- getl takes ApplicationState and returns the application state and the branch label
         channelAPI.primSend (toMsgTypeInt label) channel -- sends the branch label
         let nextCommand := getNextCommand label -- getNextCommand returns the command for the branch with index label
         exec fuel' nextCommand cmdStack applicationState channelAPI (channel := channel) -- executes branch i
@@ -77,22 +78,22 @@ def exec {A : Type} {n : Nat} {S : SessionType n}
         else
           ⟨0, by apply proof1⟩  -- Wir können den Beweis h : 0 < k direkt verwenden
 
-        dbg_trace ("Cmd.CHOICE: Branch " ++ toString label ++ " selected")
+        --dbg_trace ("Cmd.CHOICE: Branch " ++ toString label ++ " selected")
         exec fuel' (cont label) cmdStack applicationState channelAPI (channel := channel)
 
     | (Cmd.LOOP nextCommand) => do
-        dbg_trace s!"Cmd.LOOP: Stack before push: " ++ printCmdStack cmdStack ++ s!"\n pushing SessionType: \"{toString (getSessionTypeFromCmd cmd)}\""
+        --dbg_trace s!"Cmd.LOOP: Stack before push: " ++ printCmdStack cmdStack ++ s!"\n pushing SessionType: \"{toString (getSessionTypeFromCmd cmd)}\""
         exec fuel' nextCommand (push cmdStack (Cmd.LOOP nextCommand)) applicationState channelAPI (channel := channel)
 
     | (Cmd.UNROLL loopBody nextCommand) => do
-        dbg_trace s!"Cmd.UNROLL: Stack before push: " ++ printCmdStack cmdStack ++ "pushing SessionType: \"{toString (getSessionTypeFromCmd nextCommand)}\""
+        --dbg_trace s!"Cmd.UNROLL: Stack before push: " ++ printCmdStack cmdStack ++ "pushing SessionType: \"{toString (getSessionTypeFromCmd nextCommand)}\""
         exec fuel' loopBody (push cmdStack nextCommand) applicationState channelAPI (channel := channel)
     | (Cmd.CONTINUE i) => do
       match cmdStack i with
         | (tupel) =>
             let sess_i := tupel.1
             let cmd_i := tupel.2
-            dbg_trace s!"Cmd.CONTINUE: Stack before pop: " ++ printCmdStack cmdStack ++ "popping"
+            --dbg_trace s!"Cmd.CONTINUE: Stack before pop: " ++ printCmdStack cmdStack ++ "popping"
             exec fuel' cmd_i (pop1 (pop cmdStack i)) applicationState channelAPI (channel := channel)
 
       /-

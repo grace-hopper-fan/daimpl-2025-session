@@ -42,7 +42,7 @@ def notDualClient : Cmd (MyStruct) 0 (Send MsgType.int (Send MsgType.int (Recv M
 /--
 Example of a server that is used to show several error cases.
 -/
-/-
+
 def notDualServer : Cmd (MyStruct) 0 (Recv MsgType.int (Recv MsgType.int (Send MsgType.int (Choice (fun (i : Fin 2) =>
   match i with
   | ⟨0, _⟩   => Recv MsgType.int eps0
@@ -57,13 +57,14 @@ def notDualServer : Cmd (MyStruct) 0 (Recv MsgType.int (Recv MsgType.int (Send M
           match i with
           | ⟨0, _⟩   => RECV (fun msg applicationState => ({ applicationState with intSection := msg :: applicationState.intSection })) CLOSE
           | ⟨1, _⟩   => RECV (fun msg applicationState => ({ applicationState with floatSection := msg :: applicationState.floatSection })) CLOSE
-        ))))-/
+        ))))
 
 
 /- ------------------------------------------------------------------------------------------------------
   1.1 Used commands are not dual
 ------------------------------------------------------------------------------------------------------- -/
 
+/-
 def notDualServer : Cmd (MyStruct) 0 (Recv MsgType.int (Recv MsgType.int (Recv MsgType.int (Choice (fun (i : Fin 2) =>
   match i with
   | ⟨0, _⟩   => Recv MsgType.int eps0
@@ -80,7 +81,7 @@ def notDualServer : Cmd (MyStruct) 0 (Recv MsgType.int (Recv MsgType.int (Recv M
           | ⟨0, _⟩   => RECV (fun msg applicationState => ({ applicationState with intSection := msg :: applicationState.intSection })) CLOSE
           | ⟨1, _⟩   => RECV (fun msg applicationState => ({ applicationState with floatSection := msg :: applicationState.floatSection })) CLOSE
         ))))
-
+-/
 
 
 /- ------------------------------------------------------------------------------------------------------

@@ -7,11 +7,36 @@ The recursion part of the implementation is based on the corresponding [artifact
 However, this implementation does not include all of the features described in the paper, it only includes branching and recursive binary session types.
 
 ### Codewalk
+While we tried to keep the structure of the implementation as close to the paper as possible, some parts differ from the original description and are explained in the following.
+
+#### Remarks on the Implementation of the Basic Types
 - The Agda types `Session` and `Cmd` from Chapter 2.1 are implemented as `SessionType` and `Cmd` in file [BasicTypes.lean](LeanSessionTypes/BasicTypes.lean).
+- `MsgType.denoteMsgType` implements the mapping from `MsgType` to Lean types, as described in Chapter 2.1.
+It corresponds to the `⟦_⟧` mapping from the paper.
+- The `‘` operator, used to difine the variable binding, is implemented as `Var` constructor of `SessionType`.
+- `getNumberOfBranches` is a helper function that extracts the number of branches for a `CHOICE/SELECT` construct out of the function that maps the branch label to the correspoinding SessionType.
+The function is used for example in the `checkDual` function to ensure that potentially dual `CHOICE/SELECT` constructs have the same number of branches.
+- `DSELECT` implements the dynamic branching construct from Chapter 3
+- We had to add an additional parameter to the `CHOICE` constructor, namely a proof `h : 0 < k`, to ensure that the number of branches is always greater than `0`.
+- The definition of `CONTINUE` differs slightly from the one in the paper. We had to use `n+1` instead of `n` there.
+For further explanations see the section "Remarks on the Implementation of the Recursion" below.
+
+#### Remarks on the Implementation of the Interpreter
 - The interpreter described in Chapter 2.2 is realized in the [Interpreter.lean](LeanSessionTypes/Interpreter.lean) file.
+
+
+#### Remarks on the Implementation of the Recursion
 - The definitions of `CmdStack` and `CmdCont` from section 4.3 required for implementing recursion are contained in file [RecursionDefinitions.lean](LeanSessionTypes/Recursion/RecursionDefinitions.lean).
-    For a better overview, the individual implementations of the stack operations can be found in the corresponding files [CmdStackPush.lean](LeanSessionTypes/Recursion/CmdStackPush.lean), [CmdStackPop1.lean](LeanSessionTypes/Recursion/CmdStackPop1.lean), and [CmdStackPop1.lean](LeanSessionTypes/Recursion/CmdStackPop.lean).
-- Tests and Examples can be found in the [test driver](LeanSessionTypesTest).
+    For an anhanced overview, the individual implementations of the stack operations can be found in the corresponding files [CmdStackPush.lean](LeanSessionTypes/Recursion/CmdStackPush.lean), [CmdStackPop1.lean](LeanSessionTypes/Recursion/CmdStackPop1.lean), and [CmdStackPop1.lean](LeanSessionTypes/Recursion/CmdStackPop.lean).
+
+
+### Predefinied User Functions and Symbols
+- `generateDual`: Generates the dual SessionType for a given SessionType, for definition & examples see file [Duality.lean](LeanSessionTypes/Duality.lean).
+- `runBothParallelIfDual`: Takes a channel implementation, a command definition, a client and server implementation, as well as their respective application states.
+    It checks if the SessionTypes of client and server are dual, and if so, runs both implementations in parallel.
+    If they are not dual, an error message is printed and the execution is aborted.
+    For definition & examples see file [Utils.lean](LeanSessionTypesTest/Utils.lean).
+- `eps0`: A concrete instance of a `SessionType.Eps 0`, which must be used when defining the SessionType inside the command definition, since the recursion parameter `n` cannot be inferred otherwise. When the SessionType is defined outside of the command definition as a `SessionType 0`, `Eps` can be used directly.
 
 ## Getting Started
 
@@ -28,6 +53,47 @@ If only selected tests should be executed, those can passed as command line argu
 # Execute the negation and addition examples
 lake exe test negation addition
 ```
+
+## Examples
+We implemented some simple examples to demonstrate the usage of the library.
+These can be found in the [LeanSessionTypesTest](LeanSessionTypesTest) folder.
+The Examples can be run using the test driver, as described in the previous section.
+
+### Negation Example ([NegationExample.lean](LeanSessionTypesTest/NegationExample.lean))
+The `negationClient` sends an integer to the `negationServer`, which negates it and sends it back.<br>
+There are are two versions of this example, one using a single integer as application state, and one using a struct containing list of integers.
+The latter is used by the branching examples, which need a more complex application state to choose between diffrent branches and, therefore, example implementations.
+
+### Addition Example ([AdditionExample.lean](LeanSessionTypesTest/AdditionExample.lean))
+The `additionClient` sends two integers to the `additionServer`, which adds them and sends the result back.<br>
+The application states of client and server are both of type `MyStruct`, but only the `intSection` feld of the struct is used, since the SessionType is only defined for sending and receiving integers.
+
+### Static Branching Example ([StaticBranchingExample.lean](LeanSessionTypesTest/StaticBranchingExample.lean))
+This example demonstrates the usage of static branching in session types. The branching ist static, since it is known at compile time which branch is taken.
+There are two clients implemented, `arithmeticClientOpt0` and `arithmeticClientOpt1`, which both use the same server, `staticArithmeticServer`. `aithmeticClientOpt0` chooses the first branch and then runs the addition protocol with the server. `arithmeticClientOpt1` chooses the second branch and runs the division protocol (see below) with the server.
+
+### Dynamic Branching Example ([DynamicBranchingExample.lean](LeanSessionTypesTest/DynamicBranchingExample.lean))
+This example demonstrates the usage of dynamic branching in session types. The branching is dynamic, since it is not known at compile time which branch is taken.
+The `arithmeticClient` chooses between three branches based on its application state.
+In the first branch, it runs the addition protocol, in the second branch, it runs the division protocol, and in the third branch, it runs the negation protocol with the `dynamicArithmeticServer`.
+
+### Custom Type Example ([CustomTypeExample.lean](LeanSessionTypesTest/CustomTypeExample.lean))
+This example demonstrates the usage of a custom type as message type in session types.
+It is defined in file [BasicTypes.lean](LeanSessionTypes/BasicTypes.lean), with multiple fields with different data types.
+
+### Recursion Example ([RecursionExample.lean](LeanSessionTypesTest/RecursionExample.lean))
+This example demonstrates the usage of recursive session types.
+It implements the example from the paper (Section 4).
+The names of clients and servers match the descriptions given in the paper.
+The only exception is the `addupCommandDual` in our implementation, which implements the dual of the `addupCommand` from the paper, but was omitted there for brevity.
+
+The main actors in of the example are the `runningSumClient` and the `runningSumCommand`.
+Both start with an initial application state (single integer) of `0`.
+The main protocol is a loop where the client decides in every iteration whether to send another integer to the server or to terminate the protocol.
+If the server receives an integer, it adds it to its application state and sends the new sum back to the client.
+The client just ignorers the result and starts the next iteration of the loop.
+The concrete implementation of the protocol realizes three iterations of the loop, where the client sends integers `17`, `4` and then decides to terminate the protocol.
+
 
 ## ATM Example
 As a running example, the implementation of a simple ATM protocol can be found in file [ATMExample.lean](LeanSessionTypesTest/ATMExample.lean).

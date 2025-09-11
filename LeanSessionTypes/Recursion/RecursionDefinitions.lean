@@ -1,4 +1,5 @@
 import LeanSessionTypes.BasicTypes
+set_option linter.unusedVariables false
 
 /--
 `opposite i` gibt den gegenüberliegenden Index `i` innerhalb eines `Fin n` zurück.

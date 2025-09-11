@@ -1,4 +1,5 @@
 import LeanSessionTypes.Recursion.RecursionDefinitions
+set_option linter.unusedVariables false
 
 def pop1  {n : Nat} (oldStack : CmdStack (n + 1) A) : CmdStack n A
   | ⟨i, p⟩ =>

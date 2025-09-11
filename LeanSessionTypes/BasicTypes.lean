@@ -1,8 +1,3 @@
-/-!
-  Defines the basic types for communication required by session types
--/
-
-
 /--
 `MsgType` describes the possible types of messages that can be exchanged in a session type
 -/
@@ -13,16 +8,6 @@ inductive MsgType : Type
 | float : MsgType
 | customType: MsgType
 deriving Repr
-
--- um MsgType in Fehlermeldungen ausgeben zu können
-instance : ToString MsgType where
-  toString
-    | MsgType.int        => "int"
-    | MsgType.bool       => "bool"
-    | MsgType.string     => "string"
-    | MsgType.float      => "float"
-    | MsgType.customType => "customType"
-
 
 
 /--
@@ -89,10 +74,12 @@ inductive SessionType : Nat -> Type where
 | Eps {n}    : SessionType n
 | Select {n} : {k : Nat} → (Fin k → SessionType n) → SessionType n
 | Choice {n} : {k : Nat} → (Fin k → SessionType n) → SessionType n
-| Mu {n}     : SessionType (Nat.succ n) → SessionType n -- öffnet einen neuen Scope
-| Var {n}    : Fin n → SessionType n -- Var i referenziert die i-te Typvariable im Scope
-
-def getk {n k : Nat} (r: Fin k → SessionType n) : Nat := k
+| Mu {n}     : SessionType (Nat.succ n) → SessionType n
+| Var {n}    : Fin n → SessionType n
+/--
+  Helper function mapping a function maps the branch label to the correspoinding `SessionType n` to the number of branches `k`.
+-/
+def getNumberOfBranches {n k : Nat} (r: Fin k → SessionType n) : Nat := k
 
 instance toStringSessionType (n : Nat) : ToString (SessionType n) where
   toString t :=
@@ -102,11 +89,11 @@ instance toStringSessionType (n : Nat) : ToString (SessionType n) where
       | SessionType.Recv t s   => s!"Recv({t}, {aux s})"
       | SessionType.Eps        => "Eps"
       | SessionType.Select f   =>
-          let k := getk f
+          let k := getNumberOfBranches f
           let elems := List.finRange k |>.map (fun i => aux (f i))
           s!"Select [{String.intercalate ", " elems}]"
       | SessionType.Choice f   =>
-          let k := getk f
+          let k := getNumberOfBranches f
           let elems := List.finRange k |>.map (fun i => aux (f i))
           s!"Choice [{String.intercalate ", " elems}]"
       | SessionType.Mu s       => s!"Mu({aux s})"
@@ -114,9 +101,11 @@ instance toStringSessionType (n : Nat) : ToString (SessionType n) where
     aux t
 
 
-
-def eps0 : SessionType 0 := SessionType.Eps -- benötigt, siehe Kommentar Z. 14 im NegationExample
-
+/--
+  `eps0` is a predefined instance of the `Eps` session type at recursion depth 0.
+  It represents the end of communication in a session type protocol and can be used directly in session type definitions inside the `Cmd` definition.
+-/
+def eps0 : SessionType 0 := SessionType.Eps
 
 /--
 Cmd is used to describe a program for a session type.
@@ -131,17 +120,13 @@ Each command corresponds to one session type.
 - `Cmd.DSELECT getLabel nextCommand`: Dynamically selects the branch that is returned from `getLabel`, then continues with `nextCommand`
 - `Cmd.CHOICE (i : Fin k) nextCommand`: Executes the branch `i` that is chosen via a `Cmd.SELECT`/`Cmd.DSELECT` on the other side
 -/
-
-inductive Cmd (A: Type): Nat → SessionType n → Type where -- A is an ApplicationState
+inductive Cmd (A: Type): Nat → SessionType n → Type where
 | CLOSE : Cmd A n SessionType.Eps
-| SEND {T: MsgType} {S : SessionType n} : (A → (A × T.denoteMsgType)) → Cmd A n S → Cmd A n (SessionType.Send T S)  -- nimmt den application state, extrahiert den  Nachrichtenwert (modifiziert ggf) und schickt das über einen Channel
-| RECV {T: MsgType} {S : SessionType n} : (T.denoteMsgType → A → A) → Cmd A n S → Cmd A n (SessionType.Recv T S) -- empfängt Nachricht, speichert Wert in ApplicationState und gibt den neuen ApplicationState zurück
--- Branching constructs
-
-| SELECT {k : Nat} {Si : Fin k → SessionType n} : (i : Fin k) → Cmd A n (Si i) → Cmd A n (SessionType.Select Si) -- wählt Branch i und führt entsprechendes Kommando aus
-| DSELECT {k : Nat} {Si : Fin k → SessionType n} : (getl: A → A × Fin k) → ((i : Fin k) → Cmd A n (Si i)) → Cmd A n (SessionType.Select Si) -- select branch i dynamically
--- TODO: schöner umsetzen, dass k > 0 sein muss
-| CHOICE (k : Nat) (h : 0 < k) {Si : Fin k → SessionType n} : ((i : Fin k) → Cmd A n (Si i)) → Cmd A n (SessionType.Choice Si) -- bietet alle Branches an, andere Seite wählt
-| LOOP {S : SessionType n.succ} : Cmd A (Nat.succ n) S → Cmd A n (SessionType.Mu S) -- führt ein Kommando solange aus, bis der Client schließt
-| CONTINUE {n: Nat} : (i : Fin (n+1)) → Cmd A (n+1) (SessionType.Var i) -- laut Paper eigentlich Fin(n) und Cmd A n, aber wir glauben Fin(n+1) wegen {n = suc n}
+| SEND {T: MsgType} {S : SessionType n} : (A → (A × T.denoteMsgType)) → Cmd A n S → Cmd A n (SessionType.Send T S)
+| RECV {T: MsgType} {S : SessionType n} : (T.denoteMsgType → A → A) → Cmd A n S → Cmd A n (SessionType.Recv T S)
+| SELECT {k : Nat} {Si : Fin k → SessionType n} : (i : Fin k) → Cmd A n (Si i) → Cmd A n (SessionType.Select Si)
+| DSELECT {k : Nat} {Si : Fin k → SessionType n} : (getl: A → A × Fin k) → ((i : Fin k) → Cmd A n (Si i)) → Cmd A n (SessionType.Select Si)
+| CHOICE (k : Nat) (h : 0 < k) {Si : Fin k → SessionType n} : ((i : Fin k) → Cmd A n (Si i)) → Cmd A n (SessionType.Choice Si)
+| LOOP {S : SessionType n.succ} : Cmd A (Nat.succ n) S → Cmd A n (SessionType.Mu S)
+| CONTINUE {n: Nat} : (i : Fin (n+1)) → Cmd A (n+1) (SessionType.Var i)
 | UNROLL {n: Nat} {S: SessionType n.succ} : Cmd A (Nat.succ n) S → Cmd A n (SessionType.Mu S) → Cmd A n (SessionType.Mu S)
