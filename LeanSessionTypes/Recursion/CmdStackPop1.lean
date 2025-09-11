@@ -1,11 +1,15 @@
 import LeanSessionTypes.Recursion.RecursionDefinitions
 set_option linter.unusedVariables false
 
+/--
+  This function removes the top element from a command stack of size n+1, resulting in a command stack of size n.
+  The element at the top of the stack is at index 0, so after popping, the element that was at index 1 will now be at index 0, and so on.
+-/
 def pop1  {n : Nat} (oldStack : CmdStack (n + 1) A) : CmdStack n A
   | ⟨i, p⟩ =>
 
-    let k := Fin.opposite ⟨i, p⟩ -- j muss Fin n sein
-    let i : Fin (n + 1) := ⟨i + 1, by omega⟩ -- was jetzt an der Stelle 1 ist, war vorher an der Stelle 2
+    let k := Fin.opposite ⟨i, p⟩
+    let i : Fin (n + 1) := ⟨i + 1, by omega⟩
 
     let ⟨oldSess, oldCmd⟩ := oldStack i
 

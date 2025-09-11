@@ -20,7 +20,7 @@ Example: If n = 4 and i = 1, then opposite i = 3, so we keep positions [4] and g
          If n = 4 and i = 3, then opposite i = 1, so we keep positions [2, 3, 4] and get size 3.
 -/
 
-def pop {A : Type} {n : Nat} : (stack : CmdStack (n + 1) A) → (i : Fin (n + 1)) → CmdStack (toN (opposite i) + 1) A
+def pop {A : Type} {n : Nat} : (stack : CmdStack (n + 1) A) → (i : Fin (n + 1)) → CmdStack ((i.opposite) + 1) A
 | stack, 0 => stack  -- If i is 0, keep the entire stack
 | stack, ⟨k+1, p⟩ =>
     let entries_to_remove := (k + 1)  -- Number of entries to remove from the top

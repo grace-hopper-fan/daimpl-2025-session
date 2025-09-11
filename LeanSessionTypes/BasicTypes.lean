@@ -76,7 +76,7 @@ inductive SessionType : Nat -> Type where
 | Eps {n}    : SessionType n
 | Select {n} : {k : Nat} → (Fin k → SessionType n) → SessionType n
 | Choice {n} : {k : Nat} → (Fin k → SessionType n) → SessionType n
-| Mu {n}     : SessionType (Nat.succ n) → SessionType n
+| Mu {n}     : SessionType (n + 1) → SessionType n
 | Var {n}    : Fin n → SessionType n
 /--
   Helper function mapping a function maps the branch label to the correspoinding `SessionType n` to the number of branches `k`.
@@ -129,6 +129,6 @@ inductive Cmd (A: Type): Nat → SessionType n → Type where
 | SELECT {k : Nat} {Si : Fin k → SessionType n} : (i : Fin k) → Cmd A n (Si i) → Cmd A n (SessionType.Select Si)
 | DSELECT {k : Nat} {Si : Fin k → SessionType n} : (getl: A → A × Fin k) → ((i : Fin k) → Cmd A n (Si i)) → Cmd A n (SessionType.Select Si)
 | CHOICE (k : Nat) (h : 0 < k) {Si : Fin k → SessionType n} : ((i : Fin k) → Cmd A n (Si i)) → Cmd A n (SessionType.Choice Si)
-| LOOP {S : SessionType n.succ} : Cmd A (Nat.succ n) S → Cmd A n (SessionType.Mu S)
-| CONTINUE {n: Nat} : (i : Fin (n+1)) → Cmd A (n+1) (SessionType.Var i)
-| UNROLL {n: Nat} {S: SessionType n.succ} : Cmd A (Nat.succ n) S → Cmd A n (SessionType.Mu S) → Cmd A n (SessionType.Mu S)
+| LOOP {S : SessionType (n + 1)} : Cmd A (n + 1) S → Cmd A n (SessionType.Mu S)
+| CONTINUE {n: Nat} : (i : Fin (n + 1)) → Cmd A (n + 1) (SessionType.Var i)
+| UNROLL {n: Nat} {S: SessionType (n + 1)} : Cmd A (n + 1) S → Cmd A n (SessionType.Mu S) → Cmd A n (SessionType.Mu S)

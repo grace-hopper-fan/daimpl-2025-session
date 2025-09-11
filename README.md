@@ -1,4 +1,4 @@
-# daimpl-2025-session
+# LeaST - A Lean Session Types Library
 SoSe 2025 Daimpl Project on Session Types in Lean
 
 ## Introduction
@@ -18,16 +18,41 @@ It corresponds to the `⟦_⟧` mapping from the paper.
 The function is used for example in the `checkDual` function to ensure that potentially dual `CHOICE/SELECT` constructs have the same number of branches.
 - `DSELECT` implements the dynamic branching construct from Chapter 3
 - We had to add an additional parameter to the `CHOICE` constructor, namely a proof `h : 0 < k`, to ensure that the number of branches is always greater than `0`.
-- The definition of `CONTINUE` differs slightly from the one in the paper. We had to use `n+1` instead of `n` there.
-For further explanations see the section "Remarks on the Implementation of the Recursion" below.
+- The `CONTINUE` constructor differs slightly from the one in the paper, as we had to use `n+1` instead of `n` there. For further explanations see the section "Remarks on the Implementation of the Recursion" below.
+
+#### Remarks on the Implementation of the Channel API ([ChannelAPI.lean](LeanSessionTypes/ChannelAPI.lean))
+The `ChannelAPI` structure defines the interface that any channel implementation must provide to be used with the interpreter.
+To stay closer to the paper, we did not use Lean's built-in `IO` functions for sending and receiving messages, but defined our own interface.
+The main problem with the built-in channels of Lean is that they are not polymorphic, i.e., they can only send and receive values of a fixed type.
+This would make it impossible to implement a session type that can send and receive different types of messages, therefore, we definied a channel per type which are chosen as needed.
 
 #### Remarks on the Implementation of the Interpreter
 - The interpreter described in Chapter 2.2 is realized in the [Interpreter.lean](LeanSessionTypes/Interpreter.lean) file.
-- Parameter fuel is used to ensure termination of the interpreter, as described in Chapter 2.2.
+- In the `CHOICE` case we had to at add an extra proof when constructing the branch label of type `Fin k`. It is ensured by definition of `(D)SELECT` that the received integer is in the range `[0, k-1]`, but Lean cannot infer this automatically.
+- Parameter fuel is used to ensure termination of the interpreter.
+  It is decremented in every recursive call of the `exec` function, so it can be used for the termination proof of the function.
+- The implementation of `CONTINUE` differs completely from section 4.3 from the paper for the reasons explained in the next section.
 
 #### Remarks on the Implementation of the Recursion
+- The `CmdStack` definition 
+```lean
+def CmdStack (n : Nat) (A : Type) : Type :=
+  (i : Fin (n)) → Σ S : SessionType i.opposite, Cmd A i.opposite S
+```
+is the LEAN equivalent of the Agda definition from Section 4.3.
+We omitted the `toN()` function from the paper, since LEAN can automatically convert the `Fin n` type to `Nat` when needed.
+
+- As mentioned before, the `CONTINUE` implementation differs from the paper. This comes from the fact, that the way `CmdStack` and its `pop` method are defined in the paper, this turns into a mismatch when implementing `CONTINUE` as described in section 4.3.
+After contacting Peter Thiemann, the author of the original paper (Thank you Peter!), 
+we ensured that `CONTINUE i` is meant to pop `i + 1` elements from the stack. But since, according to the paper, `CONTINUE i` calls `pop` with the same `i`, this would mean that `pop` must remove `i + 1` elements from the given stack as well.
+Let the input stack be a `CmdStack (4 + 1) A` and `i` be `Fin (4 + 1) = 3`, then the returned stack must be a `CmdStack (1 + 1) A`, since `1` is the opposite of `3` within a `Fin 5`. But this would be a contradiction, as then only `i` elements were popped.
+Therefore, we changed the definition of `CONTINUE`. With the new definition the implementation from the paper would not have been found. We therefore adapted the implementation from the [artifact](https://github.com/peterthiemann/wsession/blob/main/src/ST-recursive.lagda) of the paper (see path `wsession > src > ST-recursive.lagda` lines `281-283`).
+
 - The definitions of `CmdStack` and `CmdCont` from section 4.3 required for implementing recursion are contained in file [RecursionDefinitions.lean](LeanSessionTypes/Recursion/RecursionDefinitions.lean).
-    For an anhanced overview, the individual implementations of the stack operations can be found in the corresponding files [CmdStackPush.lean](LeanSessionTypes/Recursion/CmdStackPush.lean), [CmdStackPop1.lean](LeanSessionTypes/Recursion/CmdStackPop1.lean), and [CmdStackPop1.lean](LeanSessionTypes/Recursion/CmdStackPop.lean).
+    For an enhanced overview, the individual implementations of the stack operations can be found in the corresponding files [CmdStackPush.lean](LeanSessionTypes/Recursion/CmdStackPush.lean), [CmdStackPop1.lean](LeanSessionTypes/Recursion/CmdStackPop1.lean), and [CmdStackPop1.lean](LeanSessionTypes/Recursion/CmdStackPop.lean).
+- partial: tells Lean that the termination of the function depends on the input program not the structure itself, maybe we need CmdCont anyways
+-- n von cmd und SessionType entkoppeln?
+
 
 
 ### Predefinied User Functions and Symbols
@@ -114,12 +139,18 @@ Some examples of common errors can be found in file [TypicalErrors.lean](LeanSes
         This behavior would obviously lead to a deadlock, so it must be declined by the duality checks before trying to evaluate the implementation of the commands.
      
     2. Type mismatch between Server and Client
+        Here, the server expects to receive a M̀sgType.Float`, while the client sends a `MsgType.Int`.
+        This error is also detected by the duality checks.
 
     3. Number of branches mismatch between Server and Client
         To guarantee duality of two session type programms it must be ensured that both have the same commands declared.
+        So if one program has a `SELECT/CHOICE` command with `k` branches, the other program must have a corresponding `CHOICE/SELECT` command with the same number of branches, which is not the case in this example and therefore detected by the duality checks.
 
-2. Implementation of the SessionType does not fit to its definition
-
+2. Defined type of the session type does not fit to its implementation
+    Here we have two examples where the defined session type does not fit to its implementation.
+    The first program defines a CHOICE between two branches, but the implementation only has a single branch defined.
+    The second program shows a case where the session type is defined to send a `MsgType.Int`, but the implementation has a RECV command instead.
+    These errors of course must be detected as well.
 
 
 ## Notes

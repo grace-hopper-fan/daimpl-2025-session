@@ -129,7 +129,6 @@ def asciiBanner : String :=
   "                                                  \n" ++
   "          A Lean Session Types Library            \n" ++
   "                                                  \n" ++
-  "                                                  \n" ++
   "\u001b[0m"
 
 /--

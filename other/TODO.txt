@@ -1,9 +1,9 @@
-1. TypicalErrors Fehlerfälle so anpassen, dass wirklich nur der gewollte Fehler falsch ist
+1. [x] TypicalErrors Fehlerfälle so anpassen, dass wirklich nur der gewollte Fehler falsch ist
 2. [x] generateDual auf Rekursion checken, falls nötig fixen 
 3. [x] Benutzung von der generateDual Funktion in Readme erklären und irgendwo zeigen
 4. Docstrings an Rekursion anpassen, also den Rekursionsparameter noch erklären, wo nötig
 5. Rekursion
-    5.1 Fuel Parameter in Readme erklären
+    5.1 [x] Fuel Parameter in Readme erklären
     5.2 RekursionsExample aufräumen
     5.3 Debug Prints aus Interpreter rausnehmen
 
@@ -28,6 +28,7 @@
 14. README: How to include own types as MsgTypes
 15. Deutsche Kommentare übersetzen/rauswerfen
 16. Ordner umbenennen LeanSessionTypes → LeaST und imports anpassen
+17. RecursionDefinitions mit DocStrings versehen
 
 Fragen für Simon:
 - Wie will er die library Version ohne Rekursion haben? Eigener Branch oder eigener Ordner?

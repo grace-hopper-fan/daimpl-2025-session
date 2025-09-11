@@ -2,23 +2,6 @@ import LeanSessionTypes.BasicTypes
 set_option linter.unusedVariables false
 
 /--
-`opposite i` gibt den gegenüberliegenden Index `i` innerhalb eines `Fin n` zurück.
-Wird z. B. verwendet, um in einer rekursiven Struktur wie einer Loop-Konstruktion
-die „andere Seite“ einer Verbindung zu finden. Der Wert ist `(n - 1 - i)`.
-
-Beispiel:
-- Für `n = 5` und `i = 0` ergibt sich `opposite i = 4`.
-- Für `n = 5` und `i = 2` ergibt sich `opposite i = 2` (Mitte).
--/
-def opposite {n : Nat} (i : Fin n) : Fin n :=
-  ⟨n - 1 - i, by omega⟩
-
-/--
-   toN: Fin n → Nat (einfach die val-Funktion)
--/
-def toN {n : Nat} (i : Fin n) : Nat := i.val
-
-/--
 `CmdStack n A` ist ein Laufzeit-Stack für Kommandos mit maximaler Rekursionstiefe `n`.
 Für jeden Index `i : Fin n` enthält der Stack:
 1. Einen existenziellen Session-Typ `S : SessionType n`,
