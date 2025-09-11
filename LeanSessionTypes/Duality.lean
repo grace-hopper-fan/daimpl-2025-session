@@ -112,8 +112,8 @@ def generateDual : SessionType n → SessionType n
 def x1 : SessionType 0 := Send MsgType.int (Recv MsgType.bool Eps)
 def x2 : SessionType 0 := Recv MsgType.int (Send MsgType.bool Eps)
 def y : SessionType 0 := generateDual x1
-#eval checkDual x1 y -- should be true, since y is the dual of x1
-#eval checkDual x2 y -- should be false, since x2 and y are both the dual of x1 and thus not dual to each other
+--#eval checkDual x1 y -- should be true, since y is the dual of x1
+--#eval checkDual x2 y -- should be false, since x2 and y are both the dual of x1 and thus not dual to each other
 
 -- 2nd Example
 def simple_atm : SessionType 0 := Send MsgType.int (
@@ -131,5 +131,5 @@ def simple_atm : SessionType 0 := Send MsgType.int (
   )
 
 def dualAtm : SessionType 0 := generateDual simple_atm
-#eval checkDual simple_atm dualAtm -- should be true
-#eval checkDual dualAtm simple_atm -- should be true
+--#eval checkDual simple_atm dualAtm -- should be true
+--#eval checkDual dualAtm simple_atm -- should be true

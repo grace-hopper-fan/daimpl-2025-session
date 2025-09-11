@@ -9,7 +9,7 @@
 
 6. In Readme erklären, was alles nicht 1:1 dem Paper entspricht (siehe ImplementationNotes)
     5.1 [x] unaryp im Paper → unarypClient und unarypServer in unserer Implementierung, da die Erzeugung eines dualen SessionTypes für Rekursion noch nicht angepasst ist
-    5.2 BasicTypes sind teilw. andere Symbole als im Paper
+    5.2 [x] BasicTypes sind teilw. andere Symbole als im Paper
     5.3 esp0 wird gebraucht, wenn der Session Type nicht explizit als SeesionType 0 deklariert wird, sondern direkt in der Command definition mit deklariert wird.
         → Beispiel für einmal mit eps0 und einmal ohne
 7. [x] checkDual auf Rekursion anpassen

@@ -23,7 +23,7 @@ For further explanations see the section "Remarks on the Implementation of the R
 
 #### Remarks on the Implementation of the Interpreter
 - The interpreter described in Chapter 2.2 is realized in the [Interpreter.lean](LeanSessionTypes/Interpreter.lean) file.
-
+- Parameter fuel is used to ensure termination of the interpreter, as described in Chapter 2.2.
 
 #### Remarks on the Implementation of the Recursion
 - The definitions of `CmdStack` and `CmdCont` from section 4.3 required for implementing recursion are contained in file [RecursionDefinitions.lean](LeanSessionTypes/Recursion/RecursionDefinitions.lean).

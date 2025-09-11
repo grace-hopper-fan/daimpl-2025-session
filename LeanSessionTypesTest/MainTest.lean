@@ -116,6 +116,7 @@ def allTests : List Test :=
 
 
 def asciiBanner : String :=
+  "\u001b[92m" ++
   "\n" ++
   " /$$                            /$$$$$$  /$$$$$$$$\n" ++
   "| $$                           /$$__  $$|__  $$__/\n" ++
@@ -128,8 +129,8 @@ def asciiBanner : String :=
   "                                                  \n" ++
   "          A Lean Session Types Library            \n" ++
   "                                                  \n" ++
-  "                                                  \n"
-
+  "                                                  \n" ++
+  "\u001b[0m"
 
 /--
 Demonstrates different session type protocols:

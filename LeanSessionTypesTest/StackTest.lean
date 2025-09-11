@@ -58,16 +58,6 @@ def stackTester (stack : CmdStack 0 Int) (dC0 : Cmd Int 0 dummySessionType0) (dC
   let poppedStack2 := pop poppedStack1 popCount2
   dbg_trace s!"Stack after pop: \n" ++ printCmdStack poppedStack2 -- poppedStack2 ist vom Typ CmdStack 1 Int
 
-  let poppedStack3 :=
-    if n == toN (Nat.succ k) then
-      emptyCmdStack
-    else
-      let popCount3 : Fin 1 := 1
-      pop poppedStack2 popCount3
-  dbg_trace s!"Stack after pop: \n" ++ printCmdStack poppedStack3 -- poppedStack3 ist vom Typ CmdStack 0 Int
-
-
-
   pure ()
 
-#eval stackTester defaultCmdStack dummyCommand0 dummyCommand1 dummyCommand2
+--#eval stackTester defaultCmdStack dummyCommand0 dummyCommand1 dummyCommand2

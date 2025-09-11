@@ -1,3 +1,5 @@
+set_option linter.unusedVariables false
+
 /--
 `MsgType` describes the possible types of messages that can be exchanged in a session type
 -/
