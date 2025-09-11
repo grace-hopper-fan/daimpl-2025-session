@@ -27,8 +27,6 @@ private def runBothParallel {S1: SessionType n1} {S2: SessionType n2}
   (channelAPI : Channel)
   (cmd1 : Cmd A1 n1 S1)
   (cmd2 : Cmd A2 n2 S2)
-  (stack1: CmdStack n1 A1)
-  (stack2: CmdStack n2 A2)
   (state1: A1)
   (state2: A2)
   : IO Unit := do
@@ -38,8 +36,8 @@ private def runBothParallel {S1: SessionType n1} {S2: SessionType n2}
 
   let fuel := 100 -- defines maximum recursion depth
 
-  let task1 ← IO.asTask (exec fuel cmd1 stack1 state1 channelAPI (channel := channel))
-  let task2 ← IO.asTask (exec fuel cmd2 stack2 state2 channelAPI (channel := channel))
+  let task1 ← IO.asTask (exec fuel cmd1 defaultCmdStack state1 channelAPI (channel := channel))
+  let task2 ← IO.asTask (exec fuel cmd2 defaultCmdStack state2 channelAPI (channel := channel))
 
 
   IO.println "Waiting for commands to finish"
@@ -57,12 +55,19 @@ If they are not dual, the function panics and aborts execution.
 
 `runBothParallelIfDual` takes two programs (e.g.. client and server) and executes them concurrently by starting two tasks.
 -/
-def runBothParallelIfDual (channelAPI : Channel) (cmd1 : Cmd A1 S1) (cmd2 : Cmd A2 S2) (state1: A1) (state2: A2): IO Unit := do
-  let isDual ← checkDual S1 S2
-  if isDual then
+def runBothParallelIfDual {S1: SessionType n1} {S2: SessionType n2}
+  (channelAPI : Channel)
+  (cmd1 : Cmd A1 n1 S1)
+  (cmd2 : Cmd A2 n2 S2)
+  (state1: A1)
+  (state2: A2)
+  : IO Unit := do
+
+  --let isDual ← checkDual S1 S2
+  --if isDual then
     runBothParallel channelAPI cmd1 cmd2 state1 state2
-  else
-    panic! "Session types are not dual! Aborting."
+  --else
+    --panic! "Session types are not dual! Aborting."
 end Utils
 
 

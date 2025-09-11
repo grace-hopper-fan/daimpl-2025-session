@@ -26,10 +26,10 @@ Correct not dual client.
 This is a correct implementation of the not dual client to prevent the tests from failing.
 To use any other client, comment this out, and comment the respective client in.
 -/
-def notDualClient : Cmd (MyStruct) (Send MsgType.int (Send MsgType.int (Recv MsgType.int (Select (fun (i : Fin 2) =>
+def notDualClient : Cmd (MyStruct) 0 (Send MsgType.int (Send MsgType.int (Recv MsgType.int (Select (fun (i : Fin 2) =>
   match i with
-  | ⟨0, _⟩   => Send MsgType.int Eps
-  | ⟨1, _⟩   => Send MsgType.float Eps
+  | ⟨0, _⟩   => Send MsgType.int eps0
+  | ⟨1, _⟩   => Send MsgType.float eps0
 ))))) :=
   SEND (fun applicationState => (applicationState, applicationState.intSection.head!))
     (SEND (fun applicationState => (applicationState, (applicationState.intSection.tail!.head!)))
@@ -42,10 +42,11 @@ def notDualClient : Cmd (MyStruct) (Send MsgType.int (Send MsgType.int (Recv Msg
 /--
 Example of a server that is used to show several error cases.
 -/
-def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send MsgType.int (Choice (fun (i : Fin 2) =>
+/-
+def notDualServer : Cmd (MyStruct) 0 (Recv MsgType.int (Recv MsgType.int (Send MsgType.int (Choice (fun (i : Fin 2) =>
   match i with
-  | ⟨0, _⟩   => Recv MsgType.int Eps
-  | ⟨1, _⟩   => Recv MsgType.float Eps
+  | ⟨0, _⟩   => Recv MsgType.int eps0
+  | ⟨1, _⟩   => Recv MsgType.float eps0
 ))))) :=
   RECV (fun msg applicationState =>
           ({ applicationState with intSection := msg :: applicationState.intSection }))
@@ -56,17 +57,17 @@ def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send Msg
           match i with
           | ⟨0, _⟩   => RECV (fun msg applicationState => ({ applicationState with intSection := msg :: applicationState.intSection })) CLOSE
           | ⟨1, _⟩   => RECV (fun msg applicationState => ({ applicationState with floatSection := msg :: applicationState.floatSection })) CLOSE
-        ))))
+        ))))-/
 
 
 /- ------------------------------------------------------------------------------------------------------
   1.1 Used commands are not dual
 ------------------------------------------------------------------------------------------------------- -/
 
-/-def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Recv MsgType.int (Choice (fun (i : Fin 2) =>
+def notDualServer : Cmd (MyStruct) 0 (Recv MsgType.int (Recv MsgType.int (Recv MsgType.int (Choice (fun (i : Fin 2) =>
   match i with
-  | ⟨0, _⟩   => Recv MsgType.int Eps
-  | ⟨1, _⟩   => Recv MsgType.float Eps
+  | ⟨0, _⟩   => Recv MsgType.int eps0
+  | ⟨1, _⟩   => Recv MsgType.float eps0
 ))))) :=
   RECV (fun msg applicationState =>
           ({ applicationState with intSection := msg :: applicationState.intSection }))
@@ -79,7 +80,7 @@ def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send Msg
           | ⟨0, _⟩   => RECV (fun msg applicationState => ({ applicationState with intSection := msg :: applicationState.intSection })) CLOSE
           | ⟨1, _⟩   => RECV (fun msg applicationState => ({ applicationState with floatSection := msg :: applicationState.floatSection })) CLOSE
         ))))
--/
+
 
 
 /- ------------------------------------------------------------------------------------------------------
@@ -87,10 +88,10 @@ def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send Msg
 ------------------------------------------------------------------------------------------------------- -/
 
 /-
-def notDualServer : Cmd (MyStruct) (Recv MsgType.float (Recv MsgType.int (Send MsgType.int (Choice (fun (i : Fin 2) =>
+def notDualServer : Cmd (MyStruct) 0 (Recv MsgType.float (Recv MsgType.int (Send MsgType.int (Choice (fun (i : Fin 2) =>
   match i with
-  | ⟨0, _⟩   => Recv MsgType.int Eps
-  | ⟨1, _⟩   => Recv MsgType.float Eps
+  | ⟨0, _⟩   => Recv MsgType.int eps0
+  | ⟨1, _⟩   => Recv MsgType.float eps0
 ))))) :=
   RECV (fun msg applicationState =>
           ({ applicationState with floatSection := msg :: applicationState.floatSection }))
@@ -110,9 +111,9 @@ def notDualServer : Cmd (MyStruct) (Recv MsgType.float (Recv MsgType.int (Send M
 ------------------------------------------------------------------------------------------------------- -/
 
 /-
-def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send MsgType.int (Choice (fun (i : Fin 1) =>
+def notDualServer : Cmd (MyStruct) 0 (Recv MsgType.int (Recv MsgType.int (Send MsgType.int (Choice (fun (i : Fin 1) =>
   match i with
-  | ⟨0, _⟩   => Recv MsgType.int Eps
+  | ⟨0, _⟩   => Recv MsgType.int eps0
 ))))) :=
   RECV (fun msg applicationState =>
           ({ applicationState with intSection := msg :: applicationState.intSection }))
@@ -130,10 +131,10 @@ def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send Msg
 ------------------------------------------------------------------------------------------------------- -/
 
 /-
-def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send MsgType.int (Choice (fun (i : Fin 2) =>
+def notDualServer : Cmd (MyStruct) 0 (Recv MsgType.int (Recv MsgType.int (Send MsgType.int (Choice (fun (i : Fin 2) =>
   match i with
-  | ⟨0, _⟩   => Recv MsgType.int Eps
-  | ⟨1, _⟩   => Recv MsgType.float Eps
+  | ⟨0, _⟩   => Recv MsgType.int eps0
+  | ⟨1, _⟩   => Recv MsgType.float eps0
 ))))) :=
   RECV (fun msg applicationState =>
           ({ applicationState with intSection := msg :: applicationState.intSection }))
@@ -147,10 +148,10 @@ def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send Msg
 -/
 
 /-
-def notDualServer : Cmd (MyStruct) (Recv MsgType.int (Recv MsgType.int (Send MsgType.int (Choice (fun (i : Fin 2) =>
+def notDualServer : Cmd (MyStruct) 0 (Recv MsgType.int (Recv MsgType.int (Send MsgType.int (Choice (fun (i : Fin 2) =>
   match i with
-  | ⟨0, _⟩   => Recv MsgType.int Eps
-  | ⟨1, _⟩   => Recv MsgType.float Eps
+  | ⟨0, _⟩   => Recv MsgType.int eps0
+  | ⟨1, _⟩   => Recv MsgType.float eps0
 ))))) :=
   RECV (fun msg applicationState =>
           ({ applicationState with intSection := msg :: applicationState.intSection }))

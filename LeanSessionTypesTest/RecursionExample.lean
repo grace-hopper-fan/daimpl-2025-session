@@ -1,7 +1,6 @@
 import LeanSessionTypesTest.Utils
 
 open SessionType
-open MsgType
 open Cmd
 
 namespace RecursionExample
@@ -9,21 +8,13 @@ namespace RecursionExample
 def appStateRecursionClient : Int := 0
 def appStateRecursionServer : Int := 5
 
-def St : SessionType 3 := Send MsgType.int (Recv MsgType.int Eps)
-
-def toMsgTypeInt (x : Int) : MsgType.int.denoteMsgType := x
-def toInt (x : MsgType.int.denoteMsgType) : Int := x
-
-
-
 -- SessionType
 def unarypClient (S : SessionType n) : SessionType n :=
   Send MsgType.int (Recv MsgType.int S)
 
 -- Implementierung von ↑
 def unarypClientImplementation {n : Nat} {S : SessionType n} (continuation : Cmd Int n S) : Cmd Int n (unarypClient S) :=
-
-  SEND (fun applicationState => (applicationState, toMsgTypeInt applicationState))
+  SEND (fun applicationState => (applicationState, applicationState))
     (RECV (fun msg applicationState =>
       (applicationState)) continuation)
 
@@ -37,12 +28,12 @@ def addupCommand {n : Nat} {S : SessionType n}
   : Cmd Int n (unarypServer S) :=
 
   RECV (fun msg applicationState =>
-      let sum1 := toInt msg
-      let sum2 := applicationState
-      let sum3 := sum1 + sum2
-      (sum3))
+      let sum1 : Int := msg
+      let sum2 : Int := applicationState
+      let sum3 : Int := sum1 + sum2
+      ((sum3)))
     (SEND (fun applicationState =>
-      (applicationState, toMsgTypeInt applicationState))
+      (applicationState, applicationState))
     continuation)
 
 
@@ -81,13 +72,13 @@ def manyUnarypClient : SessionType 0 :=
 def runningSumClient : Cmd Int 0 manyUnarypClient :=
   UNROLL (
     SELECT 0
-      (SEND (fun x => (x, toMsgTypeInt (x + 17)))
+      (SEND (fun x => (x, (x + 17)))
         (RECV (fun msg x => x)
           (CONTINUE 0)))
   )
   (UNROLL (
     SELECT 0
-      (SEND (fun x => (x, toMsgTypeInt (x + 4)))
+      (SEND (fun x => (x, (x + 4)))
         (RECV (fun msg x => x)
           (CONTINUE 0)))
   )

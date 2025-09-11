@@ -1,14 +1,26 @@
-- ATM Example fertig machen
-    - Kommentare an Branches
-    - Rekursion einbauen
+1. TypicalErrors Fehlerfälle so anpassen, dass wirklich nur der gewollte Fehler falsch ist
+2. generateDual auf Rekursion checken, falls nötig fixen
+3. Benutzung von der generateDual Funktion in Readme erklären und irgendwoe zeigen
+4. Docstrings an Rekursion anpassen, also den Rekursionsparameter noch erklären, wo nötig
+5. Rekursion
+    5.1 Fuel Parameter in Readme erklären
+    5.2 RekursionsExample aufräumen
+    5.3 Debug Prints aus Interpreter rausnehmen
+
+6. In Readme erklären, was alles nicht 1:1 dem Paper entspricht (siehe ImplementationNotes)
+    5.1 unaryp im Paper → unarypClient und unarypServer in unserer Implementierung, da die Erzeugung eines dualen SessionTypes für Rekursion noch nicht angepasst ist
+7. checkDual auf Rekursion anpassen
+8. generateDual auf Rekursion anpassen
+9. ATM Example
+    9.1 Kommentare an Branches überarbeiten
+    9.2 Rekursion einbauen
         - evtl. kompletten Code nesten
         - evtl. erst Pin eingeben und dann die Rekursion starten
         - evtl. verschachtelte Rekursion (verschachtelte Schleifen) => ja, das ist schön komplex, sollten wir so machen
-    - in Readme erklären
-- Rekursion Beispiel implementieren, auch wenn Rekursion noch nicht läuft
-- CheckDual fixen ✓
-- Docstrings ✓
-- typische Fehler implementieren ✓
-- Funktion implementieren, die für einen SessionType dessen dualen Session Type zurückgibt ✓
-- Fuel parameter in doku erklären
-- Benutzung von der generateDual Funktion erklären und zeigen
+    9.3 in Readme erklären
+10. Im gesamten Projekt nach TODOs suchen und elemenieren
+11. In runBothParallelIfDual den defaultStack deklarieren, statt ihn mit Parameter zu übergeben
+
+Fragen für Simon:
+- Wie will er die library Version ohne Rekursion haben? Eigener Branch oder eigener Ordner?
+- Kleine Examples in der Datei selber oder im ReadMe erklären?

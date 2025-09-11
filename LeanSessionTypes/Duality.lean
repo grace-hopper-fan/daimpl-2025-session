@@ -12,14 +12,14 @@ def checkType : MsgType -> MsgType -> Bool
 | _, _ => false
 
 
-def getk {k : Nat} : Nat := k
+--def getk {k : Nat} : Nat := k
 
 
 /-- Prints an error message for duality checks -/
 def printDualError (msg : String) : IO Unit :=
   IO.eprintln s!"[Duality Error] {msg}"
 
-
+/-
 /-- Checks if two session types are dual to one another.
 
 This function recursively checks the structure of the session types to determine if they are dual.
@@ -28,6 +28,9 @@ For Select and Choice, this function checks all possible branches to ensure that
 If they do not match, an error message is printed during evaluation, and false is returned.
 Otherwise, the function returns true.
 -/
+
+/- TODO: muss noch für rekursive SessionTypes implementiert werden -/
+
 def checkDual : SessionType → SessionType → IO Bool
   --| SessionType.Send T1 r, SessionType.Recv T2 s => checkType T1 T2 && checkDual r s
   | SessionType.Send T1 r, SessionType.Recv T2 s =>
@@ -83,12 +86,15 @@ def x1 : SessionType := Send MsgType.int (Recv MsgType.bool Eps)
 def dualX1 : SessionType := generateDual x1
 ```
 -/
-def generateDual : SessionType → SessionType
+
+-- TODO: siehe TODOs
+def generateDual : SessionType n → SessionType n
 | Send a r   => Recv a (generateDual r)
 | Recv a r   => Send a (generateDual r)
 | Eps        => Eps
 | Choice r   => Select (fun i => generateDual (r i))
 | Select s   => Choice (fun i => generateDual (s i))
+
 
 
 /- Example session types-/
@@ -114,3 +120,4 @@ def dualAtm : SessionType := generateDual atm
 #eval checkDual x1 y
 #eval checkDual x2 y
 #eval checkDual atm dualAtm
+-/

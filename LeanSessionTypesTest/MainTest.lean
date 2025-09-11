@@ -33,88 +33,55 @@ def allTests : List Test :=
   [ {
       name := "negation",
       action := Utils.runBothParallelIfDual
-
-        LeanChannel
-        -- channel between client and server
-        NegationExample.negationServer
-        -- Implementation of the server
-        NegationExample.negationClient
-        -- Implementation of the client
-        defaultCmdStack -- initial command stack for the server
-        defaultCmdStack -- initial command stack for the client
-        NegationExample.appStateNegationServer
-        -- application state for the server
-        NegationExample.appStateNegationClient -- application state for the client
+        LeanChannel                             -- channel between client and server
+        NegationExample.negationServer          -- Implementation of the server
+        NegationExample.negationClient          -- Implementation of the client
+        NegationExample.appStateNegationServer  -- application state for the server
+        NegationExample.appStateNegationClient  -- application state for the client
     },
     {
       name := "addition",
       action := Utils.runBothParallelIfDual
-
         LeanChannel
-
         AdditionExample.additionServer
-
         AdditionExample.additionClient
-
-        defaultCmdStack
-        defaultCmdStack
         AdditionExample.appStateAdditionServer
-
         AdditionExample.appStateAdditionClient
     },
-    /-{
+    {
       name := "recursion",
-      action := Utils.runBothParallel
-        (RecursionExample.addupCommand (CONTINUE (0 : Fin 1))) RecursionExample.runningSumCommand
-        cmdStackRecursionClient
-        cmdStackRecursionServer appStateAdditionClient appStateAdditionClient
-    },-/
-    /-{
+      action := Utils.runBothParallelIfDual
+        LeanChannel
+        RecursionExample.runningSumCommand
+        RecursionExample.runningSumClient
+        RecursionExample.appStateRecursionServer
+        RecursionExample.appStateRecursionClient
+    },
+    {
       name := "staticBranching",
       action := Utils.runBothParallelIfDual
-
         LeanChannel
-
         StaticBranchingExample.staticArithmeticServer
-
         StaticBranchingExample.arithmeticClientOpt0
-
-        defaultCmdStack
-        defaultCmdStack
         StaticBranchingExample.appStateStaticBranchingServer
-
         StaticBranchingExample.appStateStaticBranchingClient
     },
     {
       name := "staticBranchingOpt1",
       action := Utils.runBothParallelIfDual
-
         LeanChannel
-
         StaticBranchingExample.staticArithmeticServer
-
         StaticBranchingExample.arithmeticClientOpt1
-
-        defaultCmdStack
-        defaultCmdStack
         StaticBranchingExample.appStateStaticBranchingServer
-
         StaticBranchingExample.appStateStaticBranchingClient
     },
     {
       name := "dynamicBranching",
       action := Utils.runBothParallelIfDual
-
         LeanChannel
-
         DynamicBranchingExample.dynamicArithmeticServer
-
         DynamicBranchingExample.arithmeticClient
-
-        defaultCmdStack
-        defaultCmdStack
         DynamicBranchingExample.appStateDynamicBranchingServer
-
         DynamicBranchingExample.appStateDynamicBranchingClient
     },
     {
@@ -132,9 +99,9 @@ def allTests : List Test :=
         LeanChannel
         TypicalErrors.notDualServer
         TypicalErrors.notDualClient
-        TypicalErrors.appStateNotDualClient
         TypicalErrors.appStateNotDualServer
-    },
+        TypicalErrors.appStateNotDualClient
+    }/-,
     {
       name := "atm",
       action := Utils.runBothParallelIfDual
@@ -144,9 +111,8 @@ def allTests : List Test :=
         ATMExample.atmState
         ATMExample.customerState
     }
-
+    -/
   ]
-
 
 /--
 Demonstrates different session type protocols:
