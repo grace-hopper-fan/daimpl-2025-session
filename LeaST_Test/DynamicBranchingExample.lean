@@ -1,7 +1,7 @@
-import LeanSessionTypesTest.NegationExample
-import LeanSessionTypesTest.AdditionExample
-import LeanSessionTypesTest.DivisionExample
-import LeanSessionTypesTest.Utils
+import LeaST_Test.NegationExample
+import LeaST_Test.AdditionExample
+import LeaST_Test.DivisionExample
+import LeaST.Utils
 
 open SessionType
 open Cmd
@@ -32,7 +32,6 @@ def arithmeticClient : Cmd (MyStruct) 0 (Select (fun (i : Fin 3) =>
       | ⟨2, _⟩ => NegationExample.negationClientForLists
     )
 
-
 /--
 Example of a server that can dynamically execute arithmetic operations.
 
@@ -51,7 +50,6 @@ def dynamicArithmeticServer : Cmd (MyStruct) 0 (Choice (fun (i : Fin 3) =>
     | ⟨2, _⟩   => NegationExample.negationServerForLists
   )
 
-
 /--
 Application state for the dynamic branching client.
 
@@ -61,13 +59,11 @@ The third value is used to select the operation.
 -/
 def appStateDynamicBranchingClient : MyStruct := { intSection := [8, 2, 4], floatSection := []}
 
-
 /--
 Application state for the dynamic branching server.
 
 The `intSection` is used to temporarily store the operands received from the client.
 -/
 def appStateDynamicBranchingServer : MyStruct := { intSection := [], floatSection := [] }
-
 
 end DynamicBranchingExample

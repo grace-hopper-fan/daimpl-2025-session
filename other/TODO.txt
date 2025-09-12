@@ -1,19 +1,3 @@
-1. [x] TypicalErrors Fehlerfälle so anpassen, dass wirklich nur der gewollte Fehler falsch ist
-2. [x] generateDual auf Rekursion checken, falls nötig fixen 
-3. [x] Benutzung von der generateDual Funktion in Readme erklären und irgendwo zeigen
-4. Docstrings an Rekursion anpassen, also den Rekursionsparameter noch erklären, wo nötig
-5. Rekursion
-    5.1 [x] Fuel Parameter in Readme erklären
-    5.2 RekursionsExample aufräumen
-    5.3 Debug Prints aus Interpreter rausnehmen
-
-6. In Readme erklären, was alles nicht 1:1 dem Paper entspricht (siehe ImplementationNotes)
-    5.1 [x] unaryp im Paper → unarypClient und unarypServer in unserer Implementierung, da die Erzeugung eines dualen SessionTypes für Rekursion noch nicht angepasst ist
-    5.2 [x] BasicTypes sind teilw. andere Symbole als im Paper
-    5.3 esp0 wird gebraucht, wenn der Session Type nicht explizit als SeesionType 0 deklariert wird, sondern direkt in der Command definition mit deklariert wird.
-        → Beispiel für einmal mit eps0 und einmal ohne
-7. [x] checkDual auf Rekursion anpassen
-8. [x] generateDual auf Rekursion anpassen
 9. ATM Example
     9.1 Kommentare an Branches überarbeiten
     9.2 Rekursion einbauen
@@ -21,22 +5,8 @@
         - evtl. erst Pin eingeben und dann die Rekursion starten
         - evtl. verschachtelte Rekursion (verschachtelte Schleifen) => ja, das ist schön komplex, sollten wir so machen
     9.3 in Readme erklären
-10. Im gesammten Projekt nach TODOs suchen und elimenieren
-11. [x] In runBothParallelIfDual den defaultStack deklarieren, statt ihn mit Parameter zu übergeben
-12. TypicalErrors: Fehlerfall für verschiedene Vars hinzufügen
-13. Idee hinter application state erklären
-14. README: How to include own types as MsgTypes
-15. Deutsche Kommentare übersetzen/rauswerfen
-16. Ordner umbenennen LeanSessionTypes → LeaST und imports anpassen
-17. RecursionDefinitions mit DocStrings versehen
-18. Example hinzufügen, welches nicht terminiert
-19. Lizenz raussuchen und ins Repo hinzufügen
-20. Kommentar in MainTest.lean über main aktualisieren
-21. README: Erklären, dass exec potentiell nicht terminiert
-22. README: introduction to sessiontypes mit tabelle of features in dem für jeden sessiontype erklärt wird wie er funktioniert
-23. Evtl. zusätzlicher Parameter in ChannelAPI, der die Terminal Prints verschönert, sodass man ausgeben kann, wer etwas received hat
-24. Utils Datei in richtigen Ordner verschieben
 
-Fragen für Simon:
-- Wie will er die library Version ohne Rekursion haben? Eigener Branch oder eigener Ordner?
-- Erklären wie man einen SessionType schreibt?
+15. Ordner umbenennen LeanSessionTypes → LeaST und imports anpassen
+18. Lizenz raussuchen und ins Repo hinzufügen
+21. README: introduction to sessiontypes mit tabelle of features in dem für jeden sessiontype erklärt wird wie er funktioniert
+22. Evtl. zusätzlicher Parameter in ChannelAPI, der die Terminal Prints verschönert, sodass man ausgeben kann, wer etwas received hat

@@ -1,4 +1,4 @@
-import LeanSessionTypesTest.Utils
+import LeaST.Utils
 
 open SessionType
 open Cmd
@@ -15,7 +15,6 @@ def customClient : Cmd (CustomType) 0 (Send MsgType.customType (Recv MsgType.cus
       ({applicationState with a := msg.a}))
     CLOSE)
 
-
 /--
 Example server program using a custom type.
 
@@ -28,7 +27,6 @@ def customServer : Cmd (CustomType) 0 (Recv MsgType.customType (Send MsgType.cus
     (applicationState, applicationState))
   CLOSE)
 
-
 /--
 Exemplary application state for the custom client.
 
@@ -36,13 +34,11 @@ This state uses `CustomType` to hold the data to be sent.
 -/
 def appStateCustomTypeClient : CustomType := {a := 5, b := false, c := "hello"}
 
-
 /--
 Exemplary application state for the custom server.
 
 This state uses `CustomType` to hold the data to be sent.
 -/
 def appStateCustomTypeServer : CustomType := {a := 0, b := true, c := "world"}
-
 
 end CustomTypeExample

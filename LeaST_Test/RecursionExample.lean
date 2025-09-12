@@ -1,4 +1,4 @@
-import LeanSessionTypesTest.Utils
+import LeaST.Utils
 set_option linter.unusedVariables false
 
 open SessionType
@@ -13,7 +13,7 @@ def appStateRecursionServer : Int := 0
 def unaryp (S : SessionType n) : SessionType n :=
   Recv MsgType.int (Send MsgType.int S)
 
--- Implementation of unaryp
+-- implementation of unaryp
 def addupCommand {n : Nat} {S : SessionType n} (continuation : Cmd Int n S) : Cmd Int n (unaryp S) :=
   RECV (fun msg applicationState =>
       let sum1 : Int := msg
@@ -24,12 +24,11 @@ def addupCommand {n : Nat} {S : SessionType n} (continuation : Cmd Int n S) : Cm
       (applicationState, applicationState))
     continuation)
 
--- Implementation of the dual session of unaryp
+-- implementation of the dual session of unaryp
 def addupCommandDual {n : Nat} {S : SessionType n} (continuation : Cmd Int n (generateDual S)) : Cmd Int n (generateDual (unaryp S)) :=
   SEND (fun applicationState => (applicationState, applicationState))
     (RECV (fun msg applicationState =>
       (applicationState)) continuation)
-
 
 -- SessionType for runningSumCommand
 def manyunaryp : SessionType 0 :=
@@ -41,7 +40,7 @@ def manyunaryp : SessionType 0 :=
     )
   )
 
--- Implementiation of manyunaryp
+-- implementiation of manyunaryp
 def runningSumCommand : Cmd Int 0 manyunaryp :=
   LOOP (
     CHOICE 2 (by decide) (fun i =>
@@ -51,8 +50,7 @@ def runningSumCommand : Cmd Int 0 manyunaryp :=
     )
   )
 
-
--- Implementation of the dual session of manyunaryp
+-- implementation of the dual session of manyunaryp
 def runningSumClient : Cmd Int 0 (generateDual manyunaryp) :=
   UNROLL (
     SELECT 0

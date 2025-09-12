@@ -1,14 +1,15 @@
-import LeanSessionTypes.ChannelAPI
-import LeanSessionTypesTest.Utils
-import LeanSessionTypesTest.NegationExample
-import LeanSessionTypesTest.AdditionExample
-import LeanSessionTypesTest.StaticBranchingExample
-import LeanSessionTypesTest.DynamicBranchingExample
-import LeanSessionTypesTest.RecursionExample
-import LeanSessionTypesTest.CustomTypeExample
-import LeanSessionTypesTest.ATMExample
-import LeanSessionTypesTest.TypicalErrors
-import LeanSessionTypes.Recursion.RecursionDefinitions
+import LeaST.ChannelAPI
+import LeaST.Utils
+import LeaST_Test.NegationExample
+import LeaST_Test.AdditionExample
+import LeaST_Test.StaticBranchingExample
+import LeaST_Test.DynamicBranchingExample
+import LeaST_Test.RecursionExample
+import LeaST_Test.MultilevelRecursionExample
+import LeaST_Test.CustomTypeExample
+import LeaST_Test.ATMExample
+import LeaST_Test.TypicalErrors
+import LeaST.Recursion.RecursionDefinitions
 
 /--
 Structure representing a test case.
@@ -19,16 +20,12 @@ structure Test where
   name : String
   action : IO Unit
 
-
 /--
 List of the test cases.
 
 To add a new test case, simply append a new entry to the `allTests` list with the appropriate `name` and `action`.
 The `action` should be a function that executes the test case, e.g. a call to `Utils.runBothParallelIfDual` with the appropriate parameters.
 -/
-
---private def cmdStackNegation : CmdStack 1 Int := fun i => ⟨SessionType.Eps, Cmd.CLOSE⟩
-
 def allTests : List Test :=
   [ {
       name := "negation",
@@ -84,7 +81,7 @@ def allTests : List Test :=
         CustomTypeExample.appStateCustomTypeServer
         CustomTypeExample.appStateCustomTypeClient
     },
-        {
+    {
       name := "recursion",
       action := Utils.runBothParallelIfDual
         LeanChannel
@@ -93,7 +90,16 @@ def allTests : List Test :=
         RecursionExample.appStateRecursionServer
         RecursionExample.appStateRecursionClient
     },
-            {
+    {
+      name := "multilevelRecursion",
+      action := Utils.runBothParallelIfDual
+        LeanChannel
+        RecursionExample.postProtocolServer
+        RecursionExample.postProtocolClient
+        RecursionExample.appStatePostProtocolServer
+        RecursionExample.appStatePostProtocolClient
+    },
+    {
       name := "infiniteRecursion",
       action := Utils.runBothParallelIfDual
         LeanChannel
@@ -123,7 +129,6 @@ def allTests : List Test :=
     -/
   ]
 
-
 def asciiBanner : String :=
   "\u001b[92m" ++
   "\n" ++
@@ -146,12 +151,17 @@ Demonstrates different session type protocols:
 - Addition (sends two numbers, receives sum)
 - Static Branching (two fixed protocol options)
 - Dynamic Branching (protocol chosen at runtime)
+- Custom Types (example for the usage of a non-standard type as MsgType)
+- Recursion (looping protocol)
+- Multilevel Recursion (nested loops)
+- Typical Errors (example of a non-dual protocol, though the not working examples are commented out to not break the compilation)
+- ATM Example (simple ATM protocol with authentication and transactions)
 -/
 def main (args: List String) : IO Unit := do
   IO.println asciiBanner
   let testCases :=
     if args.isEmpty then
-      allTests
+      allTests.filter (fun t => t.name != "infiniteRecursion")
     else
       allTests.filter (fun t => args.contains t.name)
 

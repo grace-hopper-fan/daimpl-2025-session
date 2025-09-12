@@ -1,10 +1,42 @@
 # LeaST - A Lean Session Types Library
 SoSe 2025 Daimpl Project on Session Types in Lean
 
-## Introduction
+## Getting Started
+
+### Installation
+All you need is a running installation of Lean 4. For more on this, see [the offical Lean installation guide](https://lean-lang.org/install/).
+
+### Building the Project
+To build the project, you can use `lake build` in the main project folder.
+
+### Running the Tests
+The tests can be run using `lake exe test`.
+If only selected tests should be executed, those can passed as command line arguments like 
+```bash
+# Execute the negation and addition examples
+lake exe test negation addition
+```
+
+### Session Type Overview
+| SessionType Keyword   | Function  | Implementation Equivalent | Example Use   |
+|-----------------------|-----------|---------------------------|---------------|
+| Send                  | Sending a message. The message can be retrived by a function using the application state | SEND   |   |
+| Recv                  |           | RECV             |    |
+
+## Background Information & Implementation Details
 This project provides a library for communication protocols using SessionTypes in Lean. The structure is based on the implementation provided by Peter Thiemann in Agda, [see the corresponding paper](https://dl.acm.org/doi/pdf/10.1145/3607854) and is the reference for all the chapters mentioned in the following.
 The recursion part of the implementation is based on the corresponding [artifact](https://github.com/peterthiemann/wsession/blob/main/src/ST-recursive.lagda), which is sound in contrast to the one proposed in the mentioned paper.
 However, this implementation does not include all of the features described in the paper, it only includes branching and recursive binary session types.
+
+### Predefinied User Functions and Symbols
+- `generateDual`: Generates the dual SessionType for a given SessionType, for definition & examples see file [Duality.lean](LeanSessionTypes/Duality.lean).
+- `runBothParallelIfDual`: Takes a channel implementation, a command definition, a client and server implementation, as well as their respective application states.
+    It checks if the SessionTypes of client and server are dual, and if so, runs both implementations in parallel.
+    If they are not dual, an error message is printed and the execution is aborted.
+    For definition & examples see file [Utils.lean](LeanSessionTypesTest/Utils.lean).
+- `eps0`: A concrete instance of a `SessionType.Eps 0`, which must be used when defining the SessionType inside the command definition, since the recursion parameter `n` cannot be inferred otherwise. When the SessionType is defined outside of the command definition as a `SessionType 0`, `Eps` can be used directly.
+We used `eps0` in most of the examples.
+See [ATMExample.lean](LeanSessionTypesTest/ATMExample.lean) for an example of using `Eps` directly.
 
 ### Codewalk
 While we tried to keep the structure of the implementation as close to the paper as possible, some parts differ from the original description and are explained in the following.
@@ -32,55 +64,33 @@ This would make it impossible to implement a session type that can send and rece
 - The implementation of `CONTINUE` differs completely from section 4.3 from the paper for the reasons explained in the next section.
 
 #### Remarks on the Implementation of the Recursion
-- The `CmdStack` definition 
-```lean
+- The `CmdStack` definition in file [RecursionDefinitions.lean](LeanSessionTypes/Recursion/RecursionDefinitions.lean)
+```haskell
 def CmdStack (n : Nat) (A : Type) : Type :=
   (i : Fin (n)) → Σ S : SessionType i.opposite, Cmd A i.opposite S
 ```
 is the LEAN equivalent of the Agda definition from Section 4.3.
-We omitted the `toN()` function from the paper, since LEAN can automatically convert the `Fin n` type to `Nat` when needed.
-
+We omitted the `toN()` function from the paper, since LEAN can automatically convert the `Fin n` type to `Nat` when needed. The definition of `CmdCont` can be found in the same file.
 - As mentioned before, the `CONTINUE` implementation differs from the paper. This comes from the fact, that the way `CmdStack` and its `pop` method are defined in the paper, this turns into a mismatch when implementing `CONTINUE` as described in section 4.3.
 After contacting Peter Thiemann, the author of the original paper (Thank you Peter!), 
 we ensured that `CONTINUE i` is meant to pop `i + 1` elements from the stack. But since, according to the paper, `CONTINUE i` calls `pop` with the same `i`, this would mean that `pop` must remove `i + 1` elements from the given stack as well.
 Let the input stack be a `CmdStack (4 + 1) A` and `i` be `Fin (4 + 1) = 3`, then the returned stack must be a `CmdStack (1 + 1) A`, since `1` is the opposite of `3` within a `Fin 5`. But this would be a contradiction, as then only `i` elements were popped.
-Therefore, we changed the definition of `CONTINUE`. With the new definition the implementation from the paper would not have been found. We therefore adapted the implementation from the [artifact](https://github.com/peterthiemann/wsession/blob/main/src/ST-recursive.lagda) of the paper (see path `wsession > src > ST-recursive.lagda` lines `281-283`).
-
-- The definitions of `CmdStack` and `CmdCont` from section 4.3 required for implementing recursion are contained in file [RecursionDefinitions.lean](LeanSessionTypes/Recursion/RecursionDefinitions.lean).
-    For an enhanced overview, the individual implementations of the stack operations can be found in the corresponding files [CmdStackPush.lean](LeanSessionTypes/Recursion/CmdStackPush.lean), [CmdStackPop1.lean](LeanSessionTypes/Recursion/CmdStackPop1.lean), and [CmdStackPop1.lean](LeanSessionTypes/Recursion/CmdStackPop.lean).
-- partial: tells Lean that the termination of the function depends on the input program not the structure itself, maybe we need CmdCont anyways
--- n von cmd und SessionType entkoppeln?
-
-
-
-### Predefinied User Functions and Symbols
-- `generateDual`: Generates the dual SessionType for a given SessionType, for definition & examples see file [Duality.lean](LeanSessionTypes/Duality.lean).
-- `runBothParallelIfDual`: Takes a channel implementation, a command definition, a client and server implementation, as well as their respective application states.
-    It checks if the SessionTypes of client and server are dual, and if so, runs both implementations in parallel.
-    If they are not dual, an error message is printed and the execution is aborted.
-    For definition & examples see file [Utils.lean](LeanSessionTypesTest/Utils.lean).
-- `eps0`: A concrete instance of a `SessionType.Eps 0`, which must be used when defining the SessionType inside the command definition, since the recursion parameter `n` cannot be inferred otherwise. When the SessionType is defined outside of the command definition as a `SessionType 0`, `Eps` can be used directly.
-
-## Getting Started
-
-### Installation
-All you need is a running installation of Lean 4. For more on this, see [the offical Lean installation guide](https://lean-lang.org/install/).
-
-### Building the project
-To build the project, you can use `lake build` in the main project folder.
-
-### Running the tests
-The tests can be run using `lake exe test`.
-If only selected tests should be executed, those can passed as command line arguments like 
-```bash
-# Execute the negation and addition examples
-lake exe test negation addition
-```
+Therefore, we changed the definition of `CONTINUE`. With the new definition the implementation from the paper would not have been sound. We therefore adapted the implementation from the [artifact](https://github.com/peterthiemann/wsession/blob/main/src/ST-recursive.lagda) of the paper (see path `wsession > src > ST-recursive.lagda` lines `281-283`).
+- For a better overview, the implementations of the single stack operations were outsourced in the corresponding files [CmdStackPush.lean](LeanSessionTypes/Recursion/CmdStackPush.lean), [CmdStackPop1.lean](LeanSessionTypes/Recursion/CmdStackPop1.lean), and [CmdStackPop1.lean](LeanSessionTypes/Recursion/CmdStackPop.lean).
+- Adapting the helper functions `restart`, `restart'` and `exec'` we ended up with possibly non-terminating functions `exec'` and `restart'`. This is because it is possible to write non-terminating session type programs using recursion.
+The soundness of the implementation is not affected by that, as it is still not possible to write programs that do not adhere to their defined session type.
+Furthermore, the duality of recursive session types is still proofable in finite time, even though the concrete implementation might be non-terminating.
+In Lean there is no such pragma as `{-# TERMINATING #-}` in Agda, therefore we used the `partial` keyword to tell Lean that the termination of the function can not be proven because the function might be in fact non-terminating.
+- For debugging purposes, we added some print statements in the `exec'` function to track the current state of the stack in between different push and pop operations. We also implemented a StackTest in file [StackTest.lean](LeanSessionTypesTest/StackTest.lean) to test the stack operations in isolation.
 
 ## Examples
 We implemented some simple examples to demonstrate the usage of the library.
 These can be found in the [LeanSessionTypesTest](LeanSessionTypesTest) folder.
 The Examples can be run using the test driver, as described in the previous section.
+
+In general all of the examples use either a `MyStruct` or directly an `Int` as type for the application state.
+The application state allways acts as a container for the data that is used by the server or the client for reading and writing.
+So technically, the application state can be any type, as long as the functions for sending and receving handle it correctly.
 
 ### Negation Example ([NegationExample.lean](LeanSessionTypesTest/NegationExample.lean))
 The `negationClient` sends an integer to the `negationServer`, which negates it and sends it back.<br>
@@ -105,8 +115,9 @@ This example demonstrates the usage of a custom type as message type in session 
 It is defined in file [BasicTypes.lean](LeanSessionTypes/BasicTypes.lean), with multiple fields with different data types.
 
 ### Recursion Example ([RecursionExample.lean](LeanSessionTypesTest/RecursionExample.lean))
-This example demonstrates the usage of recursive session types.
-It implements the example from the paper (Section 4).
+These examples demonstrate the usage of recursive session types.
+
+The first implements the example from the paper (Section 4).
 The names of clients and servers match the descriptions given in the paper.
 The only exception is the `addupCommandDual` in our implementation, which implements the dual of the `addupCommand` from the paper, but was omitted there for brevity.
 
@@ -117,8 +128,14 @@ If the server receives an integer, it adds it to its application state and sends
 The client just ignorers the result and starts the next iteration of the loop.
 The concrete implementation of the protocol realizes three iterations of the loop, where the client sends integers `17`, `4` and then decides to terminate the protocol.
 
+The second example shows a non-terminating recursion.
+It is not executed with the normal test cases via `lake exe test` but has to be explicitly called with `lake exe test infiniteRecursion`, as it does not terminate of course.
 
-## ATM Example
+### Multilevel Recursion Example ([MultilevelRecursionExample.lean](LeanSessionTypesTest/MultilevelRecursionExample.lean))
+This example demonstrates the usage of multilevel recursive session types.
+Concretely, it implements two nested loops, where the inner loops runs a simple `post` protocol, where the clients sends an integer to the server. In the implementation, the inner loop runs two iterations of the protocol, sending `1` and `2` to the server, before terminating the inner loop and starting the next iteration of the outer loop. In the second iteration of the outer loop, the inner loop runs again two iterations of the `post` protocol, but this time sending `3` and `4` to the server, before terminating the inner loop and then the outer loop as well.
+
+### ATM Example
 As a running example, the implementation of a simple ATM protocol can be found in file [ATMExample.lean](LeanSessionTypesTest/ATMExample.lean).
 This implements a basic interaction between a customer (client) and an ATM (server).
 The customer first sends a request to authenticate by sending a message containing their PIN.

@@ -1,4 +1,4 @@
-import LeanSessionTypesTest.Utils
+import LeaST.Utils
 set_option linter.unusedVariables false
 
 open SessionType
@@ -13,8 +13,7 @@ def negationClient : Cmd Int 0 (Send MsgType.int (Recv MsgType.int (eps0))) :=
     (RECV (fun msg applicationState =>
       let applicationState := msg
       (applicationState))
-    CLOSE)  -- Empfange die Antwort und gebe sie aus
-
+    CLOSE)
 
 /--
 Example of a server that receives an integer and sends back its negation.
@@ -30,7 +29,6 @@ def negationServer : Cmd (Int) 0 (Recv MsgType.int (Send MsgType.int (eps0))) :=
     (applicationState, negated))
   CLOSE)
 
-
 /--
 Application state for the negation client.
 
@@ -38,17 +36,15 @@ It only contains the integer to be negated.
 -/
 def appStateNegationClient : Int := 5
 
-
 /--
 Application state for the negation server.
 It temporarily stores the integer to be negated.
 -/
 def appStateNegationServer : Int := 0
 
-
-/-
-  Versions for usage with lists, e.g., used in the branching examples.
--/
+--------------------------------------------------------------------------
+-- Versions for usage with lists, e.g., used in the branching examples. --
+--------------------------------------------------------------------------
 
 /--
 Example of a client that negates a list of integers.
@@ -62,7 +58,6 @@ def negationClientForLists : Cmd (MyStruct) 0 (Send MsgType.int (Recv MsgType.in
       let _ := msg :: applicationState.intSection
       (applicationState))
     CLOSE)
-
 
 /--
 Example of a server that negates a list of integers.
@@ -80,6 +75,5 @@ def negationServerForLists : Cmd (MyStruct) 0 (Recv MsgType.int (Send MsgType.in
     let negated := -x
     (applicationState, negated))
   CLOSE)
-
 
 end NegationExample

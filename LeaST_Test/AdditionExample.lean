@@ -1,4 +1,4 @@
-import LeanSessionTypesTest.Utils
+import LeaST.Utils
 
 open SessionType
 open Cmd
@@ -18,7 +18,6 @@ def additionClient : Cmd (MyStruct) 0 (Send MsgType.int (Send MsgType.int (Recv 
         ({ applicationState with intSection := msg :: applicationState.intSection }))
       CLOSE))
 
-
 /--
 Addition server program.
 
@@ -36,7 +35,6 @@ def additionServer : Cmd (MyStruct) 0 (Recv MsgType.int (Recv MsgType.int (Send 
         (applicationState, sum))
         CLOSE))
 
-
 /--
 Exemplary application state for the addition client.
 
@@ -44,13 +42,11 @@ This state uses `intSection` of the `MyStruct` to hold the integers to be added.
 -/
 def appStateAdditionClient : MyStruct := { intSection := [21, 21], floatSection := [] }
 
-
 /--
 Exemplary application state for the addition server.
 
 This state uses `intSection` of the `MyStruct` to temporarily store the integers to be added.
 -/
 def appStateAdditionServer : MyStruct := { intSection := [], floatSection := [] }
-
 
 end AdditionExample

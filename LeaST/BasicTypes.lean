@@ -11,7 +11,6 @@ inductive MsgType : Type
 | customType: MsgType
 deriving Repr
 
-
 /--
 Provides a `ToString` instance for `MsgType`, allowing message types to be converted to human-readable strings for debugging and output.
 -/
@@ -23,7 +22,6 @@ instance : ToString MsgType where
     | MsgType.float      => "float"
     | MsgType.customType => "customType"
 
-
 /--
 `CustomType` is an example structure used as a custom message type in session type protocols.
 It contains an integer, a boolean, and a string field.
@@ -33,13 +31,11 @@ structure CustomType where
   b : Bool
   c : String
 
-
 /--
 Provides a `ToString` instance for `CustomType`, allowing values of this structure to be converted to a readable string for debugging and output.
 -/
 instance : ToString CustomType where
   toString ct := s!"CustomType(a: {ct.a}, b: {ct.b}, c: {ct.c})"
-
 
 /--
 `denoteMsgType` maps a `MsgType` to its corresponding Lean type.
@@ -58,7 +54,6 @@ def MsgType.denoteMsgType : MsgType → Type
 | MsgType.string => String
 | MsgType.float => Float
 | MsgType.customType => CustomType
-
 
 /--
   Definition of a session type.
@@ -101,7 +96,6 @@ instance toStringSessionType (n : Nat) : ToString (SessionType n) where
       | SessionType.Mu s       => s!"Mu({aux s})"
       | SessionType.Var i      => s!"Var({i.val})"
     aux t
-
 
 /--
   `eps0` is a predefined instance of the `Eps` session type at recursion depth 0.

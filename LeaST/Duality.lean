@@ -1,8 +1,10 @@
-import LeanSessionTypes.BasicTypes
+import LeaST.BasicTypes
 
 open SessionType
 
-/-- Checks if two message types are equal -/
+/--
+Checks if two message types are equal
+-/
 def checkType : MsgType -> MsgType -> Bool
 | MsgType.int, MsgType.int => true
 | MsgType.bool, MsgType.bool => true
@@ -11,13 +13,14 @@ def checkType : MsgType -> MsgType -> Bool
 | MsgType.customType, MsgType.customType => true
 | _, _ => false
 
-
-/-- Prints an error message for duality checks -/
+/--
+Prints an error message for duality checks
+-/
 def printDualError (msg : String) : IO Unit :=
   IO.eprintln s!"\u001b[31m[Duality Error] {msg}\u001b[0m"
 
-
-/-- Checks if two session types are dual to one another.
+/--
+Checks if two session types are dual to one another.
 
 This function recursively checks the structure of the session types to determine if they are dual.
 For Select and Choice, this function checks all possible branches to ensure that they match.
@@ -26,7 +29,6 @@ If they do not match, an error message is printed during evaluation, and false i
 Otherwise, the function returns true.
 -/
 def checkDual : SessionType n → SessionType n → IO Bool
-  --| SessionType.Send T1 r, SessionType.Recv T2 s => checkType T1 T2 && checkDual r s
   | SessionType.Send T1 r, SessionType.Recv T2 s =>
   if checkType T1 T2 then
     checkDual r s
@@ -39,11 +41,10 @@ def checkDual : SessionType n → SessionType n → IO Bool
     printDualError s!"Recv/Send types not matching: `{T1}` vs `{T2}`" *> pure false
   | SessionType.Eps, SessionType.Eps => pure true
   | SessionType.Select r, SessionType.Choice s =>
-      -- mit k als explizitem Parameter würde es auch funktionieren, dann kann man das einfach im Pattern Match abgreifen
       let kr := getNumberOfBranches r
       let ks := getNumberOfBranches s
       if h : kr = ks then
-        let hFin : Fin kr = Fin ks := by rw [h] -- wir machen aus h einen Typbeweis und casten mit dem Wissen
+        let hFin : Fin kr = Fin ks := by rw [h] -- we turn h into a type proof and cast with this knowledge
         (List.finRange kr).allM fun i =>
           checkDual (r i) (s (Eq.mp hFin i))
       else
@@ -86,7 +87,6 @@ def checkDual : SessionType n → SessionType n → IO Bool
       | SessionType.Var _      => "Var"
     printDualError s!"Session Type Command `{head1}` is not dual to `{head2}`" *> pure false
 
-
 /--
 Generates the dual session type to a given session type.
 Example usage:
@@ -103,8 +103,6 @@ def generateDual : SessionType n → SessionType n
 | Select s   => Choice (fun i => generateDual (s i))
 | Mu s       => Mu (generateDual s)
 | Var i      => Var i
-
-
 
 /- Example session types-/
 

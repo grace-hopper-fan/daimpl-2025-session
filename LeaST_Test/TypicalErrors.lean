@@ -1,4 +1,4 @@
-import LeanSessionTypesTest.Utils
+import LeaST.Utils
 
 open SessionType
 open Cmd
@@ -10,12 +10,10 @@ Application state for the not dual client.
 -/
 def appStateNotDualClient : MyStruct := { intSection := [21, 21], floatSection := [] }
 
-
 /--
 Application state for the not dual server.
 -/
 def appStateNotDualServer : MyStruct := { intSection := [0, 0], floatSection := [] }
-
 
 /- ------------------------------------------------------------------------------------------------------
   Correct client and server for reference and to prevent the tests from failing
@@ -38,7 +36,6 @@ def notDualClient : Cmd (MyStruct) 0 (Send MsgType.int (Send MsgType.int (Recv M
             (SEND (fun applicationState => (applicationState, applicationState.intSection.head!))
               CLOSE))))
 
-
 /--
 Example of a server that is used to show several error cases.
 -/
@@ -58,7 +55,6 @@ def notDualServer : Cmd (MyStruct) 0 (Recv MsgType.int (Recv MsgType.int (Send M
           | ⟨0, _⟩   => RECV (fun msg applicationState => ({ applicationState with intSection := msg :: applicationState.intSection })) CLOSE
           | ⟨1, _⟩   => RECV (fun msg applicationState => ({ applicationState with floatSection := msg :: applicationState.floatSection })) CLOSE
         ))))
-
 
 /- ------------------------------------------------------------------------------------------------------
   1.1 Used commands are not dual
@@ -83,7 +79,6 @@ def notDualServer : Cmd (MyStruct) 0 (Recv MsgType.int (Recv MsgType.int (Recv M
         ))))
 -/
 
-
 /- ------------------------------------------------------------------------------------------------------
   1.2 Type mismatch between server and client
 ------------------------------------------------------------------------------------------------------- -/
@@ -105,7 +100,6 @@ def notDualServer : Cmd (MyStruct) 0 (Recv MsgType.float (Recv MsgType.int (Send
           | ⟨1, _⟩   => RECV (fun msg applicationState => ({ applicationState with floatSection := msg :: applicationState.floatSection })) CLOSE
         ))))
 -/
-
 
 /- ------------------------------------------------------------------------------------------------------
   1.3 Number of branches mismatch between server and client

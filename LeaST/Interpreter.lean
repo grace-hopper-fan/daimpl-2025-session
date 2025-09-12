@@ -1,11 +1,11 @@
 import Std.Sync.Channel
 
-import LeanSessionTypes.BasicTypes
-import LeanSessionTypes.ChannelAPI
-import LeanSessionTypes.Recursion.RecursionDefinitions
-import LeanSessionTypes.Recursion.CmdStackPush
-import LeanSessionTypes.Recursion.CmdStackPop1
-import LeanSessionTypes.Recursion.CmdStackPop
+import LeaST.BasicTypes
+import LeaST.ChannelAPI
+import LeaST.Recursion.RecursionDefinitions
+import LeaST.Recursion.CmdStackPush
+import LeaST.Recursion.CmdStackPop1
+import LeaST.Recursion.CmdStackPop
 
 set_option linter.unusedVariables false
 
@@ -20,11 +20,9 @@ Helper function used in `Cmd.CHOICE` to convert an `Int` to a `MsgType.int.denot
 def fromMsgTypeIntToInt (x : MsgType.int.denoteMsgType) : Int := x
 
 /--
-Implementation of the interpreter.
+Interpreter function that executes a given command with an application state, a command stack and a channel API.
 
-This is used to execute a `Cmd` with a given application state and channel API.
-
-`exec cmd state channelAPI (channel := channel)` executes the interpreter with a given command, application state, and channel API.
+Internally, it uses pattern matching to determine the type of command, perform the corresponding action, and recursively call itself with the updated state and command stack.
 -/
 private partial def exec {A : Type} {n : Nat} {S : SessionType n}
   (cmd : Cmd A n S)
@@ -68,7 +66,6 @@ private partial def exec {A : Type} {n : Nat} {S : SessionType n}
     | (Cmd.UNROLL loopBody nextCommand) => do
         --dbg_trace s!"Cmd.UNROLL: Stack before push: " ++ printCmdStack cmdStack ++ s!""
         exec loopBody (push cmdStack nextCommand) applicationState channelAPI (channel := channel)
-
     | (Cmd.CONTINUE i) => do
       match cmdStack i with
         | (tupel) =>
@@ -77,7 +74,11 @@ private partial def exec {A : Type} {n : Nat} {S : SessionType n}
             -- dbg_trace s!"Cmd.CONTINUE: Stack before pop: " ++ printCmdStack cmdStack ++ s!""
             exec cmd_i (pop1 (pop cmdStack i)) applicationState channelAPI (channel := channel)
 
+/--
+  Restarts the execution of a command continuation by popping the top command from the command stack and executing it.
 
+  It returns either a new command continuation (if there are more commands to execute) or the final application state (if the session is closed).
+-/
 private def restart (cmdCont: CmdCont A) (channelAPI : Channel) {channel: channelAPI.ch}: IO ((CmdCont A) ⊕ A) := do
   let ⟨n, cmdStack, state⟩ := cmdCont
   match cmdStack 0 with
@@ -86,13 +87,20 @@ private def restart (cmdCont: CmdCont A) (channelAPI : Channel) {channel: channe
     let result : IO ((CmdCont A) ⊕ A) := exec cmd0 poppedStack state channelAPI (channel := channel)
     result
 
+/--
+  Recursively restarts the execution of a command continuation until the session is closed.
+
+  It uses the `restart` function to execute the command continuation and checks the result.
+  If the result is another command continuation, it calls itself recursively.
+  If the result is the final application state, it returns that state.
+-/
 private partial def restart' {A : Type} (k : CmdCont A) (channelAPI : Channel) {channel: channelAPI.ch} : IO A := do
   let r ← restart k channelAPI (channel := channel)
   match r with
   /-
-    Wir matchen hier auf die Rückgabe von restart
-    Wenn das Ergebnis der linke/erste Fall ist, dann ist es ein CmdCont A und wir können damit restart' erneut aufrufen
-    Wenn das Ergebnis der rechte/zweite Fall ist, dann ist es ein A und wir können es zurückgeben
+    Here the returned value of restart is matched to the corresponding case.
+    If the first case is matched, then it is a CmdCont A and we can call restart' again with it.
+    If the second case is matched, then it is an A and we can return it.
   -/
   | .inl k' =>
       let ⟨n, _⟩ := k
@@ -101,6 +109,11 @@ private partial def restart' {A : Type} (k : CmdCont A) (channelAPI : Channel) {
 
   | .inr x  => pure x
 
+/--
+  Executes a given command with an empty cmdStack, an initial application state and a channel API.
+
+  The command must allready by checked for duality with the corresponding command, otherwise it might lead to a deadlock.
+-/
 def exec' {S : SessionType n}
   (cmd : Cmd A n S)
   (cmdStack: CmdStack n A)

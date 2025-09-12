@@ -1,7 +1,7 @@
-import LeanSessionTypesTest.NegationExample
-import LeanSessionTypesTest.AdditionExample
-import LeanSessionTypesTest.DivisionExample
-import LeanSessionTypesTest.Utils
+import LeaST_Test.NegationExample
+import LeaST_Test.AdditionExample
+import LeaST_Test.DivisionExample
+import LeaST.Utils
 
 open SessionType
 open Cmd
@@ -23,7 +23,6 @@ def arithmeticClientOpt0 : Cmd (MyStruct) 0 (Select (fun (i : Fin 3) =>
 )) :=
   SELECT 0 AdditionExample.additionClient
 
-
 /--
 Example of a client that performs arithmetic operations.
 
@@ -38,7 +37,6 @@ def arithmeticClientOpt1 : Cmd (MyStruct) 0 (Select (fun (i : Fin 3) =>
   | ⟨2, _⟩ => Send MsgType.int (Recv MsgType.int eps0)
 )) :=
   SELECT 1 DivisionExample.divisionClient
-
 
 /--
 Example of a server that performs arithmetic operations.
@@ -58,12 +56,10 @@ def staticArithmeticServer : Cmd (MyStruct) 0 (Choice (fun (i : Fin 3) =>
     | ⟨2, _⟩ => NegationExample.negationServerForLists
   )
 
-
 /--
 Application state for the static arithmetic client.
 -/
 def appStateStaticBranchingClient : MyStruct := { intSection := [8, 2], floatSection := []}
-
 
 /--
 Application state for the static arithmetic server.

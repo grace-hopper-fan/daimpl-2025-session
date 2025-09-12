@@ -1,4 +1,4 @@
-import LeanSessionTypesTest.Utils
+import LeaST.Utils
 
 open SessionType
 open Cmd
@@ -22,7 +22,6 @@ def divisionClient : Cmd (MyStruct) 0 (Send MsgType.int (Send MsgType.int (Recv 
           ({ applicationState with floatSection := msg :: applicationState.floatSection }))
       CLOSE))
 
-
 /--
 Example of a division server program.
 
@@ -43,6 +42,5 @@ def divisionServer : Cmd (MyStruct) 0 (Recv MsgType.int (Recv MsgType.int (Send 
           (applicationState, sum)
         )
       CLOSE))
-
 
 end DivisionExample

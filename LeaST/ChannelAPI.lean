@@ -1,5 +1,5 @@
 import Std.Sync.Channel
-import LeanSessionTypes.BasicTypes
+import LeaST.BasicTypes
 
 /--
 Channel API for session types
@@ -11,15 +11,14 @@ It provides a way to send MessageTypes
 - `primClose`: Closes the channel
 -/
 structure Channel where
-  --A:Type -- Verwendung, wenn A kein Parameter sondern ein "Attribut" ist
   ch : Type
   primSend {T: MsgType} : T.denoteMsgType -> ch -> IO Unit
   primRecv {T: MsgType}: ch -> IO T.denoteMsgType
   primAccept: IO ch
   primClose: ch -> IO Unit
 
-
-/-- Concrete implementation of the Channel API
+/--
+Concrete implementation of the Channel API
 
 It contains channels for every possible message type, and implements the required functions for managing, sending, and receiving messages.
 -/

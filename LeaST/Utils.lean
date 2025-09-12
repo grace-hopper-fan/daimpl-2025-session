@@ -1,7 +1,7 @@
-import LeanSessionTypes.BasicTypes
-import LeanSessionTypes.ChannelAPI
-import LeanSessionTypes.Interpreter
-import LeanSessionTypes.Duality
+import LeaST.BasicTypes
+import LeaST.ChannelAPI
+import LeaST.Interpreter
+import LeaST.Duality
 set_option linter.unusedVariables false
 
 namespace Utils
@@ -13,10 +13,6 @@ The programs must be dual (e.g., Send <-> Recv) to each other.
 
 `runBothParallel` takes two programs (e.g.. client and server) and executes them concurrently by starting two tasks.
 The initial application states are set to `state1` and `state2`, respectively.
-- `cmd1`: first session type program
-- `cmd2`: second session type program
-- `state1`: initial application state for the first program
-- `state2`: initial application state for the second program
 
 ### Example
 
@@ -44,7 +40,6 @@ private def runBothParallel {S1: SessionType n} {S2: SessionType n}
 
   IO.println s!"Finished"
 
-
 /--
 Runs two session type programs that communicate on the same channel.
 
@@ -71,7 +66,6 @@ def runBothParallelIfDual {S1: SessionType n} {S2: SessionType n}
     IO.println s!"Aborting because the Session Types are not dual."
 
 end Utils
-
 
 /--
 Custom structure for holding an arbitrary amount of ints and floats.

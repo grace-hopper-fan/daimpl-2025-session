@@ -1,4 +1,4 @@
-/-import LeanSessionTypes.BasicTypes
+import LeaST.BasicTypes
 
 open SessionType
 
@@ -109,9 +109,8 @@ If it is accepted, the customer sends the desired action (withdraw or deposit).
 If they choose to withdraw, they send the amount to withdraw, and wait for the ATM to respond with the amount dispensed.
 Then, the session is closed.
 In the case of a deposit, they send the amount to deposit, and the session is closed.
-
 -/
-def customer : Cmd (CustomerState) (
+def customerSessionType: SessionType 0 :=
   Send MsgType.int ( -- Send PIN
     Choice (fun (i : Fin 2) => -- Wait for atm to accept or reject
       match i with
@@ -125,7 +124,9 @@ def customer : Cmd (CustomerState) (
       | ⟨1, _⟩ => Eps -- Pin wrong
     )
   )
-) := Cmd.SEND (
+
+def customer : Cmd CustomerState 0 customerSessionType :=
+  Cmd.SEND (
   fun customerState =>
     dbg_trace s!"[Customer] Sending PIN: {customerState.pin}"
     (customerState, customerState.pin)
@@ -175,74 +176,79 @@ For a withdrawal, it checks if the requested amount is available.
 It either returns the amount or 0, if the balance is insufficient.
 For a deposit, it simply adds the amount to the balance.
 -/
-def atm : Cmd (ATMState) (
-  Recv MsgType.int ( -- Receive PIN
-    Select (fun (i : Fin 2) => -- Accept or reject pin
-      match i with
-      | ⟨0, _⟩ => Choice (fun (j : Fin 2) => -- Wait for customer to choose withdraw or deposit
-        match j with
-        | ⟨0, _⟩ => Recv MsgType.int (
-          Send MsgType.int Eps -- Withdrawal
+def atmSessionType: SessionType 0 :=
+  Mu (
+    Recv MsgType.int ( -- Receive PIN
+      Select (fun (i : Fin 2) => -- Accept or reject pin
+        match i with
+        | ⟨0, _⟩ => Choice (fun (j : Fin 2) => -- Wait for customer to choose withdraw or deposit
+          match j with
+          | ⟨0, _⟩ => Recv MsgType.int (
+            Send MsgType.int Eps -- Withdrawal
+          )
+          | ⟨1, _⟩ => Recv MsgType.int Eps -- Deposit
         )
-        | ⟨1, _⟩ => Recv MsgType.int Eps -- Deposit
+        | ⟨1, _⟩ => Eps -- cancel because of wrong pin
       )
-      | ⟨1, _⟩ => Eps -- cancel because of wrong pin
     )
   )
-) := Cmd.RECV (
-  fun input atmState =>
-    let pinReceived : Int := input
-    dbg_trace s!"[ATM] Received PIN: {pinReceived}"
-    ({ atmState with receivedPin := pinReceived })
-) (Cmd.DSELECT
-  (fun atmState =>
-    let selection := atmState.receivedPin
-    let index : Fin 2 := if selection == atmState.validPin then
-      dbg_trace s!"[ATM] PIN correct"
-      ⟨0, by omega⟩
-    else
-      dbg_trace s!"[ATM] PIN incorrect"
-      ⟨1, by omega⟩
-    (atmState, index)
-  )
-  (fun i =>
-    match i with
-    | ⟨0, _⟩ =>  -- correct pin branch
-      (Cmd.CHOICE 2 (by decide) (fun (j : Fin 2) =>
-        match j with
-        | ⟨0, _⟩ =>  -- withdrawal branch
-          (Cmd.RECV (
-            fun input atmState =>
-              let amountRequested : Int := input
-              -- Check if the customer has sufficient funds
-              let amountToDispense : Int := if amountRequested > atmState.balance then
-                0
-              else
-                input
-              dbg_trace s!"[ATM] Received requested amount: {amountRequested}, dispensing: {amountToDispense}"
-              ({ atmState with requestedAmount := amountToDispense })
-          ) (Cmd.SEND (
-            fun atmState =>
-              dbg_trace s!"[ATM] Sending withdrawal amount: {atmState.requestedAmount}"
-              let newBalance := atmState.balance - atmState.requestedAmount
-              ({atmState with balance := newBalance}, atmState.requestedAmount)
-          ) (Cmd.CLOSE)))
-        | ⟨1, _⟩ =>  -- deposit branch
-          (Cmd.RECV (
-            fun input atmState =>
-              let amountRequested : Int := input
-              dbg_trace s!"[ATM] Received deposit amount: {amountRequested}"
-              let newBalance := atmState.balance + amountRequested
-              ({ atmState with balance := newBalance })
-          ) (Cmd.CLOSE))
+
+def atm : Cmd ATMState 0 atmSessionType :=
+  Cmd.LOOP (
+    Cmd.RECV (
+    fun input atmState =>
+      let pinReceived : Int := input
+      dbg_trace s!"[ATM] Received PIN: {pinReceived}"
+      ({ atmState with receivedPin := pinReceived })
+  ) (Cmd.DSELECT
+    (fun atmState =>
+      let selection := atmState.receivedPin
+      let index : Fin 2 := if selection == atmState.validPin then
+        dbg_trace s!"[ATM] PIN correct"
+        ⟨0, by omega⟩
+      else
+        dbg_trace s!"[ATM] PIN incorrect"
+        ⟨1, by omega⟩
+      (atmState, index)
+    )
+    (fun i =>
+      match i with
+      | ⟨0, _⟩ =>  -- correct pin branch
+        (Cmd.CHOICE 2 (by decide) (fun (j : Fin 2) =>
+          match j with
+          | ⟨0, _⟩ =>  -- withdrawal branch
+            (Cmd.RECV (
+              fun input atmState =>
+                let amountRequested : Int := input
+                -- Check if the customer has sufficient funds
+                let amountToDispense : Int := if amountRequested > atmState.balance then
+                  0
+                else
+                  input
+                dbg_trace s!"[ATM] Received requested amount: {amountRequested}, dispensing: {amountToDispense}"
+                ({ atmState with requestedAmount := amountToDispense })
+            ) (Cmd.SEND (
+              fun atmState =>
+                dbg_trace s!"[ATM] Sending withdrawal amount: {atmState.requestedAmount}"
+                let newBalance := atmState.balance - atmState.requestedAmount
+                ({atmState with balance := newBalance}, atmState.requestedAmount)
+            ) (Cmd.CLOSE)))
+          | ⟨1, _⟩ =>  -- deposit branch
+            (Cmd.RECV (
+              fun input atmState =>
+                let amountRequested : Int := input
+                dbg_trace s!"[ATM] Received deposit amount: {amountRequested}"
+                let newBalance := atmState.balance + amountRequested
+                ({ atmState with balance := newBalance })
+            ) (Cmd.CLOSE))
+          )
         )
-      )
-    | ⟨1, _⟩ =>  -- wrong pin branch
-      dbg_trace s!"[ATM] Wrong PIN entered {atmState}"
-      Cmd.CLOSE
+      | ⟨1, _⟩ =>  -- wrong pin branch
+        dbg_trace s!"[ATM] Wrong PIN entered {atmState}"
+        Cmd.CLOSE
+    )
   )
 )
 
 
 end ATMExample
--/
