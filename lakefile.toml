@@ -1,4 +1,4 @@
-name = "lean-session-types"
+name = "LeaST"
 version = "0.1.0"
 defaultTargets = ["LeaST"]
 testDriver = "LeaST_Test"

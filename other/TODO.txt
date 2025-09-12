@@ -6,7 +6,6 @@
         - evtl. verschachtelte Rekursion (verschachtelte Schleifen) => ja, das ist schön komplex, sollten wir so machen
     9.3 in Readme erklären
 
-15. Ordner umbenennen LeanSessionTypes → LeaST und imports anpassen
 18. Lizenz raussuchen und ins Repo hinzufügen
 21. README: introduction to sessiontypes mit tabelle of features in dem für jeden sessiontype erklärt wird wie er funktioniert
 22. Evtl. zusätzlicher Parameter in ChannelAPI, der die Terminal Prints verschönert, sodass man ausgeben kann, wer etwas received hat
