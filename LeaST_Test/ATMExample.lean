@@ -127,6 +127,9 @@ def customerSessionType : SessionType 0 :=
     )
   )
 
+/--
+Session Type for customer withdrawal.
+-/
 def customerWithdrawal : SessionType 2 := (
   Send MsgType.int (
     Recv MsgType.int (
@@ -135,6 +138,9 @@ def customerWithdrawal : SessionType 2 := (
   )
 )
 
+/--
+Implementation of the customer withdrawal session.
+-/
 def customerWithdrawalImpl : Cmd CustomerState 2 customerWithdrawal := (
   Cmd.SEND (
     fun customerState =>
@@ -148,13 +154,18 @@ def customerWithdrawalImpl : Cmd CustomerState 2 customerWithdrawal := (
       ({ customerState with cash := newCash })
   ) (Cmd.CONTINUE 1)))
 
-
+/-
+Session Type for customer deposit.
+-/
 def customerDeposit : SessionType 2 := (
   Send MsgType.int (
     Var 1
   ) -- Deposit
 )
 
+/--
+Implementation of the customer deposit session.
+-/
 def customerDepositImpl : Cmd CustomerState 2 customerDeposit := (
   Cmd.SEND (
     fun customerState =>
@@ -163,7 +174,9 @@ def customerDepositImpl : Cmd CustomerState 2 customerDeposit := (
   ) (Cmd.CONTINUE 1)
 )
 
-
+/--
+Session Type for customer interaction.
+-/
 def customer : Cmd CustomerState 0 customerSessionType :=
   Cmd.UNROLL (
     Cmd.SEND (
@@ -238,6 +251,9 @@ def atmSessionType: SessionType 0 :=
     )
   )
 
+/--
+Session Type for ATM withdrawal.
+-/
 def atmWithdrawal : SessionType 2 := (
   Recv MsgType.int (
     Send MsgType.int (
@@ -246,6 +262,9 @@ def atmWithdrawal : SessionType 2 := (
   )
 )
 
+/--
+Implementation of the ATM withdrawal session.
+-/
 def atmWithdrawalImpl : Cmd ATMState 2 atmWithdrawal :=
   Cmd.RECV (
     fun input atmState =>
@@ -261,12 +280,18 @@ def atmWithdrawalImpl : Cmd ATMState 2 atmWithdrawal :=
       ({ atmState with balance := newBalance }, actualAmountToSend)
   ) (Cmd.CONTINUE 1))
 
+/--
+Session Type for ATM deposit.
+-/
 def atmDeposit : SessionType 2 := (
   Recv MsgType.int (
     Var 1
   ) -- Deposit
 )
 
+/--
+Implementation of the ATM deposit session.
+-/
 def atmDepositImpl : Cmd ATMState 2 atmDeposit :=
   Cmd.RECV (
     fun input atmState =>
@@ -276,7 +301,9 @@ def atmDepositImpl : Cmd ATMState 2 atmDeposit :=
       ({ atmState with balance := newBalance })
   ) (Cmd.CONTINUE 1)
 
-
+/--
+Full ATM session implementation.
+-/
 def atm : Cmd ATMState 0 atmSessionType :=
   Cmd.LOOP (
     Cmd.RECV (

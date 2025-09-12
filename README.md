@@ -145,9 +145,27 @@ Concretely, it implements two nested loops, where the inner loops runs a simple 
 ### ATM Example
 As a running example, the implementation of a simple ATM protocol can be found in file [ATMExample.lean](LeanSessionTypesTest/ATMExample.lean).
 This implements a basic interaction between a customer (client) and an ATM (server).
+It uses recursion to allow the customer to perform multiple transactions in a single session.
+
 The customer first sends a request to authenticate by sending a message containing their PIN.
 Based on this, the ATM can either reject the customer, which terminates the protocol, or accept it, and continue with the transaction.
-Then the customer can choose to withdraw cash, or deposit money. After that choice, they send their desired amount. For a withdrawal, the ATM checks if the account has sufficient funds before dispensing cash.
+Then the customer can choose to withdraw cash, deposit money, or finish his session.
+If they choose to withdraw cash, they need to send the amount to the ATM which responds with the dispended cash, if the customer has suffficient balance, or zero if not.
+
+If they choose to deposit money, they need to send the amount to the ATM which simply adds it to their balance.
+
+To logout, the customer can simply close the session.
+
+Once he has finished one transaction, they can choose to perform another transaction or logout.
+
+The example also contains `customerState` and `atmState` structures, which hold the current application state of the customer and the ATM, respectively.
+The `customerState` contains the PIN, the current cash on hand, and the desired amount for depositing and withdrawing.
+The `atmState` contains the valid PIN for the ATM, the current balance of the customer, and the requested amount for the current transaction, as well as the received PIN from the customer.
+
+The session types of the customer and the ATM, respectively, are split up for better readability and maintainability.
+This is done by refactoring the withdrawal and deposit logic into separate functions, which are then used in the full session type definitions.
+The same is done for the actual implementations of these session types, which again are modular.
+
 
 ## Common Errors
 Some examples of common errors can be found in file [TypicalErrors.lean](LeanSessionTypes/TypicalErrors.lean).
