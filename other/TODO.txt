@@ -29,6 +29,11 @@
 15. Deutsche Kommentare übersetzen/rauswerfen
 16. Ordner umbenennen LeanSessionTypes → LeaST und imports anpassen
 17. RecursionDefinitions mit DocStrings versehen
+18. Example hinzufügen, welches nicht terminiert
+19. Lizenz raussuchen und ins Repo hinzufügen
+20. Kommentar in MainTest.lean über main aktualisieren
+21. README: Erklären, dass exec potentiell nicht terminiert
+22. README: introduction to sessiontypes mit tabelle of features in dem für jeden sessiontype erklärt wird wie er funktioniert
 
 Fragen für Simon:
 - Wie will er die library Version ohne Rekursion haben? Eigener Branch oder eigener Ordner?
