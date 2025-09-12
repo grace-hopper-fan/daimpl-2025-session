@@ -9,11 +9,11 @@ namespace RecursionExample
 def appStateRecursionClient : Int := 0
 def appStateRecursionServer : Int := 0
 
--- SessionType zu addupCommand
+-- SessionType for addupCommand
 def unaryp (S : SessionType n) : SessionType n :=
   Recv MsgType.int (Send MsgType.int S)
 
--- Implementierung von unaryp
+-- Implementation of unaryp
 def addupCommand {n : Nat} {S : SessionType n} (continuation : Cmd Int n S) : Cmd Int n (unaryp S) :=
   RECV (fun msg applicationState =>
       let sum1 : Int := msg
@@ -24,14 +24,14 @@ def addupCommand {n : Nat} {S : SessionType n} (continuation : Cmd Int n S) : Cm
       (applicationState, applicationState))
     continuation)
 
--- Implementierung vom Dual von unaryp
+-- Implementation of the dual session of unaryp
 def addupCommandDual {n : Nat} {S : SessionType n} (continuation : Cmd Int n (generateDual S)) : Cmd Int n (generateDual (unaryp S)) :=
   SEND (fun applicationState => (applicationState, applicationState))
     (RECV (fun msg applicationState =>
       (applicationState)) continuation)
 
 
--- SessionType zu runningSumCommand
+-- SessionType for runningSumCommand
 def manyunaryp : SessionType 0 :=
   Mu (
     Choice (fun (i : Fin 2) =>
@@ -41,7 +41,7 @@ def manyunaryp : SessionType 0 :=
     )
   )
 
--- Implementierung von manyunaryp
+-- Implementiation of manyunaryp
 def runningSumCommand : Cmd Int 0 manyunaryp :=
   LOOP (
     CHOICE 2 (by decide) (fun i =>
@@ -52,7 +52,7 @@ def runningSumCommand : Cmd Int 0 manyunaryp :=
   )
 
 
--- Implementierung vom Dual von manyunaryp
+-- Implementation of the dual session of manyunaryp
 def runningSumClient : Cmd Int 0 (generateDual manyunaryp) :=
   UNROLL (
     SELECT 0
@@ -68,6 +68,28 @@ def runningSumClient : Cmd Int 0 (generateDual manyunaryp) :=
   )
   (LOOP (
     SELECT 1 CLOSE
+  )))
+
+-- example implementation of an infinite recursion client
+def infiniteRunningSumClient : Cmd Int 0 (generateDual manyunaryp) :=
+  UNROLL (
+    SELECT 0
+      (SEND (fun x => (x, (x + 17)))
+        (RECV (fun msg x => x)
+          (CONTINUE 0)))
+  )
+  (UNROLL (
+    SELECT 0
+      (SEND (fun x => (x, (x + 4)))
+        (RECV (fun msg x => x)
+          (CONTINUE 0)))
+  )
+
+  (LOOP (
+    SELECT 0
+      (SEND (fun x => (x, (x + 17)))
+        (RECV (fun msg x => x)
+          (CONTINUE 0)))
   )))
 
 end RecursionExample

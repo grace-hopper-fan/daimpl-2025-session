@@ -93,6 +93,15 @@ def allTests : List Test :=
         RecursionExample.appStateRecursionServer
         RecursionExample.appStateRecursionClient
     },
+            {
+      name := "infiniteRecursion",
+      action := Utils.runBothParallelIfDual
+        LeanChannel
+        RecursionExample.runningSumCommand
+        RecursionExample.infiniteRunningSumClient
+        RecursionExample.appStateRecursionServer
+        RecursionExample.appStateRecursionClient
+    },
     {
       name := "typicalErrors"
       action := Utils.runBothParallelIfDual

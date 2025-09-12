@@ -29,8 +29,6 @@ This would make it impossible to implement a session type that can send and rece
 #### Remarks on the Implementation of the Interpreter
 - The interpreter described in Chapter 2.2 is realized in the [Interpreter.lean](LeanSessionTypes/Interpreter.lean) file.
 - In the `CHOICE` case we had to at add an extra proof when constructing the branch label of type `Fin k`. It is ensured by definition of `(D)SELECT` that the received integer is in the range `[0, k-1]`, but Lean cannot infer this automatically.
-- Parameter fuel is used to ensure termination of the interpreter.
-  It is decremented in every recursive call of the `exec` function, so it can be used for the termination proof of the function.
 - The implementation of `CONTINUE` differs completely from section 4.3 from the paper for the reasons explained in the next section.
 
 #### Remarks on the Implementation of the Recursion
