@@ -124,5 +124,5 @@ inductive Cmd (A: Type): Nat → SessionType n → Type where
 | DSELECT {k : Nat} {Si : Fin k → SessionType n} : (getl: A → A × Fin k) → ((i : Fin k) → Cmd A n (Si i)) → Cmd A n (SessionType.Select Si)
 | CHOICE (k : Nat) (h : 0 < k) {Si : Fin k → SessionType n} : ((i : Fin k) → Cmd A n (Si i)) → Cmd A n (SessionType.Choice Si)
 | LOOP {S : SessionType (n + 1)} : Cmd A (n + 1) S → Cmd A n (SessionType.Mu S)
-| CONTINUE {n: Nat} : (i : Fin (n + 1)) → Cmd A (n + 1) (SessionType.Var i)
 | UNROLL {n: Nat} {S: SessionType (n + 1)} : Cmd A (n + 1) S → Cmd A n (SessionType.Mu S) → Cmd A n (SessionType.Mu S)
+| CONTINUE {n: Nat} : (i : Fin (n + 1)) → Cmd A (n + 1) (SessionType.Var i)

@@ -18,10 +18,17 @@ lake exe test negation addition
 ```
 
 ### Session Type Overview
-| SessionType Keyword   | Function  | Implementation Equivalent | Example Use   |
-|-----------------------|-----------|---------------------------|---------------|
-| Send                  | Sending a message. The message can be retrived by a function using the application state | SEND   |   |
-| Recv                  |           | RECV             |    |
+| SessionType Keyword   | Function  | Command Equivalent | 
+|-----------------------|-----------|---------------------------|
+| Send                  | Sending a message. It can be retrieved by the given function using the application state. | SEND   |
+| Recv                  | Receiving a message. It can be stored in the application state via the given function. | RECV             |
+| Eps                   | End of the session.   | CLOSE |
+| Select                | Selection of an offered branch. | (D)SELECT    |
+| Choice                | Offering of the possible branches.    | CHOICE |
+| Mu                    | Corresponds to a loop construct.  |   Client-side: <br>- UNROLL (for all but the last iteration) <br>- LOOP (for the last iteration) <br> Server-side: <br>- LOOP |
+| Var i                  | Ends the current loop iteration (i = 0) and may initiate a recursive ascent (i ≥ 1).  | CONTINUE i |
+
+For example usages please see the examples explained below.
 
 ## Background Information & Implementation Details
 This project provides a library for communication protocols using SessionTypes in Lean. The structure is based on the implementation provided by Peter Thiemann in Agda, [see the corresponding paper](https://dl.acm.org/doi/pdf/10.1145/3607854) and is the reference for all the chapters mentioned in the following.
