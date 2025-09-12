@@ -21,7 +21,7 @@
         - evtl. erst Pin eingeben und dann die Rekursion starten
         - evtl. verschachtelte Rekursion (verschachtelte Schleifen) => ja, das ist schön komplex, sollten wir so machen
     9.3 in Readme erklären
-10. Im gesammten Projekt nach TODOs suchen und elemenieren
+10. Im gesammten Projekt nach TODOs suchen und elimenieren
 11. [x] In runBothParallelIfDual den defaultStack deklarieren, statt ihn mit Parameter zu übergeben
 12. TypicalErrors: Fehlerfall für verschiedene Vars hinzufügen
 13. Idee hinter application state erklären
@@ -34,8 +34,9 @@
 20. Kommentar in MainTest.lean über main aktualisieren
 21. README: Erklären, dass exec potentiell nicht terminiert
 22. README: introduction to sessiontypes mit tabelle of features in dem für jeden sessiontype erklärt wird wie er funktioniert
+23. Evtl. zusätzlicher Parameter in ChannelAPI, der die Terminal Prints verschönert, sodass man ausgeben kann, wer etwas received hat
+24. Utils Datei in richtigen Ordner verschieben
 
 Fragen für Simon:
 - Wie will er die library Version ohne Rekursion haben? Eigener Branch oder eigener Ordner?
-- Kleine Examples in der Datei selber oder im ReadMe erklären?
 - Erklären wie man einen SessionType schreibt?
