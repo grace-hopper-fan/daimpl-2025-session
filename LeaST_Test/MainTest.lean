@@ -116,7 +116,7 @@ def allTests : List Test :=
         TypicalErrors.notDualClient
         TypicalErrors.appStateNotDualServer
         TypicalErrors.appStateNotDualClient
-    }/-,
+    },
     {
       name := "atm",
       action := Utils.runBothParallelIfDual
@@ -126,7 +126,6 @@ def allTests : List Test :=
         ATMExample.atmState
         ATMExample.customerState
     }
-    -/
   ]
 
 def asciiBanner : String :=
