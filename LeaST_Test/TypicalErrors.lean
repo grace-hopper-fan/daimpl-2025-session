@@ -57,7 +57,11 @@ def notDualServer : Cmd (MyStruct) 0 (Recv MsgType.int (Recv MsgType.int (Send M
         ))))
 
 /- ------------------------------------------------------------------------------------------------------
-  1.1 Used commands are not dual
+  1. SessionTypes are not dual
+------------------------------------------------------------------------------------------------------- -/
+
+/- ------------------------------------------------------------------------------------------------------
+  1.1 Operation of server and client do not match
 ------------------------------------------------------------------------------------------------------- -/
 
 /-
@@ -80,7 +84,7 @@ def notDualServer : Cmd (MyStruct) 0 (Recv MsgType.int (Recv MsgType.int (Recv M
 -/
 
 /- ------------------------------------------------------------------------------------------------------
-  1.2 Type mismatch between server and client
+  1.2 MsgType mismatch between server and client
 ------------------------------------------------------------------------------------------------------- -/
 
 /-
@@ -122,7 +126,11 @@ def notDualServer : Cmd (MyStruct) 0 (Recv MsgType.int (Recv MsgType.int (Send M
 -/
 
 /- ------------------------------------------------------------------------------------------------------
-  2. Defined type of the session type does not fit to its implementation
+  2. Session type definition does not fit to its implementation
+------------------------------------------------------------------------------------------------------- -/
+
+/- ------------------------------------------------------------------------------------------------------
+  2.1 Branch is missing in the implementation
 ------------------------------------------------------------------------------------------------------- -/
 
 /-
@@ -141,6 +149,10 @@ def notDualServer : Cmd (MyStruct) 0 (Recv MsgType.int (Recv MsgType.int (Send M
           | ⟨0, _⟩   => RECV (fun msg applicationState => ({ applicationState with intSection := msg :: applicationState.intSection })) CLOSE
         ))))
 -/
+
+/- ------------------------------------------------------------------------------------------------------
+  2.2 Operations of the implementation do not fit to the defined session type
+------------------------------------------------------------------------------------------------------- -/
 
 /-
 def notDualServer : Cmd (MyStruct) 0 (Recv MsgType.int (Recv MsgType.int (Send MsgType.int (Choice (fun (i : Fin 2) =>

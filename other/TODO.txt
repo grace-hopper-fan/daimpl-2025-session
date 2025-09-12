@@ -1,10 +1,1 @@
-9. ATM Example
-    9.1 Kommentare an Branches überarbeiten
-    9.2 Rekursion einbauen
-        - evtl. kompletten Code nesten
-        - evtl. erst Pin eingeben und dann die Rekursion starten
-        - evtl. verschachtelte Rekursion (verschachtelte Schleifen) => ja, das ist schön komplex, sollten wir so machen
-    9.3 in Readme erklären
-
-22. Evtl. zusätzlicher Parameter in ChannelAPI, der die Terminal Prints verschönert, sodass man ausgeben kann, wer etwas received hat
-23. andere Branches löschen
+No more TODOs xD
